@@ -694,7 +694,7 @@ export function LandingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
               <div className="lg:col-span-4">
                 <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
-                  05 / GIẢI ĐÁP THỰC CHIẾN
+                  05 / GIẢI ĐÁP
                 </div>
                 <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
                   CÂU HỎI THƯỜNG GẶP
@@ -709,7 +709,7 @@ export function LandingPage() {
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C81E1E] hover:underline underline-offset-4"
                 >
                   <span>Nhắn trực tiếp qua Zalo Studio</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
               </div>
 
@@ -729,7 +729,12 @@ export function LandingPage() {
               {BRAND_NAME}
             </div>
             <p className="text-xs text-[#737373] mt-1">
-              Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
+              <span className="sm:hidden">
+                Dịch vụ huấn luyện bản sao giọng nói AI chính chủ chuẩn thanh điệu tiếng Việt
+              </span>
+              <span className="hidden sm:inline">
+                Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
+              </span>
             </p>
             <p className="text-[11px] font-mono-tech text-[#737373] mt-1">
               Một sản phẩm thuộc hệ sinh thái nein.vn

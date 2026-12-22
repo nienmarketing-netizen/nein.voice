@@ -37,7 +37,7 @@ const CONFIG = {
   META_PIXEL_ID: '',                                       // Tùy chọn: Meta Pixel ID để bắn CAPI Server-side
   META_CAPI_TOKEN: '',                                     // Tùy chọn: Meta Conversions API Access Token
   BRAND_NAME: 'NEIN // VOICE',
-  SUPPORT_ZALO_URL: 'https://zalo.me/0909000000',          // TODO BEFORE GO-LIVE: Thay link Zalo thật
+  SUPPORT_ZALO_URL: 'https://zalo.me/84967047470',
 };
 
 // Bảng giá khóa cứng phía Server (tuyệt đối không tin tưởng payload.amount từ Frontend)

@@ -41,7 +41,7 @@ const FAQ_ITEMS: FaqItem[] = [
 ];
 
 export function FaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <div className="divide-y divide-[#E5E5E5] border-y border-[#111111]">

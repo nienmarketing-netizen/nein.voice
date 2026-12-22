@@ -174,8 +174,8 @@ export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
   ],
 };
 
-// TODO BEFORE GO-LIVE: Thay link Zalo OA / Zalo cá nhân hỗ trợ khách hàng thật trước khi chạy Ads
-export const SUPPORT_ZALO_URL = 'https://zalo.me/0909000000';
-export const SUPPORT_EMAIL = 'nien.marketing@gmail.com';
+export const SUPPORT_ZALO_PHONE = '+84967047470';
+export const SUPPORT_ZALO_URL = 'https://zalo.me/84967047470';
+export const SUPPORT_EMAIL = 'hi@nein.vn';
 export const PAYMENT_TIMEOUT_SECONDS = 15 * 60;
 export const POLL_INTERVAL_MS = 5000;
