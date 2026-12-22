@@ -665,7 +665,7 @@ function sendConfirmationEmail_(info) {
       '</div>' +
       '<div style="padding:28px;">' +
         '<p style="margin:0 0 14px;font-size:15px;line-height:1.65;">Chào <strong>' + escapeHtml_(info.fullName) + '</strong>,</p>' +
-        '<p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#333333;">Hệ thống đã xác nhận thanh toán thành công cho đơn hàng nhân bản giọng nói chính chủ LoRA tiếng Việt của bạn. Thư mục lưu trữ riêng trên Studio đã sẵn sàng.</p>' +
+        '<p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#333333;">Hệ thống đã xác nhận thanh toán thành công cho đơn hàng huấn luyện bản sao giọng nói chính chủ chuẩn phòng thu của bạn. Thư mục lưu trữ riêng trên Studio đã sẵn sàng.</p>' +
         '<table style="width:100%;border-collapse:collapse;border:1px solid #E5E5E5;background:#F5F5F5;margin-bottom:24px;font-size:14px;">' +
           '<tr><td style="padding:10px 14px;color:#737373;border-bottom:1px solid #E5E5E5;">Mã đơn hàng</td><td style="padding:10px 14px;font-family:monospace;font-weight:700;border-bottom:1px solid #E5E5E5;">' + escapeHtml_(info.orderCode) + '</td></tr>' +
           '<tr><td style="padding:10px 14px;color:#737373;border-bottom:1px solid #E5E5E5;">Gói dịch vụ</td><td style="padding:10px 14px;font-weight:600;border-bottom:1px solid #E5E5E5;">' + escapeHtml_(info.packageName) + '</td></tr>' +
@@ -722,7 +722,7 @@ function sendMetaCapiPurchase_(info) {
             currency: 'VND',
             value: Number(info.amount || 0),
             order_id: info.orderCode,
-            content_name: info.packageName || 'LoRA Voice Cloning',
+            content_name: info.packageName || 'NEIN VOICE Custom Voice',
           },
         },
       ],

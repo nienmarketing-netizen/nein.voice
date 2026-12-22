@@ -206,10 +206,10 @@ export function SepayQrModal({
                 <CheckCircle2 className="w-7 h-7 text-[#C81E1E] shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-lg font-bold text-[#111111]">
-                    Hệ thống SePay đã xác nhận thanh toán cho {customerName}
+                    Hệ thống đã xác nhận thanh toán tự động cho {customerName}
                   </h3>
                   <p className="text-sm text-[#737373] mt-1.5 leading-relaxed">
-                    Thư mục Google Drive riêng và liên kết vào phòng thu âm độc quyền đã được gửi tự động tới email{' '}
+                    Không gian lưu trữ riêng và liên kết vào phòng thu âm độc quyền đã được gửi tự động tới email{' '}
                     <strong className="text-[#111111] font-mono-tech">{customerEmail}</strong>.
                   </p>
                 </div>
@@ -251,7 +251,7 @@ export function SepayQrModal({
                   {!qrError ? (
                     <img
                       src={qrUrl}
-                      alt={`Mã QR SePay cho đơn hàng ${orderCode}`}
+                      alt={`Mã QR chuyển khoản tự động cho đơn hàng ${orderCode}`}
                       referrerPolicy="no-referrer"
                       onError={() => setQrError(true)}
                       className="w-full h-full object-contain"
@@ -259,7 +259,7 @@ export function SepayQrModal({
                   ) : (
                     <div className="text-center p-4">
                       <div className="font-mono-tech text-xs text-[#737373] uppercase">
-                        QR SEPAY TẠM GIÁN ĐOẠN
+                        MÃ QR TẠM GIÁN ĐOẠN
                       </div>
                       <div className="font-display-editorial text-2xl text-[#111111] mt-2">
                         {orderCode}
@@ -333,7 +333,7 @@ export function SepayQrModal({
                       }`}
                     />
                     <span className="text-xs text-[#111111] leading-snug">
-                      Đang chờ hệ thống SePay tự động xác nhận chuyển khoản (kiểm tra mỗi 5 giây)...
+                      Đang chờ hệ thống tự động xác nhận chuyển khoản (kiểm tra mỗi 5 giây)...
                     </span>
                   </div>
                   <button
@@ -367,7 +367,7 @@ export function SepayQrModal({
                 >
                   {isSimulating
                     ? 'Đang giả lập...'
-                    : '[DEV: Giả lập SePay đã thanh toán]'}
+                    : '[DEV: Giả lập đã thanh toán]'}
                 </button>
               </div>
             )}

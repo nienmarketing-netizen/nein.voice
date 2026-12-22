@@ -76,7 +76,7 @@ export const RECORDING_SCRIPT_SECTIONS: ScriptSection[] = [
     durationLabel: '~2 phút',
     toneSummary: 'Tốc độ: Vừa phải · Cao độ: Chuẩn 6 thanh · Nhịp thở: Tự nhiên vùng miền',
     guidance:
-      'Giữ giọng tự nhiên thoải mái, đọc rõ từng cặp phụ âm dễ lẫn (tr/ch, s/x, r/d/gi, l/n) và giữ đúng cao độ dấu hỏi, dấu ngã, dấu nặng theo đúng chất giọng vùng miền của bạn (không cần cố giả giọng miền khác).',
+      'Giữ giọng tự nhiên thoải mái, đọc rõ từng cặp phụ âm dễ lẫn (tr/ch, s/x, r/d/gi, l/n) và giữ đúng cao độ dấu hỏi, dấu ngã, dấu nặng theo đúng chất giọng vùng miền của bạn (không cần cố đổi sang giọng vùng miền khác).',
     paragraphs: [
       'Sáng sớm mùa thu, sương trắng giăng nhẹ trên những sườn đồi xanh mướt, dòng suối trong veo róc rách chảy qua mấy phiến đá rêu phong. Xa xa, tiếng chuông chùa trầm bổng ngân vang giữa không gian yên tĩnh, làm lòng người chợt thấy dịu dàng và thư thái lạ thường.',
       'Trong căn phòng nhỏ gọn gàng, chiếc đồng hồ quả lắc vẫn đều đặn tích tắc điểm từng nhịp thời gian. Trên bàn gỗ nâu, quyển sổ tay cũ mở sẵn bên cạnh chiếc bút máy và tách cà phê đen còn nghi ngút khói. Những ghi chú ngắn gọn về kế hoạch tuần mới được viết nắn nót, rõ ràng từng gạch đầu dòng.',

@@ -500,7 +500,7 @@ export function VoiceComparator() {
             <span>
               Đang phát:{' '}
               <strong className="text-white font-medium">
-                {channel === 'AI' ? 'Mô hình LoRA VieNeu' : 'Bản thu gốc từ micro'}
+                {channel === 'AI' ? 'Giọng AI NEIN // VOICE' : 'Bản thu gốc từ micro'}
               </strong>
             </span>
           </span>

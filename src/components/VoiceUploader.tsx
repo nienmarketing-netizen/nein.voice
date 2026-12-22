@@ -246,7 +246,7 @@ export function VoiceUploader({
         } else {
           throw new Error(
             initRes.error ||
-              'Không thể khởi tạo phiên Google Drive Resumable Upload cho file lớn.'
+              'Không thể khởi tạo phiên tải lên tốc độ cao cho file lớn. Vui lòng thử lại hoặc gửi link dự phòng bên dưới.'
           );
         }
 
@@ -261,7 +261,7 @@ export function VoiceUploader({
           error:
             err instanceof Error
               ? err.message
-              : 'Lỗi tải file lên Google Drive. Vui lòng thử lại.',
+              : 'Lỗi tải file lên hệ thống Studio. Vui lòng thử lại.',
         });
       }
     }
@@ -361,7 +361,7 @@ export function VoiceUploader({
                 TRONG VÒNG 24 GIỜ
               </div>
               <p className="mt-2 text-sm text-[#737373] leading-relaxed">
-                Đội ngũ kỹ thuật sẽ lọc nhiễu, huấn luyện mô hình LoRA riêng và gửi{' '}
+                Đội ngũ kỹ thuật sẽ lọc nhiễu, huấn luyện mô hình giọng riêng và gửi{' '}
                 <strong className="text-[#111111]">3 mẫu giọng duyệt</strong> qua Zalo &amp; Email
                 để bạn kiểm tra trước khi bàn giao phòng thu trọn đời.
               </p>
@@ -622,7 +622,7 @@ export function VoiceUploader({
 
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <p className="text-xs text-[#737373]">
-          Dữ liệu được mã hóa đường truyền và đẩy trực tiếp vào thư mục Google Drive bảo mật cho đơn{' '}
+          Dữ liệu được mã hóa đường truyền và lưu trực tiếp vào kho dữ liệu bảo mật riêng cho đơn{' '}
           <span className="font-mono-tech font-semibold text-[#111111]">{orderCode}</span>.
         </p>
 

@@ -364,12 +364,12 @@ export function uploadBinaryToDrive(
         onProgress(100);
         resolve();
       } else {
-        reject(new Error(`Drive upload failed with HTTP ${xhr.status}`));
+        reject(new Error(`Lỗi tải file lên hệ thống Studio (HTTP ${xhr.status}). Vui lòng thử lại.`));
       }
     };
 
     xhr.onerror = () => {
-      reject(new Error('CORS_OR_NETWORK_ERROR'));
+      reject(new Error('Lỗi kết nối khi tải file lên hệ thống Studio. Vui lòng thử lại hoặc gửi link dự phòng bên dưới.'));
     };
 
     xhr.send(file);

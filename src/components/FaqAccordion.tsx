@@ -11,7 +11,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question:
       'Tôi không rành công nghệ, không có máy tính cấu hình mạnh có dùng được không?',
     answer:
-      'Hoàn toàn được. Gói trọn đời 0đ phí tháng bao gồm quyền sử dụng Web Studio trực tiếp trên trình duyệt (Chrome, Safari, Edge) — không cần cài phần mềm, không đòi hỏi PC cấu hình mạnh — đáp ứng thoải mái nhu cầu sản xuất video/podcast cá nhân (Chính sách Sử dụng Hợp lý Fair Use đến khoảng 200–300 phút/tháng để bảo vệ tốc độ trải nghiệm chung). Với nhu cầu sản xuất công nghiệp tần suất rất lớn (đọc sách nói nhiều giờ mỗi ngày, vận hành hệ thống nhiều kênh), Studio sẽ bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) để bạn xuất giọng không giới hạn 0đ trọn đời mà không làm chậm máy chủ chung. Khi bàn giao có kèm video hướng dẫn 5 phút dễ thao tác.',
+      'Hoàn toàn được. Gói trọn đời 0đ phí tháng bao gồm quyền sử dụng Web Studio trực tiếp trên trình duyệt (Chrome, Safari, Edge) — không cần cài phần mềm, không đòi hỏi PC cấu hình mạnh — đáp ứng thoải mái nhu cầu sản xuất video/podcast cá nhân (Chính sách Sử dụng Hợp lý Fair Use đến khoảng 200–300 phút/tháng để bảo vệ tốc độ trải nghiệm chung). Với nhu cầu sản xuất công nghiệp tần suất rất lớn (đọc sách nói nhiều giờ mỗi ngày, vận hành hệ thống nhiều kênh), Studio sẽ bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) để bạn xuất giọng không giới hạn 0đ trọn đời mà không làm chậm máy chủ chung. Khi bàn giao có kèm video hướng dẫn 5 phút dễ thao tác.',
   },
   {
     question: 'Tôi chưa có micro chuyên dụng, thu bằng iPhone hoặc điện thoại được không?',
@@ -21,17 +21,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Thời gian hoàn thiện và bàn giao mất bao lâu?',
     answer:
-      'Trong vòng 24 giờ kể từ lúc bạn tải đủ file giọng nói lên hệ thống. Chúng tôi xử lý lọc nhiễu chuẩn phòng thu, huấn luyện mô hình LoRA riêng biệt trên VieNeu Engine và gửi 3 mẫu giọng đọc theo đúng kịch bản của bạn để kiểm duyệt trước khi bàn giao.',
+      'Trong vòng 24 giờ kể từ lúc bạn tải đủ file giọng nói lên hệ thống. Chúng tôi xử lý lọc nhiễu chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt trên hệ thống của NEIN // VOICE và gửi 3 mẫu giọng đọc theo đúng kịch bản của bạn để kiểm duyệt trước khi bàn giao.',
   },
   {
     question: 'Sau khi mua có phát sinh phí thuê bao hàng tháng theo đô-la không?',
     answer:
-      'Hoàn toàn không có phí thuê bao hàng tháng. Trong khi gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng và ngưng đóng tiền là mất quyền dùng), với NEIN // VOICE bạn chỉ thanh toán 1 lần duy nhất 1.490.000đ (chưa tới 3 tháng phí ElevenLabs, hoặc đặt cọc 490.000đ duyệt mẫu trước) để sở hữu mô hình giọng chính chủ trọn đời. Bạn được dùng Web Studio trực tiếp trên trình duyệt theo Chính sách Sử dụng Hợp lý (Fair Use ~200–300 phút/tháng cho sản xuất video/podcast cá nhân); nếu cần sản xuất công nghiệp tần suất rất lớn (sách nói nhiều giờ mỗi ngày hoặc nhiều kênh), Studio bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) để xuất không giới hạn 0đ trọn đời mà không ảnh hưởng tốc độ máy chủ chung.',
+      'Hoàn toàn không có phí thuê bao hàng tháng. Trong khi gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng và ngưng đóng tiền là mất quyền dùng), với NEIN // VOICE bạn chỉ thanh toán 1 lần duy nhất 1.490.000đ (chưa tới 3 tháng phí ElevenLabs, hoặc đặt cọc 490.000đ duyệt mẫu trước) để sở hữu mô hình giọng chính chủ trọn đời. Bạn được dùng Web Studio trực tiếp trên trình duyệt theo Chính sách Sử dụng Hợp lý (Fair Use ~200–300 phút/tháng cho sản xuất video/podcast cá nhân); nếu cần sản xuất công nghiệp tần suất rất lớn (sách nói nhiều giờ mỗi ngày hoặc nhiều kênh), Studio bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) để xuất không giới hạn 0đ trọn đời mà không ảnh hưởng tốc độ máy chủ chung.',
   },
   {
     question: 'Dữ liệu giọng nói của tôi có được bảo mật tuyệt đối không?',
     answer:
-      'Tuyệt đối bảo mật. File ghi âm của bạn được lưu trong thư mục Google Drive riêng biệt, chỉ dùng duy nhất để huấn luyện mô hình LoRA riêng cho chính bạn. Chúng tôi cam kết không chia sẻ, không bán lại, không dùng giọng của bạn cho bất kỳ bên thứ ba nào và chỉ nhận đơn khi có xác nhận giọng nói chính chủ.',
+      'Tuyệt đối bảo mật. File ghi âm của bạn được lưu trong kho lưu trữ mã hóa riêng biệt của Studio, chỉ dùng duy nhất để huấn luyện mô hình giọng nói riêng cho chính bạn. Chúng tôi cam kết không chia sẻ, không bán lại, không dùng giọng của bạn cho bất kỳ bên thứ ba nào và chỉ nhận đơn khi có xác nhận giọng nói chính chủ.',
   },
   {
     question: 'Nếu nghe 3 mẫu duyệt xong tôi thấy chưa giống giọng mình thì sao?',

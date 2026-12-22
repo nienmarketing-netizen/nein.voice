@@ -47,11 +47,11 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     subtitle:
       'Tổng gói trọn đời 1.490.000đ — chỉ thanh toán nốt 1.000.000đ sau khi nghe duyệt 3 mẫu giọng hài lòng. Không hài lòng hoàn cọc 100%.',
     features: [
-      'Huấn luyện mô hình LoRA riêng từ 12–15 phút giọng thật',
+      'Huấn luyện mô hình giọng nói riêng biệt từ 12–15 phút giọng thật',
       'Nghe duyệt 3 mẫu đọc theo đúng kịch bản của bạn trước khi nhận bàn giao',
       'Xuất trọn bộ .WAV + .MP3 + phụ đề .SRT chuẩn -16 LUFS cho CapCut',
       'Dùng Web Studio ngay trên trình duyệt (không cần cài đặt hay PC cấu hình cao) — Fair Use ~200–300 phút/tháng',
-      'Nhu cầu sản xuất công nghiệp (sách nói/đa kênh): tặng miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) chạy 0đ trọn đời',
+      'Nhu cầu sản xuất công nghiệp (sách nói/đa kênh): tặng miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) chạy 0đ trọn đời',
     ],
   },
   GOI_TRON_GOI: {
@@ -66,10 +66,10 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     subtitle:
       'Thanh toán gọn 1 lần, ưu tiên hàng đợi huấn luyện và tặng kèm bộ tinh chỉnh chuyên sâu. Vẫn cam kết hoàn tiền 100% nếu mẫu duyệt không đạt.',
     features: [
-      'Toàn bộ quyền lợi LoRA giọng chính chủ trọn đời, 0đ phí thuê bao tháng (Fair Use Web Studio ~200–300 phút/tháng)',
+      'Toàn bộ quyền lợi sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao tháng (Fair Use Web Studio ~200–300 phút/tháng)',
       'Tặng thêm tinh chỉnh 1 sắc thái giọng phụ (Kể chuyện trầm / Bán hàng năng lượng)',
       'Tặng bộ từ điển phát âm chuẩn cho thuật ngữ & tên thương hiệu ngành riêng',
-      'Hỗ trợ bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) cho nhu cầu xuất không giới hạn',
+      'Hỗ trợ bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) cho nhu cầu xuất không giới hạn',
       'Ưu tiên bàn giao trong ngày và hỗ trợ tối ưu kịch bản 1-1 qua Zalo',
     ],
   },

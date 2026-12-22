@@ -62,7 +62,7 @@ const COMPARISON_ROWS = [
     criterion: 'Nguồn dữ liệu học giọng',
     freeTool: '10–30 giây mẫu ngắn, không đủ 6 thanh điệu',
     elevenLabs: 'Mẫu 1–5 phút, thiên âm vị tiếng Anh',
-    voiceLab: 'Huấn luyện LoRA riêng trên 12–15 phút giọng thật chuẩn 6 thanh',
+    voiceLab: 'Huấn luyện mô hình giọng riêng biệt trên 12–15 phút giọng thật chuẩn 6 thanh',
   },
   {
     criterion: 'Nhịp thở & khẩu ngữ tiếng Việt',
@@ -74,7 +74,7 @@ const COMPARISON_ROWS = [
     criterion: 'Kiểm soát ngắt nghỉ & bắt lỗi',
     freeTool: 'Không có, phải tự cắt sửa thủ công',
     elevenLabs: 'Chỉnh tay từng đoạn, tốn ký tự khi thử lại',
-    voiceLab: 'AI Đạo diễn tự chia nhịp ngắt nghỉ & tự nghe bắt lỗi nói lắp trước khi xuất',
+    voiceLab: 'Tự động ngắt nhịp theo dấu câu tiếng Việt & cho phép bấm đọc lại riêng từng câu trong vài giây',
   },
   {
     criterion: 'Định dạng xuất & Dựng CapCut',
@@ -92,16 +92,16 @@ const COMPARISON_ROWS = [
   },
 ];
 
-const LORA_ADVANTAGES = [
+const CUSTOM_VOICE_ADVANTAGES = [
   {
     code: '01',
     title: 'Học trọn nhịp thở & khẩu ngữ Việt trên 12–15 phút giọng thật',
-    desc: 'Không trích xuất hời hợt vài giây — mô hình LoRA riêng ghi nhớ cách bạn lấy hơi, nhấn câu và đặc trưng phát âm vùng miền.',
+    desc: 'Không trích xuất hời hợt vài giây — mô hình giọng huấn luyện riêng ghi nhớ cách bạn lấy hơi, nhấn câu và đặc trưng phát âm vùng miền.',
   },
   {
     code: '02',
-    title: 'AI Đạo diễn tự chia nhịp ngắt nghỉ & tự nghe bắt lỗi nói lắp',
-    desc: 'Trước khi xuất file cuối, hệ thống tự động rà soát phát âm, ngắt câu đúng dấu chấm phẩy và loại bỏ lỗi lặp từ.',
+    title: 'Ngắt nhịp chuẩn dấu câu & tinh chỉnh lại riêng từng câu trong vài giây',
+    desc: 'Hệ thống tự động chia đoạn và ngắt nghỉ tự nhiên theo dấu chấm phẩy. Nếu chưa ưng sắc thái một câu bất kỳ, bạn chỉ cần bấm đọc lại đúng câu đó mà không phải xuất lại cả bài.',
   },
   {
     code: '03',
@@ -119,12 +119,12 @@ const PROCESS_STEPS = [
   {
     step: '01',
     title: 'Đăng ký & Nhận kịch bản thu âm',
-    body: 'Thanh toán cọc hoặc trọn gói qua QR SePay → nhận ngay Email kèm liên kết vào phòng hướng dẫn thu âm độc quyền. Bạn chỉ cần điện thoại đọc 12–15 phút, hoặc tải lên 3–5 video cũ đã quay.',
+    body: 'Thanh toán cọc hoặc trọn gói qua QR chuyển khoản tự động 24/7 → nhận ngay Email kèm liên kết vào phòng hướng dẫn thu âm độc quyền. Bạn chỉ cần điện thoại đọc 12–15 phút, hoặc tải lên 3–5 video cũ đã quay.',
   },
   {
     step: '02',
-    title: 'Làm sạch & Huấn luyện LoRA riêng',
-    body: 'Đội ngũ và hệ thống VieNeu Engine lọc nhiễu tạp âm, tách biên chuẩn phòng thu, huấn luyện mô hình LoRA riêng biệt cho chất giọng của bạn và kiểm định độ tương đồng.',
+    title: 'Làm sạch & Huấn luyện mô hình giọng riêng',
+    body: 'Đội ngũ kỹ thuật và hệ thống xử lý âm thanh của NEIN // VOICE lọc nhiễu tạp âm, tách biên chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt cho chất giọng của bạn và kiểm định độ tương đồng.',
   },
   {
     step: '03',
@@ -340,7 +340,7 @@ export function LandingPage() {
               <div className="lg:col-span-7 flex flex-col justify-between">
                 <div>
                   <div className="inline-block bg-[#C81E1E] text-white text-[10.5px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
-                    CÔNG NGHỆ LORA TIẾNG VIỆT · KHÔNG PHÍ THUÊ BAO THÁNG
+                    HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT · KHÔNG PHÍ THUÊ BAO THÁNG
                   </div>
 
                   <h1 className="font-display-editorial text-[42px] sm:text-[56px] lg:text-[66px] text-[#111111] mt-5">
@@ -348,8 +348,9 @@ export function LandingPage() {
                   </h1>
 
                   <p className="mt-5 text-base sm:text-lg text-[#737373] max-w-2xl leading-[1.7]">
-                    Huấn luyện mô hình AI riêng biệt từ chính giọng thật của bạn trên{' '}
-                    <strong className="text-[#111111] font-semibold">VieNeu Engine</strong>. Đọc có
+                    Huấn luyện mô hình AI riêng biệt từ chính giọng thật của bạn với công nghệ xử lý
+                    thanh điệu tiếng Việt chuyên sâu của{' '}
+                    <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
                     nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
                     <span className="font-mono-tech text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
                       .SRT
@@ -444,7 +445,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 02: LORA COMPARISON */}
+        {/* SECTION 02: CUSTOM VOICE MODEL COMPARISON */}
         <section className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
@@ -452,7 +453,7 @@ export function LandingPage() {
                 02 / ĐỐI CHIẾU CÔNG NGHỆ
               </div>
               <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
-                KHÁC BIỆT CỦA MÔ HÌNH HUẤN LUYỆN RIÊNG (LORA)
+                KHÁC BIỆT CỦA MÔ HÌNH GIỌNG HUẤN LUYỆN RIÊNG
               </h2>
             </div>
 
@@ -471,7 +472,7 @@ export function LandingPage() {
                       Thuê bao ngoại (ElevenLabs)
                     </th>
                     <th className="py-4 px-5 text-xs font-bold uppercase tracking-wider bg-[#111111] text-white w-[30%] border-l border-[#111111]">
-                      {BRAND_NAME} (Huấn luyện LoRA riêng)
+                      {BRAND_NAME} (Huấn luyện giọng riêng)
                     </th>
                   </tr>
                 </thead>
@@ -501,7 +502,7 @@ export function LandingPage() {
 
             {/* 4 Practical Advantages */}
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              {LORA_ADVANTAGES.map((adv) => (
+              {CUSTOM_VOICE_ADVANTAGES.map((adv) => (
                 <div
                   key={adv.code}
                   className="border border-[#E5E5E5] p-6 bg-white flex items-start gap-4"
@@ -894,7 +895,7 @@ export function LandingPage() {
               {BRAND_NAME}
             </div>
             <p className="text-xs text-[#737373] mt-1">
-              Dịch vụ huấn luyện bản sao giọng nói chính chủ LoRA tiếng Việt — VieNeu Engine.
+              Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
             </p>
             <p className="text-[11px] font-mono-tech text-[#737373] mt-1">
               Một sản phẩm thuộc hệ sinh thái nein.vn
