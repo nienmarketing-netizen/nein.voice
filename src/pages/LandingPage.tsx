@@ -10,6 +10,7 @@ import {
 } from '../config';
 import { HeroDemoVideo } from '../components/HeroDemoVideo';
 import { ComparisonCarousel } from '../components/ComparisonCarousel';
+import { ProcessStepsCarousel } from '../components/ProcessStepsCarousel';
 import { SepayQrModal } from '../components/SepayQrModal';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { createLead } from '../utils/api';
@@ -388,26 +389,7 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {PROCESS_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="bg-white border border-[#111111] p-6 sm:p-8 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="font-display-editorial text-6xl text-[#111111] leading-none">
-                      {item.step}
-                    </div>
-                    <h3 className="mt-6 text-xl font-bold text-[#111111] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-3 text-sm sm:text-base text-[#737373] leading-relaxed">
-                      {item.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProcessStepsCarousel steps={PROCESS_STEPS} />
           </div>
         </section>
 
