@@ -249,3 +249,7 @@ export function buildTrackingEventIds(orderCode: string): {
     purchase: orderCode,
   };
 }
+
+export function isScrolledPastHero(heroBottom: number, headerHeight: number = 0): boolean {
+  return heroBottom <= Math.max(0, headerHeight);
+}

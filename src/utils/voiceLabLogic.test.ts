@@ -10,6 +10,7 @@ import {
   formatFileSize,
   formatVnd,
   generateOrderCode,
+  isScrolledPastHero,
   maskPhoneNumber,
   normalizeVietnamesePhone,
   suggestRemoveBgm,
@@ -150,4 +151,14 @@ test('Colab REMOVE_BGM suggestion and Meta/GA tracking eventID conventions', () 
   assert.equal(ids.lead, 'VC849201_lead');
   assert.equal(ids.initiateCheckout, 'VC849201_ic');
   assert.equal(ids.purchase, 'VC849201');
+});
+
+test('isScrolledPastHero toggles cleanly once hero bottom clears header height', () => {
+  assert.equal(isScrolledPastHero(800, 56), false);
+  assert.equal(isScrolledPastHero(57, 56), false);
+  assert.equal(isScrolledPastHero(56, 56), true);
+  assert.equal(isScrolledPastHero(0, 56), true);
+  assert.equal(isScrolledPastHero(-120, 56), true);
+  assert.equal(isScrolledPastHero(10, 0), false);
+  assert.equal(isScrolledPastHero(0, 0), true);
 });

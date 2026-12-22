@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   BRAND_NAME,
@@ -19,6 +19,7 @@ import {
 } from '../utils/tracking';
 import {
   formatVnd,
+  isScrolledPastHero,
   validateEmail,
   validateVietnamesePhone,
 } from '../utils/voiceLabLogic';
@@ -156,9 +157,35 @@ export function LandingPage() {
     packageName: '',
   });
 
+  const headerRef = useRef<HTMLElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [isPastHero, setIsPastHero] = useState(false);
+
   useEffect(() => {
     initAttributionTracking();
     trackEvent('PageView', { page: '/' });
+  }, []);
+
+  useEffect(() => {
+    const updateHeroScrollState = () => {
+      const heroEl = heroRef.current;
+      if (!heroEl) return;
+      const headerHeight = headerRef.current?.offsetHeight ?? 0;
+      const nextPastHero = isScrolledPastHero(
+        heroEl.getBoundingClientRect().bottom,
+        headerHeight
+      );
+      setIsPastHero((prev) => (prev === nextPastHero ? prev : nextPastHero));
+    };
+
+    updateHeroScrollState();
+    window.addEventListener('scroll', updateHeroScrollState, { passive: true });
+    window.addEventListener('resize', updateHeroScrollState, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', updateHeroScrollState);
+      window.removeEventListener('resize', updateHeroScrollState);
+    };
   }, []);
 
   const activePackage = PACKAGES[selectedPackageId];
@@ -254,8 +281,13 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] pb-16 md:pb-0">
-      {/* Sticky Minimal 3-Zone Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#E5E5E5]">
+      {/* Sticky Minimal 3-Zone Header (un-sticks on mobile once scrolled past hero so it never appears together with the bottom sticky bar) */}
+      <header
+        ref={headerRef}
+        className={`${
+          isPastHero ? 'relative md:sticky md:top-0' : 'sticky top-0'
+        } z-40 bg-white/95 backdrop-blur-xs border-b border-[#E5E5E5]`}
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
@@ -293,7 +325,7 @@ export function LandingPage() {
             onClick={() => scrollToSection('bang-gia')}
             className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs sm:text-sm font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <span>Đăng ký ngay</span>
+            <span>Sở hữu ngay</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </button>
         </div>
@@ -301,7 +333,7 @@ export function LandingPage() {
 
       <main id="top">
         {/* HERO SECTION — Editorial 7/5 Split */}
-        <section className="border-b border-[#E5E5E5]">
+        <section ref={heroRef} className="border-b border-[#E5E5E5]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-16 lg:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
               {/* Left 7 Cols */}
@@ -887,23 +919,28 @@ export function LandingPage() {
         </div>
       </footer>
 
-      {/* Mobile Sticky Bottom CTA Bar (compact <=56px so top+bottom <= 15% viewport) */}
-      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#111111] px-4 py-2 flex items-center justify-between gap-3 h-[56px]">
-        <div className="min-w-0">
-          <div className="text-[11px] text-[#737373] truncate">{activePackage.name}</div>
-          <div className="font-mono-tech text-sm font-bold text-[#111111]">
-            {formatVnd(activePackage.price)}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => scrollToSection('dang-ky')}
-          className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer"
+      {/* Mobile Sticky Bottom CTA Bar — appears only after scrolling past Hero */}
+      {isPastHero && (
+        <div
+          data-testid="mobile-sticky-cta"
+          className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#111111] px-4 py-2 flex items-center justify-between gap-3 h-[56px]"
         >
-          <span>Đăng ký ngay</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+          <div className="min-w-0">
+            <div className="text-[11px] text-[#737373] truncate">{activePackage.name}</div>
+            <div className="font-mono-tech text-sm font-bold text-[#111111]">
+              {formatVnd(activePackage.price)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => scrollToSection('dang-ky')}
+            className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Sở hữu ngay</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Real-time SePay QR Modal */}
       <SepayQrModal
