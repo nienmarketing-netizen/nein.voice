@@ -28,7 +28,7 @@ export interface DemoAudioSample {
   };
 }
 
-export const BRAND_NAME = 'VOICE // LAB';
+export const BRAND_NAME = 'NEIN // VOICE';
 
 const rawAppsScriptUrl = (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim();
 export const APPS_SCRIPT_URL = rawAppsScriptUrl;
@@ -50,7 +50,8 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
       'Huấn luyện mô hình LoRA riêng từ 12–15 phút giọng thật',
       'Nghe duyệt 3 mẫu đọc theo đúng kịch bản của bạn trước khi nhận bàn giao',
       'Xuất trọn bộ .WAV + .MP3 + phụ đề .SRT chuẩn -16 LUFS cho CapCut',
-      'Chạy trực tiếp trên trình duyệt, không cần PC cấu hình cao, 0đ phí tháng',
+      'Dùng Web Studio ngay trên trình duyệt (không cần cài đặt hay PC cấu hình cao) — Fair Use ~200–300 phút/tháng',
+      'Nhu cầu sản xuất công nghiệp (sách nói/đa kênh): tặng miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) chạy 0đ trọn đời',
     ],
   },
   GOI_TRON_GOI: {
@@ -65,9 +66,10 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     subtitle:
       'Thanh toán gọn 1 lần, ưu tiên hàng đợi huấn luyện và tặng kèm bộ tinh chỉnh chuyên sâu. Vẫn cam kết hoàn tiền 100% nếu mẫu duyệt không đạt.',
     features: [
-      'Toàn bộ quyền lợi gói LoRA giọng chính chủ trọn đời, không phí tháng',
+      'Toàn bộ quyền lợi LoRA giọng chính chủ trọn đời, 0đ phí thuê bao tháng (Fair Use Web Studio ~200–300 phút/tháng)',
       'Tặng thêm tinh chỉnh 1 sắc thái giọng phụ (Kể chuyện trầm / Bán hàng năng lượng)',
       'Tặng bộ từ điển phát âm chuẩn cho thuật ngữ & tên thương hiệu ngành riêng',
+      'Hỗ trợ bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) cho nhu cầu xuất không giới hạn',
       'Ưu tiên bàn giao trong ngày và hỗ trợ tối ưu kịch bản 1-1 qua Zalo',
     ],
   },
@@ -75,11 +77,12 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
 
 export const PACKAGE_LIST: ServicePackage[] = [PACKAGES.GOI_CO_BAN, PACKAGES.GOI_TRON_GOI];
 
+// TODO BEFORE GO-LIVE: Thay thông tin số tài khoản ngân hàng & tên chủ tài khoản thật đã kết nối SePay trước khi chạy Ads
 export const BANK_INFO = {
   bankCode: 'MB',
   bankName: 'MB Bank (Ngân hàng Quân Đội)',
-  accountNumber: '0399888686',
-  accountName: 'NGUYEN NIEN VOICE LAB',
+  accountNumber: '0399888686', // TODO BEFORE GO-LIVE: Thay số tài khoản thật
+  accountName: 'NGUYEN NIEN VOICE LAB', // TODO BEFORE GO-LIVE: Thay tên chủ tài khoản thật
   sepayQrBaseUrl: 'https://qr.sepay.vn/img',
 };
 
@@ -116,6 +119,7 @@ export const DEMO_AUDIOS: DemoAudioSample[] = [
   },
 ];
 
+// TODO BEFORE GO-LIVE: Thay link Zalo OA / Zalo cá nhân hỗ trợ khách hàng thật trước khi chạy Ads
 export const SUPPORT_ZALO_URL = 'https://zalo.me/0909000000';
 export const SUPPORT_EMAIL = 'nien.marketing@gmail.com';
 export const PAYMENT_TIMEOUT_SECONDS = 15 * 60;

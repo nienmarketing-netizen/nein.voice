@@ -211,3 +211,41 @@ export function maskPhoneNumber(phone: string): string {
   if (normalized.length < 7) return normalized;
   return `${normalized.slice(0, 3)}****${normalized.slice(-3)}`;
 }
+
+export function removeVietnameseTones(input: string): string {
+  return String(input || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+}
+
+export function buildClientId(orderCode: string, fullName: string): string {
+  const codePart = String(orderCode || '').trim().toLowerCase();
+  const safeName =
+    removeVietnameseTones(fullName)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 24)
+      .replace(/_+$/g, '') || 'customer';
+  return `${codePart}_${safeName}`;
+}
+
+export function suggestRemoveBgm(sourceType: string): 'False' | 'True' {
+  return String(sourceType || '').toLowerCase().includes('tự thu âm')
+    ? 'False'
+    : 'True';
+}
+
+export function buildTrackingEventIds(orderCode: string): {
+  lead: string;
+  initiateCheckout: string;
+  purchase: string;
+} {
+  return {
+    lead: `${orderCode}_lead`,
+    initiateCheckout: `${orderCode}_ic`,
+    purchase: orderCode,
+  };
+}

@@ -294,7 +294,7 @@ export function ProtectedScriptViewer({
 
       {/* Print Blocked Fallback Message */}
       <div className="hidden print-blocked-notice p-8 text-center text-sm text-[#111111]">
-        Tài liệu kịch bản thu âm VOICE // LAB được bảo vệ bản quyền và không hỗ trợ in hoặc xuất PDF.
+        Tài liệu kịch bản thu âm {BRAND_NAME} được bảo vệ bản quyền và không hỗ trợ in hoặc xuất PDF.
       </div>
 
       {/* Protected Script Viewport with Dynamic Watermark */}

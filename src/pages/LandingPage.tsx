@@ -46,8 +46,8 @@ const PAIN_POINTS = [
   },
   {
     num: '02',
-    title: 'Công cụ miễn phí nghe như máy, ElevenLabs tốn phí tháng',
-    body: 'Các công cụ nhân bản nhanh đọc dấu hỏi/ngã tiếng Việt bị lơ lớ, ngắt nhịp cứng. Các nền tảng nước ngoài thu 22$–99$/tháng, giới hạn ký tự và khó kiểm soát sắc thái khẩu ngữ Việt.',
+    title: 'Công cụ miễn phí nghe như máy, ElevenLabs tốn ~6,7 triệu/năm',
+    body: 'Các công cụ nhân bản nhanh đọc dấu hỏi/ngã tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng). Với NEIN // VOICE (1.490.000đ thanh toán 1 lần), chỉ chưa tới 3 tháng phí ElevenLabs là bạn đã sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng.',
   },
   {
     num: '03',
@@ -84,8 +84,10 @@ const COMPARISON_ROWS = [
   {
     criterion: 'Chi phí sở hữu & Yêu cầu máy',
     freeTool: 'Miễn phí giới hạn, bản quyền không rõ ràng',
-    elevenLabs: '22$ – 99$/tháng trả định kỳ mãi mãi',
-    voiceLab: 'Thanh toán 1 lần dùng trọn đời trên trình duyệt — 0đ phí tháng',
+    elevenLabs:
+      'Gói Creator: 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm) — chỉ ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng',
+    voiceLab:
+      '1.490.000đ thanh toán 1 lần (chưa tới 3 tháng phí ElevenLabs) — sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng',
   },
 ];
 
@@ -861,6 +863,9 @@ export function LandingPage() {
             </div>
             <p className="text-xs text-[#737373] mt-1">
               Dịch vụ huấn luyện bản sao giọng nói chính chủ LoRA tiếng Việt — VieNeu Engine.
+            </p>
+            <p className="text-[11px] font-mono-tech text-[#737373] mt-1">
+              Một sản phẩm thuộc hệ sinh thái nein.vn
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-xs text-[#737373]">

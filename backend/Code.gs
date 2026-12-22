@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VOICE // LAB — GOOGLE APPS SCRIPT BACKEND (Code.gs)
+ * NEIN // VOICE — GOOGLE APPS SCRIPT BACKEND (Code.gs)
  * Tài khoản triển khai: nien.marketing@gmail.com
  * ============================================================================
  *
@@ -29,15 +29,15 @@
 const CONFIG = {
   SHEET_NAME: 'Orders',
   ROOT_DRIVE_FOLDER_NAME: 'VieNeu_Factory',
-  FRONTEND_URL: 'https://your-voicelab-domain.vercel.app', // Không có dấu / ở cuối
+  FRONTEND_URL: 'https://voice.nein.vn',                   // Không có dấu / ở cuối
   SEPAY_API_KEY: 'CHANGE_ME_SEPAY_SECRET_KEY',             // Phải khớp với ?apikey=... trên SePay Webhook
   TELEGRAM_BOT_TOKEN: '',                                  // Tùy chọn: Token bot Telegram
   TELEGRAM_CHAT_ID: '',                                    // Tùy chọn: Chat ID nhận thông báo
   OWNER_EMAIL: 'nien.marketing@gmail.com',
   META_PIXEL_ID: '',                                       // Tùy chọn: Meta Pixel ID để bắn CAPI Server-side
   META_CAPI_TOKEN: '',                                     // Tùy chọn: Meta Conversions API Access Token
-  BRAND_NAME: 'VOICE // LAB',
-  SUPPORT_ZALO_URL: 'https://zalo.me/0909000000',
+  BRAND_NAME: 'NEIN // VOICE',
+  SUPPORT_ZALO_URL: 'https://zalo.me/0909000000',          // TODO BEFORE GO-LIVE: Thay link Zalo thật
 };
 
 // Bảng giá khóa cứng phía Server (tuyệt đối không tin tưởng payload.amount từ Frontend)
@@ -97,7 +97,7 @@ function doGet(e) {
     return jsonResponse_({
       ok: true,
       service: CONFIG.BRAND_NAME,
-      message: 'VOICE // LAB Apps Script API is running.',
+      message: CONFIG.BRAND_NAME + ' Apps Script API is running.',
     });
   } catch (err) {
     return jsonResponse_({
@@ -170,7 +170,9 @@ function handleCreateLead_(payload) {
     const phone = normalizePhoneVN_(String(payload.phone || ''));
     const email = String(payload.email || '').trim().toLowerCase();
     const packageKey = String(payload.packageId || '').trim();
-    const selectedPackage = PACKAGE_PRICES[packageKey] || PACKAGE_PRICES.GOI_CO_BAN;
+    const selectedPackage = Object.prototype.hasOwnProperty.call(PACKAGE_PRICES, packageKey)
+      ? PACKAGE_PRICES[packageKey]
+      : PACKAGE_PRICES.GOI_CO_BAN;
     const packageName = selectedPackage.name;
     const amount = selectedPackage.amount;
     const sourceType = String(payload.sourceType || 'Tự thu âm mới 12–15 phút').trim();
@@ -329,7 +331,7 @@ function handleSepayWebhook_(payload, queryParams) {
       '&token=' + encodeURIComponent(uploadToken);
 
     // Gửi Email HTML xác nhận kèm link /upload (bọc try/catch riêng để không chặn Meta CAPI & Telegram)
-    let emailErrorMsg = '';
+    let emailError = '';
     try {
       sendConfirmationEmail_({
         to: email,
@@ -340,8 +342,8 @@ function handleSepayWebhook_(payload, queryParams) {
         uploadLink: uploadLink,
       });
     } catch (mailErr) {
-      emailErrorMsg = mailErr && mailErr.message ? mailErr.message : String(mailErr);
-      Logger.log('sendConfirmationEmail_ failed for ' + orderCode + ': ' + emailErrorMsg);
+      emailError = mailErr && mailErr.message ? mailErr.message : String(mailErr);
+      Logger.log('sendConfirmationEmail_ failed for ' + orderCode + ': ' + emailError);
     }
 
     // Bắn Meta Conversions API (Server-side Purchase) với event_id = orderCode để deduplicate
@@ -364,9 +366,9 @@ function handleSepayWebhook_(payload, queryParams) {
       '• Số tiền: <b>' + formatVnd_(transferAmount) + '</b>\n' +
       '• Mã GD SePay: <code>' + escapeHtml_(txId) + '</code>\n' +
       '• Thư mục 01_raw_audio: ' + folderUrl +
-      (emailErrorMsg
-        ? '\n\n⚠️ <b>Lỗi gửi email tự động:</b> ' +
-          escapeHtml_(emailErrorMsg) +
+      (emailError
+        ? '\n\n⚠️ <b>Cảnh báo lỗi gửi email tự động:</b> ' +
+          escapeHtml_(emailError) +
           '\n👉 Gửi tay link phòng thu cho khách: ' +
           escapeHtml_(uploadLink)
         : '')
@@ -606,11 +608,8 @@ function handleCompleteUpload_(payload) {
       sheet.getRange(rowIdx, COL.ClientId).setValue(clientId);
     }
 
-    const sourceLower = sourceType.toLowerCase();
     const suggestedRemoveBgm =
-      sourceLower.indexOf('tự thu') !== -1 || sourceLower.indexOf('self') !== -1
-        ? 'False'
-        : 'True';
+      sourceType.toLowerCase().indexOf('tự thu âm') !== -1 ? 'False' : 'True';
 
     const tgMsg =
       '🎙️ <b>KHÁCH ĐÃ UPLOAD VOICE — SẴN SÀNG TRAIN LORA</b>\n' +
@@ -618,8 +617,8 @@ function handleCompleteUpload_(payload) {
       '• Khách hàng: ' + escapeHtml_(fullName) + ' (' + escapeHtml_(phone) + ')\n' +
       '• Số file: <b>' + mergedFiles.length + '</b>' +
       (totalDurationMin > 0 ? ' (~' + totalDurationMin + ' phút)' : '') + '\n' +
-      '• <b>CLIENT_ID</b> (Cell 1 Colab): <code>' + clientId + '</code>\n' +
-      '• <b>Gợi ý REMOVE_BGM</b>: <code>' + suggestedRemoveBgm + '</code>\n' +
+      '• CLIENT_ID (dán vào Colab): <code>' + clientId + '</code>\n' +
+      '• Gợi ý REMOVE_BGM: <b>' + suggestedRemoveBgm + '</b>\n' +
       (externalLink ? '• Link dự phòng: ' + escapeHtml_(externalLink) + '\n' : '') +
       (note ? '• Ghi chú: ' + escapeHtml_(note) + '\n' : '') +
       '• Mở thư mục 01_raw_audio ngay: ' + folderUrl;

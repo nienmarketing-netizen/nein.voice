@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildClientId,
   buildSepayQrUrl,
+  buildTrackingEventIds,
   extractAttributionParams,
   extractOrderCode,
   formatDuration,
@@ -10,6 +12,7 @@ import {
   generateOrderCode,
   maskPhoneNumber,
   normalizeVietnamesePhone,
+  suggestRemoveBgm,
   validateEmail,
   validateUploadFile,
   validateVietnamesePhone,
@@ -125,4 +128,26 @@ test('Recording script contains all 6 verbatim sections without placeholders', (
       'Chúc bạn luôn giữ được sự bình an, tỉnh táo và thật nhiều năng lượng tích cực cho hành trình phía trước nhé!'
     )
   );
+});
+
+test('Colab ClientId builder strips Vietnamese tones, sanitizes symbols, and caps name at 24 chars', () => {
+  assert.equal(
+    buildClientId('VC849201', 'Nguyễn Minh Khôi'),
+    'vc849201_nguyen_minh_khoi'
+  );
+  assert.equal(
+    buildClientId('VC102938', 'Đặng Thị Phương Thảo Nguyên Anh'),
+    'vc102938_dang_thi_phuong_thao_ngu'
+  );
+  assert.equal(buildClientId('VC999000', '   @@@   '), 'vc999000_customer');
+});
+
+test('Colab REMOVE_BGM suggestion and Meta/GA tracking eventID conventions', () => {
+  assert.equal(suggestRemoveBgm('Tự thu âm mới 12–15 phút'), 'False');
+  assert.equal(suggestRemoveBgm('Gửi video/audio cũ đã có sẵn'), 'True');
+
+  const ids = buildTrackingEventIds('VC849201');
+  assert.equal(ids.lead, 'VC849201_lead');
+  assert.equal(ids.initiateCheckout, 'VC849201_ic');
+  assert.equal(ids.purchase, 'VC849201');
 });

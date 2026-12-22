@@ -11,7 +11,7 @@ const FAQ_ITEMS: FaqItem[] = [
     question:
       'Tôi không rành công nghệ, không có máy tính cấu hình mạnh có dùng được không?',
     answer:
-      'Hoàn toàn được. Phòng thu chạy trực tiếp trên trình duyệt web (Chrome, Safari, Edge) trên cả laptop thông thường lẫn máy tính bảng — toàn bộ sức mạnh xử lý nằm trên máy chủ GPU chuyên dụng. Khi bàn giao, bạn nhận kèm video hướng dẫn thao tác 5 phút: chỉ cần dán kịch bản và bấm xuất file.',
+      'Hoàn toàn được. Gói trọn đời 0đ phí tháng bao gồm quyền sử dụng Web Studio trực tiếp trên trình duyệt (Chrome, Safari, Edge) — không cần cài phần mềm, không đòi hỏi PC cấu hình mạnh — đáp ứng thoải mái nhu cầu sản xuất video/podcast cá nhân (Chính sách Sử dụng Hợp lý Fair Use đến khoảng 200–300 phút/tháng để bảo vệ tốc độ trải nghiệm chung). Với nhu cầu sản xuất công nghiệp tần suất rất lớn (đọc sách nói nhiều giờ mỗi ngày, vận hành hệ thống nhiều kênh), Studio sẽ bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) để bạn xuất giọng không giới hạn 0đ trọn đời mà không làm chậm máy chủ chung. Khi bàn giao có kèm video hướng dẫn 5 phút dễ thao tác.',
   },
   {
     question: 'Tôi chưa có micro chuyên dụng, thu bằng iPhone hoặc điện thoại được không?',
@@ -26,7 +26,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Sau khi mua có phát sinh phí thuê bao hàng tháng theo đô-la không?',
     answer:
-      'Không có phí duy trì hàng tháng. Bạn chỉ thanh toán một lần duy nhất (1.490.000đ cho trọn gói, hoặc đặt cọc trước 490.000đ để nghe duyệt mẫu). Bạn sở hữu mô hình giọng chính chủ của mình lâu dài mà không phải trả 22$–99$/tháng như các nền tảng nước ngoài.',
+      'Hoàn toàn không có phí thuê bao hàng tháng. Trong khi gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng và ngưng đóng tiền là mất quyền dùng), với NEIN // VOICE bạn chỉ thanh toán 1 lần duy nhất 1.490.000đ (chưa tới 3 tháng phí ElevenLabs, hoặc đặt cọc 490.000đ duyệt mẫu trước) để sở hữu mô hình giọng chính chủ trọn đời. Bạn được dùng Web Studio trực tiếp trên trình duyệt theo Chính sách Sử dụng Hợp lý (Fair Use ~200–300 phút/tháng cho sản xuất video/podcast cá nhân); nếu cần sản xuất công nghiệp tần suất rất lớn (sách nói nhiều giờ mỗi ngày hoặc nhiều kênh), Studio bàn giao miễn phí Phòng Thu Cloud Cá Nhân (Google Colab riêng) để xuất không giới hạn 0đ trọn đời mà không ảnh hưởng tốc độ máy chủ chung.',
   },
   {
     question: 'Dữ liệu giọng nói của tôi có được bảo mật tuyệt đối không?',

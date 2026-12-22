@@ -35,6 +35,7 @@ export function VoiceComparator() {
   const isPlayingRef = useRef(false);
   const channelRef = useRef<VoiceChannel>(channel);
   const sampleRef = useRef<DemoAudioSample>(DEMO_AUDIOS[0]);
+  const attemptIdRef = useRef<number>(0);
 
   const currentSample =
     DEMO_AUDIOS.find((item) => item.id === selectedSampleId) || DEMO_AUDIOS[0];
@@ -46,11 +47,14 @@ export function VoiceComparator() {
   useEffect(() => {
     synthRef.current = new StudioAudioSynth();
     return () => {
+      attemptIdRef.current += 1;
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute('src');
+        audioRef.current.load();
         audioRef.current = null;
       }
       synthRef.current?.stop();
@@ -58,14 +62,19 @@ export function VoiceComparator() {
   }, []);
 
   const stopPlayback = () => {
+    attemptIdRef.current += 1;
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
     if (audioRef.current) {
       audioRef.current.pause();
+      audioRef.current.removeAttribute('src');
+      audioRef.current.load();
+      audioRef.current = null;
     }
     synthRef.current?.stop();
+    setIsLoadingAudio(false);
     setIsPlaying(false);
     setBars(IDLE_BARS);
   };
@@ -124,6 +133,7 @@ export function VoiceComparator() {
     startAt: number
   ) => {
     stopPlayback();
+    const attemptId = ++attemptIdRef.current;
     setSlowLoadError(null);
     setIsLoadingAudio(true);
 
@@ -165,6 +175,13 @@ export function VoiceComparator() {
         audio.addEventListener('error', onError);
       });
 
+      if (attemptIdRef.current !== attemptId) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        return;
+      }
+
       const realDuration = Number.isFinite(audio.duration)
         ? audio.duration
         : sample.durationSec;
@@ -173,11 +190,16 @@ export function VoiceComparator() {
       audio.currentTime = startAt < realDuration ? startAt : 0;
 
       await audio.play();
+      if (attemptIdRef.current !== attemptId) {
+        audio.pause();
+        return;
+      }
+
       setIsLoadingAudio(false);
       setIsPlaying(true);
 
       const tickHtmlAudio = () => {
-        if (!audioRef.current || audioRef.current.paused) {
+        if (!audioRef.current || audioRef.current.paused || attemptIdRef.current !== attemptId) {
           return;
         }
         const t = audioRef.current.currentTime;
@@ -206,9 +228,14 @@ export function VoiceComparator() {
 
       rafRef.current = window.requestAnimationFrame(tickHtmlAudio);
     } catch (err) {
+      if (attemptIdRef.current !== attemptId) {
+        return;
+      }
       setIsLoadingAudio(false);
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute('src');
+        audioRef.current.load();
         audioRef.current = null;
       }
       const isFileError =
@@ -218,10 +245,11 @@ export function VoiceComparator() {
       if (isFileError) {
         startSynthPlayback(sample, activeChannel, startAt);
       } else {
+        setIsUsingSynth(false);
         setIsPlaying(false);
         setBars(IDLE_BARS);
         setSlowLoadError(
-          'Mạng đang tải chậm hơn 5 giây nên chưa phát được file mẫu. Bấm thử lại để tiếp tục.'
+          'Mạng đang tải chậm, vui lòng bấm Phát lại để nghe mẫu giọng.'
         );
       }
     }
@@ -454,7 +482,7 @@ export function VoiceComparator() {
                 onClick={() => void startPlayback(currentSample, channel, currentTime)}
                 className="text-white underline font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Thử lại
+                Phát lại
               </button>
             </div>
           )}
