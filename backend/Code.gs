@@ -28,7 +28,7 @@
 // ==================== CẤU HÌNH HỆ THỐNG ====================
 const CONFIG = {
   SHEET_NAME: 'Orders',
-  ROOT_DRIVE_FOLDER_NAME: 'VieNeu_Orders',
+  ROOT_DRIVE_FOLDER_NAME: 'VieNeu_Factory',
   FRONTEND_URL: 'https://your-voicelab-domain.vercel.app', // Không có dấu / ở cuối
   SEPAY_API_KEY: 'CHANGE_ME_SEPAY_SECRET_KEY',             // Phải khớp với ?apikey=... trên SePay Webhook
   TELEGRAM_BOT_TOKEN: '',                                  // Tùy chọn: Token bot Telegram
@@ -49,6 +49,7 @@ const PACKAGE_PRICES = {
 const HEADERS = [
   'CreatedAt',
   'OrderCode',
+  'ClientId',
   'FullName',
   'Phone',
   'Email',
@@ -117,9 +118,9 @@ function doPost(e) {
       return jsonResponse_(handleSepayWebhook_(payload, params));
     }
 
-    // Các giao dịch ngân hàng khác từ SePay Webhook không chứa mã VCxxxxxx -> bỏ qua sạch
+    // Các giao dịch ngân hàng khác từ SePay Webhook không chứa mã VCxxxxxx hoặc không phải tiền vào -> bỏ qua sạch
     if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'transferType')) {
-      return jsonResponse_({ success: true, ignored: true });
+      return jsonResponse_({ success: true, ok: true, ignored: true });
     }
 
     const action = String(payload.action || '').trim();
@@ -178,9 +179,12 @@ function handleCreateLead_(payload) {
       return { ok: false, error: 'Thiếu thông tin bắt buộc (Họ tên, SĐT, Email).' };
     }
 
+    const clientId = buildClientId_(orderCode, fullName);
+
     const row = [
       createdAt,
       orderCode,
+      clientId,
       fullName,
       "'" + phone,
       email,
@@ -210,6 +214,7 @@ function handleCreateLead_(payload) {
     const tgMsg =
       '🆕 <b>LEAD MỚI — ' + CONFIG.BRAND_NAME + '</b>\n' +
       '• Mã đơn: <code>' + orderCode + '</code>\n' +
+      '• Client ID: <code>' + clientId + '</code>\n' +
       '• Khách hàng: ' + escapeHtml_(fullName) + '\n' +
       '• SĐT/Zalo: ' + escapeHtml_(phone) + '\n' +
       '• Email: ' + escapeHtml_(email) + '\n' +
@@ -224,6 +229,7 @@ function handleCreateLead_(payload) {
     return {
       ok: true,
       orderCode: orderCode,
+      clientId: clientId,
       amount: amount,
       packageName: packageName,
     };
@@ -305,11 +311,13 @@ function handleSepayWebhook_(payload, queryParams) {
     const fbp = String(rowData[COL._fbp - 1] || '').trim();
     const fbc = String(rowData[COL._fbc - 1] || '').trim();
 
-    // Tạo thư mục Google Drive riêng cho khách trong VieNeu_Orders/
+    // Tạo thư mục Google Drive chuẩn Colab: VieNeu_Factory/02_clients/<client_id>/01_raw_audio
+    const clientId = String(rowData[COL.ClientId - 1] || '').trim() || buildClientId_(orderCode, fullName);
     const folder = getOrCreateCustomerFolder_(orderCode, fullName);
     const folderUrl = folder.getUrl();
     const paidAt = formatDateTimeVN_(new Date());
 
+    sheet.getRange(rowIdx, COL.ClientId).setValue(clientId);
     sheet.getRange(rowIdx, COL.Status).setValue('PAID');
     sheet.getRange(rowIdx, COL.PaidAt).setValue(paidAt);
     sheet.getRange(rowIdx, COL.TransactionId).setValue(txId || ('SEPAY_' + Date.now()));
@@ -351,12 +359,13 @@ function handleSepayWebhook_(payload, queryParams) {
     sendTelegram_(
       '✅ <b>ĐÃ THANH TOÁN SEPAY — ' + CONFIG.BRAND_NAME + '</b>\n' +
       '• Mã đơn: <code>' + orderCode + '</code>\n' +
+      '• CLIENT_ID: <code>' + clientId + '</code>\n' +
       '• Khách hàng: ' + escapeHtml_(fullName) + ' (' + escapeHtml_(phone) + ')\n' +
       '• Số tiền: <b>' + formatVnd_(transferAmount) + '</b>\n' +
       '• Mã GD SePay: <code>' + escapeHtml_(txId) + '</code>\n' +
-      '• Thư mục Drive: ' + folderUrl +
+      '• Thư mục 01_raw_audio: ' + folderUrl +
       (emailErrorMsg
-        ? '\n\n⚠️ <b>LỖI GỬI EMAIL XÁC NHẬN:</b> ' +
+        ? '\n\n⚠️ <b>Lỗi gửi email tự động:</b> ' +
           escapeHtml_(emailErrorMsg) +
           '\n👉 Gửi tay link phòng thu cho khách: ' +
           escapeHtml_(uploadLink)
@@ -591,6 +600,17 @@ function handleCompleteUpload_(payload) {
     const orderCode = String(rowData[COL.OrderCode - 1] || '').trim();
     const fullName = String(rowData[COL.FullName - 1] || '').trim();
     const phone = String(rowData[COL.Phone - 1] || '').replace(/^'/, '').trim();
+    const sourceType = String(rowData[COL.SourceType - 1] || '').trim();
+    const clientId = String(rowData[COL.ClientId - 1] || '').trim() || buildClientId_(orderCode, fullName);
+    if (!rowData[COL.ClientId - 1]) {
+      sheet.getRange(rowIdx, COL.ClientId).setValue(clientId);
+    }
+
+    const sourceLower = sourceType.toLowerCase();
+    const suggestedRemoveBgm =
+      sourceLower.indexOf('tự thu') !== -1 || sourceLower.indexOf('self') !== -1
+        ? 'False'
+        : 'True';
 
     const tgMsg =
       '🎙️ <b>KHÁCH ĐÃ UPLOAD VOICE — SẴN SÀNG TRAIN LORA</b>\n' +
@@ -598,9 +618,11 @@ function handleCompleteUpload_(payload) {
       '• Khách hàng: ' + escapeHtml_(fullName) + ' (' + escapeHtml_(phone) + ')\n' +
       '• Số file: <b>' + mergedFiles.length + '</b>' +
       (totalDurationMin > 0 ? ' (~' + totalDurationMin + ' phút)' : '') + '\n' +
+      '• <b>CLIENT_ID</b> (Cell 1 Colab): <code>' + clientId + '</code>\n' +
+      '• <b>Gợi ý REMOVE_BGM</b>: <code>' + suggestedRemoveBgm + '</code>\n' +
       (externalLink ? '• Link dự phòng: ' + escapeHtml_(externalLink) + '\n' : '') +
       (note ? '• Ghi chú: ' + escapeHtml_(note) + '\n' : '') +
-      '• Mở thư mục Drive ngay: ' + folderUrl;
+      '• Mở thư mục 01_raw_audio ngay: ' + folderUrl;
 
     sendTelegram_(tgMsg);
 
@@ -825,19 +847,33 @@ function getOrCreateRootFolder_() {
   return DriveApp.createFolder(CONFIG.ROOT_DRIVE_FOLDER_NAME);
 }
 
-function getOrCreateCustomerFolder_(orderCode, fullName) {
-  const root = getOrCreateRootFolder_();
-  const safeName = removeVietnameseTones_(fullName)
-    .replace(/[^a-zA-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 32) || 'Customer';
-  const folderName = orderCode + '_' + safeName;
-
-  const existing = root.getFoldersByName(folderName);
+function getOrCreateChildFolder_(parentFolder, name) {
+  const existing = parentFolder.getFoldersByName(name);
   if (existing.hasNext()) {
     return existing.next();
   }
-  return root.createFolder(folderName);
+  return parentFolder.createFolder(name);
+}
+
+function buildClientId_(orderCode, fullName) {
+  const codePart = String(orderCode || '').trim().toLowerCase();
+  const safeName = removeVietnameseTones_(fullName)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 24)
+    .replace(/_+$/g, '') || 'customer';
+  return codePart + '_' + safeName;
+}
+
+// Tạo và trả về đúng thư mục 01_raw_audio theo cấu trúc Colab:
+// VieNeu_Factory / 02_clients / <client_id> / 01_raw_audio
+function getOrCreateCustomerFolder_(orderCode, fullName) {
+  const root = getOrCreateRootFolder_();
+  const clientsDir = getOrCreateChildFolder_(root, '02_clients');
+  const clientId = buildClientId_(orderCode, fullName);
+  const clientDir = getOrCreateChildFolder_(clientsDir, clientId);
+  return getOrCreateChildFolder_(clientDir, '01_raw_audio');
 }
 
 function ensureCustomerFolderForRow_(sheet, rowIndex, rowData) {

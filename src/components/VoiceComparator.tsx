@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Volume2 } from 'lucide-react';
+import { Loader2, Pause, Play, Volume2 } from 'lucide-react';
 import { DEMO_AUDIOS, DemoAudioSample } from '../config';
 import { trackEvent } from '../utils/tracking';
 import { formatDuration } from '../utils/voiceLabLogic';
@@ -20,6 +20,8 @@ export function VoiceComparator() {
   );
   const [channel, setChannel] = useState<VoiceChannel>('AI');
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
+  const [slowLoadError, setSlowLoadError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(DEMO_AUDIOS[0].durationSec);
   const [isUsingSynth, setIsUsingSynth] = useState(false);
@@ -122,6 +124,8 @@ export function VoiceComparator() {
     startAt: number
   ) => {
     stopPlayback();
+    setSlowLoadError(null);
+    setIsLoadingAudio(true);
 
     const targetUrl =
       activeChannel === 'AI' ? sample.aiUrl : sample.originalUrl;
@@ -169,6 +173,7 @@ export function VoiceComparator() {
       audio.currentTime = startAt < realDuration ? startAt : 0;
 
       await audio.play();
+      setIsLoadingAudio(false);
       setIsPlaying(true);
 
       const tickHtmlAudio = () => {
@@ -201,6 +206,7 @@ export function VoiceComparator() {
 
       rafRef.current = window.requestAnimationFrame(tickHtmlAudio);
     } catch (err) {
+      setIsLoadingAudio(false);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -214,6 +220,9 @@ export function VoiceComparator() {
       } else {
         setIsPlaying(false);
         setBars(IDLE_BARS);
+        setSlowLoadError(
+          'Mạng đang tải chậm hơn 5 giây nên chưa phát được file mẫu. Bấm thử lại để tiếp tục.'
+        );
       }
     }
   };
@@ -228,6 +237,7 @@ export function VoiceComparator() {
 
   const handleSwitchChannel = (nextChannel: VoiceChannel) => {
     if (nextChannel === channel) return;
+    setSlowLoadError(null);
     setChannel(nextChannel);
     if (isPlaying) {
       if (isUsingSynth) {
@@ -253,6 +263,7 @@ export function VoiceComparator() {
   const handleSelectSample = (sample: DemoAudioSample) => {
     if (sample.id === selectedSampleId) return;
     stopPlayback();
+    setSlowLoadError(null);
     setSelectedSampleId(sample.id);
     setCurrentTime(0);
     setDuration(sample.durationSec);
@@ -365,10 +376,23 @@ export function VoiceComparator() {
             <button
               type="button"
               onClick={handleTogglePlay}
-              aria-label={isPlaying ? 'Tạm dừng mẫu giọng' : 'Phát mẫu giọng so sánh'}
-              className="w-12 h-12 shrink-0 flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] text-white rounded-[6px] transition-colors duration-150 cursor-pointer"
+              disabled={isLoadingAudio}
+              aria-label={
+                isLoadingAudio
+                  ? 'Đang tải mẫu giọng'
+                  : isPlaying
+                    ? 'Tạm dừng mẫu giọng'
+                    : 'Phát mẫu giọng so sánh'
+              }
+              className="w-12 h-12 shrink-0 flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] disabled:opacity-70 text-white rounded-[6px] transition-colors duration-150 cursor-pointer"
             >
-              {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+              {isLoadingAudio ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-5 h-5" />
+              ) : (
+                <Play className="w-5 h-5 ml-0.5" />
+              )}
             </button>
 
             <div className="flex-1 min-w-0">
@@ -418,6 +442,22 @@ export function VoiceComparator() {
               {formatDuration(duration)}
             </span>
           </div>
+
+          {slowLoadError && (
+            <div
+              role="alert"
+              className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-3 text-xs text-amber-200"
+            >
+              <span>{slowLoadError}</span>
+              <button
+                type="button"
+                onClick={() => void startPlayback(currentSample, channel, currentTime)}
+                className="text-white underline font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Thử lại
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
