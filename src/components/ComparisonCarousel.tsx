@@ -104,7 +104,7 @@ function CompetitorCard({
               <Minus className="w-4 h-4" />
             )}
           </span>
-          <h3 className="text-sm sm:text-[15px] font-bold text-[#111111] leading-snug">
+          <h3 className="text-base font-bold text-[#111111] leading-snug">
             {data.title}
           </h3>
         </div>
@@ -163,7 +163,7 @@ function SlideVisualVoiceData() {
 
   return (
     <div className="space-y-3.5" aria-label="Biểu đồ so sánh độ sâu dữ liệu mẫu học giọng">
-      <div className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
+      <div className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
         Độ sâu mẫu dữ liệu huấn luyện giọng
       </div>
       {bars.map((bar) => (
@@ -205,7 +205,7 @@ function SlideVisualVietnameseTones() {
   return (
     <div className="space-y-4" aria-label="Minh họa 6 thanh điệu và khẩu ngữ tiếng Việt">
       <div>
-        <div className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60 mb-2">
+        <div className="font-mono-tech text-xs uppercase tracking-wider text-white/60 mb-2">
           6 thanh điệu tiếng Việt đạt chuẩn
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -225,7 +225,7 @@ function SlideVisualVietnameseTones() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
+        <span className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
           Khẩu ngữ tự nhiên:
         </span>
         {COLLOQUIAL_TAGS.map((word) => (
@@ -253,12 +253,12 @@ function SlideVisualVietnameseTones() {
             strokeLinejoin="miter"
           />
         </svg>
-        <p className="text-xs sm:text-[13px] text-white/90 leading-relaxed">
+        <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
           “Nghe kỹ nhịp lấy hơi đoạn này{' '}
           <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
             nè
           </span>{' '}
-          <span className="font-mono-tech text-[10px] text-white/60 border border-white/20 px-1 py-0.5 mx-0.5">
+          <span className="font-mono-tech text-xs text-white/60 border border-white/20 px-1.5 py-0.5 mx-0.5">
             ngắt nhẹ
           </span>{' '}
           — lên xuống dấu hỏi, ngã, nặng mượt như đang ngồi nói chuyện vậy{' '}
@@ -296,7 +296,7 @@ function SlideVisualSentenceRefine() {
 
   return (
     <div className="space-y-2.5" aria-label="Mô phỏng giao diện tinh chỉnh riêng từng câu">
-      <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
+      <div className="flex items-center justify-between gap-2 font-mono-tech text-xs uppercase tracking-wider text-white/60">
         <span>Kịch bản chia dòng tự động</span>
         <span>0đ phí thử lại</span>
       </div>
@@ -304,12 +304,12 @@ function SlideVisualSentenceRefine() {
       {/* Sentence 01 */}
       <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
-          <span className="font-mono-tech text-[11px] text-white/45 shrink-0">01</span>
+          <span className="font-mono-tech text-xs text-white/45 shrink-0">01</span>
           <p className="text-xs text-white/65 leading-snug">
             Không còn mất 2 giờ thu đi thu lại.
           </p>
         </div>
-        <span className="font-mono-tech text-[10px] text-white/50 whitespace-nowrap shrink-0">
+        <span className="font-mono-tech text-xs text-white/50 whitespace-nowrap shrink-0">
           Giữ nguyên
         </span>
       </div>
@@ -318,10 +318,10 @@ function SlideVisualSentenceRefine() {
       <div className="border border-[#C81E1E] bg-[#C81E1E]/15 px-3.5 py-3 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-baseline gap-2.5 min-w-0">
-            <span className="font-mono-tech text-[11px] font-bold text-[#F87171] shrink-0">
+            <span className="font-mono-tech text-xs font-bold text-[#F87171] shrink-0">
               02
             </span>
-            <p className="text-xs sm:text-[13px] text-white font-medium leading-snug">
+            <p className="text-xs sm:text-sm text-white font-medium leading-snug">
               {RETAKE_VARIANTS[takeIndex]}
             </p>
           </div>
@@ -343,7 +343,7 @@ function SlideVisualSentenceRefine() {
                 : 'Đọc lại riêng câu này (5s)'}
             </span>
           </button>
-          <span className="font-mono-tech text-[11px] text-white/75">
+          <span className="font-mono-tech text-xs text-white/75">
             {takeIndex === 0
               ? 'Không xuất lại cả bài'
               : `Bản đọc #${takeIndex + 1} · Đã cập nhật (5s)`}
@@ -354,12 +354,12 @@ function SlideVisualSentenceRefine() {
       {/* Sentence 03 */}
       <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
-          <span className="font-mono-tech text-[11px] text-white/45 shrink-0">03</span>
+          <span className="font-mono-tech text-xs text-white/45 shrink-0">03</span>
           <p className="text-xs text-white/65 leading-snug">
             Xuất trọn bộ âm thanh kèm phụ đề CapCut.
           </p>
         </div>
-        <span className="font-mono-tech text-[10px] text-white/50 whitespace-nowrap shrink-0">
+        <span className="font-mono-tech text-xs text-white/50 whitespace-nowrap shrink-0">
           Giữ nguyên
         </span>
       </div>
@@ -388,7 +388,7 @@ function SlideVisualCapCutExport() {
             </div>
             <div>
               <div className="text-xs font-semibold text-white">{file.spec}</div>
-              <div className="text-[11px] text-white/65 mt-0.5">{file.note}</div>
+              <div className="text-xs text-white/65 mt-0.5">{file.note}</div>
             </div>
           </div>
         ))}
@@ -401,7 +401,7 @@ function SlideVisualCapCutExport() {
             <Volume2 className="w-4 h-4 text-[#C81E1E] shrink-0" aria-hidden="true" />
             <span className="font-mono-tech">-16 LUFS · Kéo thẳng vào CapCut</span>
           </div>
-          <span className="font-mono-tech text-[11px] text-white/65">
+          <span className="font-mono-tech text-xs text-white/65">
             Chuẩn TikTok / Reels / YouTube
           </span>
         </div>
@@ -420,7 +420,7 @@ function SlideVisualCapCutExport() {
             />
           ))}
         </div>
-        <div className="mt-1.5 flex items-center justify-between font-mono-tech text-[10px] text-white/55">
+        <div className="mt-1.5 flex items-center justify-between font-mono-tech text-xs text-white/55">
           <span>-36 dB</span>
           <span className="text-white font-semibold">Mục tiêu -16 LUFS</span>
           <span>0 dB</span>
@@ -435,7 +435,7 @@ function SlideVisualAnnualCost() {
 
   return (
     <div className="space-y-3" aria-label="Biểu đồ đối chiếu chi phí 12 tháng">
-      <div className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
+      <div className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
         Đối chiếu tổng chi phí 12 tháng sử dụng
       </div>
 
@@ -451,12 +451,12 @@ function SlideVisualAnnualCost() {
         </div>
         <div className="h-6 w-full bg-white/10 relative overflow-hidden">
           <div className="h-full w-full bg-white/25 flex items-center justify-end px-2.5">
-            <span className="font-mono-tech text-[11px] text-white/85 whitespace-nowrap">
+            <span className="font-mono-tech text-xs text-white/85 whitespace-nowrap">
               100% chi phí định kỳ
             </span>
           </div>
         </div>
-        <p className="text-[11px] text-white/60">
+        <p className="text-xs text-white/60">
           Lặp lại mỗi năm · Ngưng đóng mất quyền dùng
         </p>
       </div>
@@ -474,16 +474,16 @@ function SlideVisualAnnualCost() {
             className="h-full min-w-[44px] bg-[#C81E1E] flex items-center justify-center shrink-0 px-1.5"
             style={{ width: `${cost.neinVoiceBarPct}%` }}
           >
-            <span className="font-mono-tech text-[11px] font-bold text-white whitespace-nowrap">
+            <span className="font-mono-tech text-xs font-bold text-white whitespace-nowrap">
               {cost.neinVoiceBarPct}%
             </span>
           </div>
-          <div className="px-2.5 font-mono-tech text-[11px] text-white/75 truncate">
+          <div className="px-2.5 font-mono-tech text-xs text-white/75 truncate">
             {cost.savingsShortText}
           </div>
         </div>
         <div className="pt-0.5">
-          <span className="inline-flex items-center gap-1.5 bg-[#C81E1E] text-white font-mono-tech text-[11px] font-semibold px-2.5 py-1 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold px-2.5 py-1">
             <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {cost.savingsBadgeText}
           </span>
@@ -595,7 +595,7 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
     >
       {/* 1. 5-Criteria Navigation Tabs */}
       <div className="lg:hidden mb-1.5 flex items-center justify-end">
-        <span className="font-mono-tech text-[11px] text-[#737373]">
+        <span className="font-mono-tech text-xs text-[#737373]">
           Vuốt ngang 5 tiêu chí →
         </span>
       </div>
@@ -632,7 +632,7 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
                 >
                   {slide.number}.
                 </span>
-                <span className="text-xs sm:text-[13px] font-semibold truncate">
+                <span className="text-xs sm:text-sm font-semibold truncate">
                   {slide.tabLabel}
                 </span>
                 {isActive && (
@@ -674,13 +674,13 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
           {/* Right 7 Cols: Prominent Dark Spotlight Card with 4px #C81E1E Left Border */}
           <div className="lg:col-span-7 bg-[#111111] text-white border border-[#111111] border-l-4 border-l-[#C81E1E] p-5 sm:p-7 flex flex-col justify-between">
             <div>
-              <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1">
+              <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold uppercase tracking-wider px-2.5 py-1">
                 NEIN // VOICE · HUẤN LUYỆN GIỌNG RIÊNG
               </div>
-              <h3 className="font-display-editorial text-2xl sm:text-[34px] text-white mt-3.5 leading-[1.14]">
+              <h3 className="type-subdisplay text-white mt-3.5">
                 {activeSlide.spotlightTitle}
               </h3>
-              <p className="mt-2.5 text-sm sm:text-[15px] text-[#D4D4D4] leading-relaxed">
+              <p className="mt-2.5 type-body text-[#D4D4D4]">
                 {activeSlide.spotlightSummary}
               </p>
             </div>

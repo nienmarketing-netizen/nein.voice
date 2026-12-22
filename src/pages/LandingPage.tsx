@@ -288,7 +288,7 @@ export function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="font-display-editorial text-2xl sm:text-3xl text-[#111111] whitespace-nowrap shrink-0"
+            className="type-subdisplay text-[#111111] whitespace-nowrap shrink-0"
           >
             {BRAND_NAME}
           </a>
@@ -309,22 +309,22 @@ export function LandingPage() {
         <section ref={heroRef} className="border-b border-[#E5E5E5]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-5 pb-7 sm:pt-8 sm:pb-10 lg:pt-11 lg:pb-14">
             <div className="flex flex-col items-center text-center">
-              <div className="inline-block bg-[#C81E1E] text-white text-[10.5px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
+              <div className="inline-block bg-[#C81E1E] text-white text-xs font-semibold uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
                 HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT
               </div>
 
-              <h1 className="font-display-editorial text-[clamp(34px,10vw,44px)] sm:text-[54px] lg:text-[58px] xl:text-[62px] text-[#111111] mt-2.5 sm:mt-3.5 w-full lg:px-0 [text-wrap:normal]">
+              <h1 className="font-display-editorial text-[clamp(28px,8vw,42px)] sm:text-5xl lg:text-6xl leading-[1.12] text-[#111111] mt-2.5 sm:mt-3.5 w-full lg:px-0 [text-wrap:normal]">
                 <span className="block lg:whitespace-nowrap">
                   <span className="block lg:inline">SỞ HỮU BẢN SAO</span>{' '}
                   <span className="block lg:inline">GIỌNG NÓI CHÍNH CHỦ</span>
                 </span>
-                <span className="block whitespace-nowrap text-[clamp(27px,8vw,38px)] sm:text-[48px] lg:text-[58px] xl:text-[62px]">
+                <span className="block whitespace-nowrap">
                   <span className="hidden lg:inline">— </span>
                   <span className="text-[#C81E1E]">0 PHÍ THUÊ BAO</span> HÀNG THÁNG
                 </span>
               </h1>
 
-              <p className="mt-2.5 sm:mt-3.5 text-sm sm:text-base text-[#737373] max-w-2xl leading-[1.55] sm:leading-[1.65]">
+              <p className="mt-2.5 sm:mt-3.5 type-body text-[#737373] max-w-2xl">
                 Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
                 điệu tiếng Việt chuyên sâu của{' '}
                 <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
@@ -357,10 +357,10 @@ export function LandingPage() {
               <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5]">
                 {TRUST_METRICS.map((metric) => (
                   <div key={metric.label} className="py-5 px-2 sm:px-5">
-                    <div className="font-display-editorial text-4xl sm:text-5xl text-[#111111] tabular-nums">
+                    <div className="type-stat text-[#111111]">
                       {metric.value}
                     </div>
-                    <div className="text-xs sm:text-sm text-[#737373] mt-1">
+                    <div className="text-xs sm:text-sm text-[#737373] mt-1.5">
                       {metric.label}
                     </div>
                   </div>
@@ -375,18 +375,18 @@ export function LandingPage() {
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#111111]">
               <div>
-                <div className="font-mono-tech text-[10px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-widest text-[#C81E1E] leading-relaxed">
+                <div className="type-kicker text-[#C81E1E]">
                   <span className="block">01 / VẤN ĐỀ THỰC TẾ</span>
                   <span className="block sm:whitespace-nowrap">
                     CỦA FOUNDER, KOC, GIẢNG VIÊN, CONTENT CREATOR...
                   </span>
                 </div>
-                <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2 [text-wrap:normal]">
+                <h2 className="type-section-title text-[#111111] mt-2 [text-wrap:normal]">
                   <span className="block whitespace-nowrap">VÌ SAO BẠN CẦN</span>
                   <span className="block whitespace-nowrap">BẢN SAO GIỌNG NÓI RIÊNG?</span>
                 </h2>
               </div>
-              <p className="text-sm text-[#737373] max-w-sm">
+              <p className="type-body text-[#737373] max-w-sm">
                 Giữ nguyên dấu ấn cá nhân trong từng video mà không còn bị kẹt hàng giờ trước micro.
               </p>
             </div>
@@ -398,13 +398,13 @@ export function LandingPage() {
                   className="bg-[#F5F5F5] border border-[#E5E5E5] p-6 sm:p-7 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="font-display-editorial text-4xl text-[#111111] pb-4 border-b border-[#E5E5E5]">
+                    <div className="type-stat text-[#111111] pb-4 border-b border-[#E5E5E5]">
                       {card.num}
                     </div>
-                    <h3 className="mt-5 text-lg font-bold text-[#C81E1E] leading-snug">
+                    <h3 className="mt-5 type-card-title text-[#C81E1E]">
                       {card.title}
                     </h3>
-                    <p className="mt-3 text-sm sm:text-base text-[#737373] leading-relaxed">
+                    <p className="mt-3 type-body text-[#737373]">
                       {card.body}
                     </p>
                   </div>
@@ -418,10 +418,10 @@ export function LandingPage() {
         <section id="so-sanh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
-              <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
+              <div className="type-kicker text-[#C81E1E]">
                 02 / ĐỐI CHIẾU CÔNG NGHỆ
               </div>
-              <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
+              <h2 className="type-section-title text-[#111111] mt-2">
                 KHÁC BIỆT CỦA MÔ HÌNH GIỌNG HUẤN LUYỆN RIÊNG
               </h2>
             </div>
@@ -434,10 +434,10 @@ export function LandingPage() {
         <section id="quy-trinh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-[#F5F5F5]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
-              <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
+              <div className="type-kicker text-[#C81E1E]">
                 03 / QUY TRÌNH KHÉP KÍN
               </div>
-              <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
+              <h2 className="type-section-title text-[#111111] mt-2">
                 QUY TRÌNH 3 BƯỚC SỞ HỮU TRONG 24 GIỜ
               </h2>
             </div>
@@ -450,10 +450,10 @@ export function LandingPage() {
         <section id="bang-gia" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
-              <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
+              <div className="type-kicker text-[#C81E1E]">
                 04 / ĐẦU TƯ 1 LẦN · DÙNG TRỌN ĐỜI
               </div>
-              <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
+              <h2 className="type-section-title text-[#111111] mt-2">
                 BẢNG GIÁ &amp; ĐĂNG KÝ NGAY
               </h2>
             </div>
@@ -479,7 +479,7 @@ export function LandingPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
-                            className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
+                            className={`text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
                               pkg.highlighted
                                 ? 'bg-[#C81E1E] text-white'
                                 : 'bg-[#111111] text-white'
@@ -493,24 +493,24 @@ export function LandingPage() {
                         </div>
 
                         <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-xl font-bold text-[#111111]">{pkg.name}</h3>
-                          <div className="font-display-editorial text-4xl sm:text-5xl text-[#C81E1E] tabular-nums">
+                          <h3 className="type-card-title text-[#111111]">{pkg.name}</h3>
+                          <div className="type-stat text-[#C81E1E]">
                             {formatVnd(pkg.price)}
                           </div>
                         </div>
 
                         {pkg.remainingPrice > 0 && (
-                          <div className="mt-1.5 font-mono-tech text-[11px] sm:text-xs text-[#737373]">
+                          <div className="mt-1.5 font-mono-tech text-xs text-[#737373]">
                             Tổng gói: {formatVnd(pkg.totalPrice)} · Còn{' '}
                             {formatVnd(pkg.remainingPrice)} trả sau khi duyệt mẫu
                           </div>
                         )}
 
-                        <p className="mt-2.5 text-sm text-[#737373] leading-relaxed">
+                        <p className="mt-2.5 type-body text-[#737373]">
                           {pkg.subtitle}
                         </p>
 
-                        <ul className="mt-4 pt-4 border-t border-[#E5E5E5] space-y-2 text-sm text-[#111111]">
+                        <ul className="mt-4 pt-4 border-t border-[#E5E5E5] space-y-2 type-body text-[#111111]">
                           {pkg.features.map((feat) => (
                             <li key={feat} className="flex items-start gap-2.5">
                               <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
@@ -528,10 +528,10 @@ export function LandingPage() {
                   <div className="flex items-start gap-3.5">
                     <ShieldCheck className="w-6 h-6 text-[#C81E1E] shrink-0 mt-0.5" />
                     <div>
-                      <div className="font-display-editorial text-2xl text-[#C81E1E]">
+                      <div className="type-subdisplay text-[#C81E1E]">
                         CAM KẾT ĐẢO NGƯỢC RỦI RO 100%
                       </div>
-                      <p className="mt-1.5 text-sm sm:text-base text-[#111111] leading-relaxed">
+                      <p className="mt-1.5 type-body text-[#111111]">
                         Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn. Không hài lòng — hoàn 100%
                         tiền trong 24 giờ, không hỏi lý do.
                       </p>
@@ -547,11 +547,11 @@ export function LandingPage() {
                 className="lg:col-span-6 border border-[#111111] bg-white p-6 sm:p-8"
               >
                 <div className="pb-5 border-b border-[#E5E5E5]">
-                  <div className="font-mono-tech text-xs text-[#737373] uppercase">
+                  <div className="type-kicker text-[#737373]">
                     THÔNG TIN KHỞI TẠO HỒ SƠ GIỌNG NÓI
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                    <h3 className="font-display-editorial text-3xl text-[#111111]">
+                    <h3 className="type-subdisplay text-[#111111]">
                       {activePackage.name}
                     </h3>
                     <span className="font-mono-tech text-lg font-bold text-[#C81E1E] whitespace-nowrap">
@@ -741,7 +741,7 @@ export function LandingPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] disabled:opacity-60 text-white font-semibold uppercase tracking-wide text-sm sm:text-base px-6 py-4 rounded-[6px] transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] disabled:opacity-60 text-white font-semibold uppercase tracking-wide text-sm px-6 py-4 rounded-[6px] transition-colors cursor-pointer"
                   >
                     <span>
                       {isSubmitting
@@ -761,13 +761,13 @@ export function LandingPage() {
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
               <div className="lg:col-span-4">
-                <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
+                <div className="type-kicker text-[#C81E1E]">
                   05 / GIẢI ĐÁP
                 </div>
-                <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
+                <h2 className="type-section-title text-[#111111] mt-2">
                   CÂU HỎI THƯỜNG GẶP
                 </h2>
-                <p className="mt-4 text-sm text-[#737373] leading-relaxed">
+                <p className="mt-4 type-body text-[#737373]">
                   Cần trao đổi thêm về đặc thù giọng nói hoặc quy trình triển khai cho đội ngũ của bạn?
                 </p>
                 <a
@@ -793,7 +793,7 @@ export function LandingPage() {
       <footer className="border-t border-[#111111] bg-[#F5F5F5] pt-10 pb-24 md:py-10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <div className="font-display-editorial text-2xl text-[#111111]">
+            <div className="type-subdisplay text-[#111111]">
               {BRAND_NAME}
             </div>
             <p className="text-xs text-[#737373] mt-1">
@@ -804,7 +804,7 @@ export function LandingPage() {
                 Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
               </span>
             </p>
-            <p className="text-[11px] font-mono-tech text-[#737373] mt-1">
+            <p className="text-xs font-mono-tech text-[#737373] mt-1">
               Một sản phẩm thuộc hệ sinh thái nein.vn
             </p>
           </div>
@@ -834,7 +834,7 @@ export function LandingPage() {
           className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#111111] px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-3 min-h-[56px] h-auto"
         >
           <div className="min-w-0">
-            <div className="text-[11px] text-[#737373] truncate">{activePackage.name}</div>
+            <div className="text-xs text-[#737373] truncate">{activePackage.name}</div>
             <div className="font-mono-tech text-sm font-bold text-[#111111]">
               {formatVnd(activePackage.price)}
             </div>
@@ -842,7 +842,7 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => scrollToSection('dang-ky')}
-            className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer [-webkit-tap-highlight-color:transparent]"
+            className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs sm:text-sm font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer [-webkit-tap-highlight-color:transparent]"
           >
             <span>Sở hữu ngay</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -45,18 +45,110 @@
   }
 }
 
-.font-display-editorial {
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1.22;
-  text-wrap: balance;
-}
+@layer components {
+  .font-display-editorial {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
 
-.font-mono-tech {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-kicker {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+  }
+
+  .type-section-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    font-size: 1.875rem;
+    line-height: 1.16;
+  }
+
+  @media (min-width: 640px) {
+    .type-section-title {
+      font-size: 2.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .type-section-title {
+      font-size: 3rem;
+    }
+  }
+
+  .type-subdisplay {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    font-size: 1.5rem;
+    line-height: 1.18;
+  }
+
+  @media (min-width: 640px) {
+    .type-subdisplay {
+      font-size: 1.875rem;
+    }
+  }
+
+  .type-stat {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+
+  @media (min-width: 640px) {
+    .type-stat {
+      font-size: 3rem;
+    }
+  }
+
+  .type-card-title {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.375;
+  }
+
+  @media (min-width: 640px) {
+    .type-card-title {
+      font-size: 1.25rem;
+    }
+  }
+
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.625;
+  }
+
+  @media (min-width: 640px) {
+    .type-body {
+      font-size: 1rem;
+    }
+  }
 }
 
 .protected-script {

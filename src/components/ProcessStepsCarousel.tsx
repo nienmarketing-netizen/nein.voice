@@ -96,17 +96,17 @@ export function ProcessStepsCarousel({ steps }: ProcessStepsCarouselProps) {
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <div className="font-display-editorial text-6xl text-[#111111] leading-none">
+                <div className="type-stat text-[#111111]">
                   {item.step}
                 </div>
-                <span className="md:hidden font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#737373]">
+                <span className="md:hidden font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#737373]">
                   Bước {item.step}/{String(steps.length).padStart(2, '0')}
                 </span>
               </div>
-              <h3 className="mt-6 text-xl font-bold text-[#111111] leading-snug">
+              <h3 className="mt-6 type-card-title text-[#111111]">
                 {item.title}
               </h3>
-              <p className="mt-3 text-sm sm:text-base text-[#737373] leading-relaxed">
+              <p className="mt-3 type-body text-[#737373]">
                 {item.body}
               </p>
             </div>
@@ -124,7 +124,7 @@ export function ProcessStepsCarousel({ steps }: ProcessStepsCarouselProps) {
           >
             {formatSlideCounter(activeIndex, steps.length)}
           </span>
-          <span className="text-[11px] text-[#737373]">· Vuốt ngang</span>
+          <span className="text-xs text-[#737373]">· Vuốt ngang</span>
         </div>
 
         <div

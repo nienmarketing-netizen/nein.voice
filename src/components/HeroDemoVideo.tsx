@@ -349,202 +349,206 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35"
             />
 
-            {/* Top Editorial Metadata Bar (Unboxed Typography, Zero Pills) */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3 text-[11px] sm:text-xs text-white/95">
-              <div className="flex items-center gap-2 min-w-0 tracking-wide uppercase">
-                <span className="font-semibold text-white whitespace-nowrap shrink-0">
-                  {HERO_DEMO_VIDEO.kicker}
-                </span>
-                <span aria-hidden="true" className="hidden sm:inline text-white/45">
-                  ·
-                </span>
-                <span className="hidden sm:inline text-white/80 truncate">
-                  {HERO_DEMO_VIDEO.voiceTag}
-                </span>
-              </div>
-              <span className="font-mono-tech text-white/90 whitespace-nowrap shrink-0">
-                16:9 · {formatDuration(duration)}
-              </span>
-            </div>
-
-            {/* Center-Low Play Overlay so Speaker's Face Remains Unobstructed */}
-            {!hasStarted && (
-              <div className="absolute inset-0 flex items-end justify-center pb-14 sm:pb-16 px-4">
-                <button
-                  type="button"
-                  onClick={handlePlayPause}
-                  aria-label="Phát video demo giọng đã huấn luyện"
-                  className="group inline-flex items-center gap-3 bg-[#C81E1E] hover:bg-[#A51616] text-white pl-3.5 pr-4 py-2.5 sm:pl-4 sm:pr-5 sm:py-3 rounded-[6px] shadow-xl transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
-                >
-                  <span className="w-8 h-8 rounded-[4px] bg-black/20 flex items-center justify-center shrink-0">
-                    <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+            {/* Structured Flex Overlay — guarantees zero overlap between top bar, Play CTA, and bottom text on 360px–375px */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+              {/* Top Editorial Metadata Bar (Unboxed Typography, Zero Pills) */}
+              <div className="shrink-0 px-3 sm:px-5 pt-2 sm:pt-3 pb-1 flex items-center justify-between gap-2 sm:gap-3 text-xs text-white/95">
+                <div className="flex items-center gap-2 min-w-0 tracking-wide uppercase">
+                  <span className="font-semibold text-white whitespace-nowrap shrink-0">
+                    {HERO_DEMO_VIDEO.kicker}
                   </span>
-                  <span className="text-left">
-                    <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wide whitespace-nowrap">
-                      Nghe thử video demo
-                    </span>
-                    <span className="block text-[11px] text-white/85 whitespace-nowrap">
-                      100% Voice đã huấn luyện
-                    </span>
+                  <span aria-hidden="true" className="hidden sm:inline text-white/45">
+                    ·
                   </span>
-                </button>
-              </div>
-            )}
-
-            {/* Replay overlay once finished */}
-            {isFinished && (
-              <div className="absolute inset-0 flex items-center justify-center p-4">
-                <button
-                  type="button"
-                  onClick={handleReplay}
-                  aria-label="Xem lại video demo"
-                  className="inline-flex items-center gap-2.5 bg-[#111111]/90 hover:bg-[#C81E1E] text-white border border-white/25 px-5 py-3 rounded-[6px] text-xs sm:text-sm font-semibold uppercase tracking-wide transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4 shrink-0" />
-                  <span>Xem lại video demo</span>
-                </button>
-              </div>
-            )}
-
-            {/* Bottom Area: Synced SRT Caption + Interactive Video Control Bar */}
-            <div className="absolute bottom-0 inset-x-0 px-3 sm:px-5 pb-2.5 sm:pb-3.5 pt-3 sm:pt-6">
-              {/* Idle caption summary OR live synced SRT subtitle during playback */}
-              {!hasStarted ? (
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 sm:gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
-                      {HERO_DEMO_VIDEO.title}
-                    </p>
-                    <p className="hidden sm:block text-xs text-white/75 mt-0.5">
-                      {HERO_DEMO_VIDEO.subtitle}
-                    </p>
-                  </div>
-                  {isPreviewMode && (
-                    <span
-                      data-testid="hero-video-preview-badge"
-                      className="font-mono-tech text-[10px] sm:text-[11px] text-white/75 shrink-0"
-                    >
-                      Bản xem trước giao diện (gắn MP4 thật trong config.ts)
-                    </span>
-                  )}
+                  <span className="hidden sm:inline text-white/80 truncate">
+                    {HERO_DEMO_VIDEO.voiceTag}
+                  </span>
                 </div>
-              ) : (
-                <>
-                  {isPreviewMode && (
-                    <div className="mb-1 text-center">
+                <span className="font-mono-tech text-white/90 whitespace-nowrap shrink-0">
+                  16:9 · {formatDuration(duration)}
+                </span>
+              </div>
+
+              {/* Middle Action Slot: Center on mobile (never collides with 12px bottom caption), Center-Low on sm+ */}
+              <div
+                className={`flex-1 min-h-0 flex justify-center px-3 py-1 ${
+                  !hasStarted ? 'items-center sm:items-end sm:pb-5' : 'items-center'
+                }`}
+              >
+                {!hasStarted && (
+                  <button
+                    type="button"
+                    onClick={handlePlayPause}
+                    aria-label="Phát video demo giọng đã huấn luyện"
+                    className="pointer-events-auto group inline-flex items-center gap-2.5 sm:gap-3 bg-[#C81E1E] hover:bg-[#A51616] text-white pl-3 pr-3.5 py-2 sm:pl-4 sm:pr-5 sm:py-3 rounded-[6px] shadow-xl transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
+                  >
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-[4px] bg-black/20 flex items-center justify-center shrink-0">
+                      <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white text-white ml-0.5" />
+                    </span>
+                    <span className="text-left">
+                      <span className="block text-xs sm:text-sm font-semibold uppercase tracking-wide whitespace-nowrap leading-tight">
+                        Nghe thử video demo
+                      </span>
+                      <span className="block text-xs text-white/85 whitespace-nowrap leading-tight mt-0.5">
+                        100% Voice đã huấn luyện
+                      </span>
+                    </span>
+                  </button>
+                )}
+
+                {isFinished && (
+                  <button
+                    type="button"
+                    onClick={handleReplay}
+                    aria-label="Xem lại video demo"
+                    className="pointer-events-auto inline-flex items-center gap-2.5 bg-[#111111]/90 hover:bg-[#C81E1E] text-white border border-white/25 px-5 py-3 rounded-[6px] text-xs sm:text-sm font-semibold uppercase tracking-wide transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4 shrink-0" />
+                    <span>Xem lại video demo</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Bottom Area: Synced SRT Caption + Interactive Video Control Bar */}
+              <div className="pointer-events-auto shrink-0 px-3 sm:px-5 pb-2 sm:pb-3.5 pt-1 sm:pt-2">
+                {/* Idle caption summary OR live synced SRT subtitle during playback */}
+                {!hasStarted ? (
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-0.5 sm:gap-4 min-w-0">
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-semibold text-white leading-snug truncate sm:whitespace-normal">
+                        {HERO_DEMO_VIDEO.title}
+                      </p>
+                      <p className="hidden sm:block text-xs text-white/75 mt-0.5">
+                        {HERO_DEMO_VIDEO.subtitle}
+                      </p>
+                    </div>
+                    {isPreviewMode && (
                       <span
                         data-testid="hero-video-preview-badge"
-                        className="inline-block font-mono-tech text-[10px] sm:text-[11px] text-white/80 bg-black/65 px-2 py-0.5 border border-white/15"
+                        className="font-mono-tech text-xs text-white/75 leading-snug truncate max-w-full sm:whitespace-normal sm:shrink-0"
                       >
                         Bản xem trước giao diện (gắn MP4 thật trong config.ts)
                       </span>
-                    </div>
-                  )}
-
-                  {activeCaption && (
-                    <div
-                      className="mb-1.5 sm:mb-2.5 max-w-[96%] sm:max-w-[92%] mx-auto text-center"
-                      data-testid="hero-video-caption"
-                    >
-                      <span className="inline-block bg-black/80 text-white text-[11px] sm:text-sm font-medium leading-snug sm:leading-relaxed px-2.5 py-1 sm:px-3 sm:py-1.5 border border-white/15">
-                        {activeCaption.text}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Scrubber Bar */}
-                  <div className="flex items-center gap-2 sm:gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handlePlayPause}
-                      aria-label={isPlaying ? 'Tạm dừng video demo' : 'Tiếp tục phát video demo'}
-                      className="w-8 h-8 flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] text-white rounded-[4px] transition-colors cursor-pointer shrink-0"
-                    >
-                      {isPlaying ? (
-                        <Pause className="w-4 h-4" />
-                      ) : (
-                        <Play className="w-4 h-4 ml-0.5" />
-                      )}
-                    </button>
-
-                    {/* Live Mini Audio Equalizer */}
-                    <div
-                      className="hidden sm:flex items-end gap-[2px] h-4 w-12 shrink-0"
-                      aria-hidden="true"
-                    >
-                      {eqBars.map((val, idx) => (
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {isPreviewMode && (
+                      <div className="mb-1 text-center">
                         <span
-                          key={idx}
-                          className={`flex-1 origin-bottom transition-transform duration-75 ${
-                            isPlaying ? 'bg-[#C81E1E]' : 'bg-white/35'
-                          }`}
-                          style={{
-                            height: '100%',
-                            transform: `scaleY(${(isPlaying ? val : 0.25).toFixed(2)})`,
-                          }}
+                          data-testid="hero-video-preview-badge"
+                          className="inline-block max-w-full truncate font-mono-tech text-xs text-white/80 bg-black/65 px-2 py-0.5 border border-white/15"
+                        >
+                          Bản xem trước giao diện (gắn MP4 thật trong config.ts)
+                        </span>
+                      </div>
+                    )}
+
+                    {activeCaption && (
+                      <div
+                        className="mb-1.5 sm:mb-2.5 max-w-[96%] sm:max-w-[92%] mx-auto text-center"
+                        data-testid="hero-video-caption"
+                      >
+                        <span className="inline-block bg-black/80 text-white text-xs sm:text-sm font-medium leading-snug sm:leading-relaxed px-2.5 py-1 sm:px-3 sm:py-1.5 border border-white/15">
+                          {activeCaption.text}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Scrubber Bar */}
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handlePlayPause}
+                        aria-label={isPlaying ? 'Tạm dừng video demo' : 'Tiếp tục phát video demo'}
+                        className="w-8 h-8 flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] text-white rounded-[4px] transition-colors cursor-pointer shrink-0"
+                      >
+                        {isPlaying ? (
+                          <Pause className="w-4 h-4" />
+                        ) : (
+                          <Play className="w-4 h-4 ml-0.5" />
+                        )}
+                      </button>
+
+                      {/* Live Mini Audio Equalizer */}
+                      <div
+                        className="hidden sm:flex items-end gap-[2px] h-4 w-12 shrink-0"
+                        aria-hidden="true"
+                      >
+                        {eqBars.map((val, idx) => (
+                          <span
+                            key={idx}
+                            className={`flex-1 origin-bottom transition-transform duration-75 ${
+                              isPlaying ? 'bg-[#C81E1E]' : 'bg-white/35'
+                            }`}
+                            style={{
+                              height: '100%',
+                              transform: `scaleY(${(isPlaying ? val : 0.25).toFixed(2)})`,
+                            }}
+                          />
+                        ))}
+                      </div>
+
+                      <span
+                        className="font-mono-tech text-xs text-white/90 shrink-0"
+                        data-testid="hero-video-time"
+                      >
+                        {formatDuration(currentTime)} / {formatDuration(duration)}
+                      </span>
+
+                      <div className="relative flex-1 flex items-center">
+                        <input
+                          type="range"
+                          min={0}
+                          max={duration}
+                          step={0.1}
+                          value={currentTime}
+                          onChange={handleSeek}
+                          aria-label="Thanh tiến trình video demo"
+                          className="w-full accent-[#C81E1E] h-1.5 bg-white/25 cursor-pointer"
                         />
-                      ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleToggleMute}
+                        aria-label={isMuted ? 'Bật âm thanh video demo' : 'Tắt âm thanh video demo'}
+                        className="w-8 h-8 flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer shrink-0"
+                      >
+                        {isMuted ? (
+                          <VolumeX className="w-4 h-4" />
+                        ) : (
+                          <Volume2 className="w-4 h-4" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleFullscreen()}
+                        aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Xem toàn màn hình'}
+                        className="w-8 h-8 flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer shrink-0"
+                      >
+                        {isFullscreen ? (
+                          <Minimize2 className="w-4 h-4" />
+                        ) : (
+                          <Maximize2 className="w-4 h-4" />
+                        )}
+                      </button>
                     </div>
 
-                    <span
-                      className="font-mono-tech text-[11px] text-white/90 shrink-0"
-                      data-testid="hero-video-time"
+                    {/* Thin Crimson Progress Hairline */}
+                    <div
+                      aria-hidden="true"
+                      className="mt-1.5 sm:mt-2 h-[2px] w-full bg-white/15 overflow-hidden"
                     >
-                      {formatDuration(currentTime)} / {formatDuration(duration)}
-                    </span>
-
-                    <div className="relative flex-1 flex items-center">
-                      <input
-                        type="range"
-                        min={0}
-                        max={duration}
-                        step={0.1}
-                        value={currentTime}
-                        onChange={handleSeek}
-                        aria-label="Thanh tiến trình video demo"
-                        className="w-full accent-[#C81E1E] h-1.5 bg-white/25 cursor-pointer"
+                      <div
+                        className="h-full bg-[#C81E1E] transition-transform duration-100 origin-left"
+                        style={{ transform: `scaleX(${(progressPct / 100).toFixed(4)})` }}
                       />
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={handleToggleMute}
-                      aria-label={isMuted ? 'Bật âm thanh video demo' : 'Tắt âm thanh video demo'}
-                      className="w-8 h-8 flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer shrink-0"
-                    >
-                      {isMuted ? (
-                        <VolumeX className="w-4 h-4" />
-                      ) : (
-                        <Volume2 className="w-4 h-4" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleFullscreen()}
-                      aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Xem toàn màn hình'}
-                      className="w-8 h-8 flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 rounded-[4px] transition-colors cursor-pointer shrink-0"
-                    >
-                      {isFullscreen ? (
-                        <Minimize2 className="w-4 h-4" />
-                      ) : (
-                        <Maximize2 className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Thin Crimson Progress Hairline */}
-                  <div
-                    aria-hidden="true"
-                    className="mt-1.5 sm:mt-2 h-[2px] w-full bg-white/15 overflow-hidden"
-                  >
-                    <div
-                      className="h-full bg-[#C81E1E] transition-transform duration-100 origin-left"
-                      style={{ transform: `scaleX(${(progressPct / 100).toFixed(4)})` }}
-                    />
-                  </div>
-                </>
-              )}
+                  </>
+                )}
+              </div>
             </div>
           </>
         )}

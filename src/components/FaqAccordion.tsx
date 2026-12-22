@@ -59,7 +59,7 @@ export function FaqAccordion() {
                 <span className="font-mono-tech text-xs text-[#737373] shrink-0">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
-                <span className="text-base sm:text-lg font-semibold text-[#111111] group-hover:text-[#C81E1E] transition-colors">
+                <span className="text-base sm:text-lg font-semibold leading-snug text-[#111111] group-hover:text-[#C81E1E] transition-colors">
                   {item.question}
                 </span>
               </span>
@@ -70,7 +70,7 @@ export function FaqAccordion() {
               />
             </button>
             {isOpen && (
-              <div className="pb-6 pl-0 sm:pl-9 pr-4 text-[#737373] text-sm sm:text-base leading-relaxed">
+              <div className="pb-6 pl-0 sm:pl-9 pr-4 type-body text-[#737373]">
                 {item.answer}
               </div>
             )}

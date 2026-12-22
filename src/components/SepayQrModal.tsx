@@ -230,7 +230,7 @@ export function SepayQrModal({
             </div>
             <h2
               id="sepay-modal-title"
-              className="font-display-editorial text-2xl sm:text-3xl text-[#111111] mt-0.5"
+              className="type-subdisplay text-[#111111] mt-0.5"
             >
               {isPaid ? 'THANH TOÁN THÀNH CÔNG' : 'THANH TOÁN QR CHUYỂN KHOẢN TỰ ĐỘNG'}
             </h2>
@@ -251,17 +251,17 @@ export function SepayQrModal({
               <div className="flex items-start gap-4">
                 <CheckCircle2 className="w-7 h-7 text-[#C81E1E] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-lg font-bold text-[#111111]">
+                  <h3 className="type-card-title text-[#111111]">
                     Hệ thống đã xác nhận thanh toán tự động cho {customerName}
                   </h3>
-                  <p className="text-sm text-[#737373] mt-1.5 leading-relaxed">
+                  <p className="type-body text-[#737373] mt-1.5">
                     Không gian lưu trữ riêng và liên kết vào phòng thu âm độc quyền đã được gửi tự động tới email{' '}
                     <strong className="text-[#111111] font-mono-tech">{customerEmail}</strong>.
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#E5E5E5] flex items-start gap-2.5 text-sm text-[#111111]">
+              <div className="mt-5 pt-4 border-t border-[#E5E5E5] flex items-start gap-2.5 type-body text-[#111111]">
                 <Mail className="w-4 h-4 shrink-0 mt-1 text-[#C81E1E]" />
                 <span>
                   Vui lòng kiểm tra cả <strong>Hộp thư đến</strong> và mục <strong>Quảng cáo / Spam</strong> để lưu lại liên kết truy cập bất cứ lúc nào.
@@ -307,7 +307,7 @@ export function SepayQrModal({
                       <div className="font-mono-tech text-xs text-[#737373] uppercase">
                         MÃ QR TẠM GIÁN ĐOẠN
                       </div>
-                      <div className="font-display-editorial text-2xl text-[#111111] mt-2">
+                      <div className="type-subdisplay text-[#111111] mt-2">
                         {orderCode}
                       </div>
                       <p className="text-xs text-[#737373] mt-1">
@@ -330,19 +330,19 @@ export function SepayQrModal({
                 )}
 
                 {qrSaveNotice && (
-                  <p className="mt-2 text-[11px] text-[#111111] text-center leading-snug">
+                  <p className="mt-2 text-xs text-[#111111] text-center leading-snug">
                     {qrSaveNotice}
                   </p>
                 )}
 
-                <p className="mt-2.5 md:hidden text-[11px] text-[#737373] text-center leading-relaxed">
+                <p className="mt-2.5 md:hidden text-xs text-[#737373] text-center leading-relaxed">
                   Dùng 1 điện thoại? Bấm <strong>Lưu ảnh QR</strong> để quét trong app ngân hàng,
                   hoặc sao chép số TK &amp; nội dung bên cạnh.
                 </p>
 
                 <div className="mt-3 text-center">
                   <div className="text-xs text-[#737373]">Hiệu lực phiên thanh toán</div>
-                  <div className="font-display-editorial text-4xl text-[#C81E1E] mt-0.5 tabular-nums">
+                  <div className="type-stat text-[#C81E1E] mt-1">
                     {formatDuration(secondsLeft)}
                   </div>
                 </div>
@@ -504,7 +504,7 @@ function TransferRow({
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-white">
       <div className="min-w-0">
-        <div className="text-[11px] text-[#737373] uppercase tracking-wide">{label}</div>
+        <div className="text-xs text-[#737373] uppercase tracking-wide">{label}</div>
         <div
           className={`font-mono-tech text-sm sm:text-base font-semibold truncate ${
             highlight ? 'text-[#C81E1E]' : 'text-[#111111]'
