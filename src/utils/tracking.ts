@@ -76,6 +76,7 @@ export function getAttributionData(): AttributionParams {
 export type TrackEventName =
   | 'PageView'
   | 'play_audio_demo'
+  | 'play_video_demo'
   | 'Lead'
   | 'InitiateCheckout'
   | 'Purchase'

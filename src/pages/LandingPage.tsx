@@ -8,7 +8,7 @@ import {
   SUPPORT_EMAIL,
   SUPPORT_ZALO_URL,
 } from '../config';
-import { VoiceComparator } from '../components/VoiceComparator';
+import { HeroDemoVideo } from '../components/HeroDemoVideo';
 import { SepayQrModal } from '../components/SepayQrModal';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { createLead } from '../utils/api';
@@ -296,30 +296,6 @@ export function LandingPage() {
             {BRAND_NAME}
           </a>
 
-          <nav
-            aria-label="Điều hướng chính"
-            className="hidden md:flex items-center gap-8 text-sm font-medium text-[#111111]"
-          >
-            <a
-              href="#nghe-thu"
-              className="hover:text-[#C81E1E] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Nghe thử
-            </a>
-            <a
-              href="#quy-trinh"
-              className="hover:text-[#C81E1E] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Quy trình
-            </a>
-            <a
-              href="#bang-gia"
-              className="hover:text-[#C81E1E] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Bảng giá
-            </a>
-          </nav>
-
           <button
             type="button"
             onClick={() => scrollToSection('bang-gia')}
@@ -332,56 +308,48 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        {/* HERO SECTION — Editorial 7/5 Split */}
+        {/* HERO SECTION — Centered Editorial VSL Showcase */}
         <section ref={heroRef} className="border-b border-[#E5E5E5]">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-16 lg:pb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-              {/* Left 7 Cols */}
-              <div className="lg:col-span-7 flex flex-col justify-between">
-                <div>
-                  <div className="inline-block bg-[#C81E1E] text-white text-[10.5px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
-                    HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT · KHÔNG PHÍ THUÊ BAO THÁNG
-                  </div>
-
-                  <h1 className="font-display-editorial text-[42px] sm:text-[56px] lg:text-[66px] text-[#111111] mt-5">
-                    SỞ HỮU BẢN SAO GIỌNG NÓI CHÍNH CHỦ — GÕ CHỮ RA VOICE TRONG 2 PHÚT
-                  </h1>
-
-                  <p className="mt-5 text-base sm:text-lg text-[#737373] max-w-2xl leading-[1.7]">
-                    Huấn luyện mô hình AI riêng biệt từ chính giọng thật của bạn với công nghệ xử lý
-                    thanh điệu tiếng Việt chuyên sâu của{' '}
-                    <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
-                    nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
-                    <span className="font-mono-tech text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
-                      .SRT
-                    </span>{' '}
-                    kéo thẳng vào CapCut — không cần thu âm lại, không đóng phí đô-la hàng tháng.
-                  </p>
-                </div>
-
-                <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('bang-gia')}
-                    className="inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white font-semibold uppercase tracking-wide text-sm px-7 py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <span>SỞ HỮU GIỌNG CỦA BẠN</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('nghe-thu')}
-                    className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F5F5F5] text-[#111111] border border-[#111111] font-semibold uppercase tracking-wide text-sm px-6 py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <span>NGHE SO SÁNH THỰC TẾ</span>
-                  </button>
-                </div>
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 pb-10 lg:pt-11 lg:pb-14">
+            <div className="flex flex-col items-center text-center">
+              <div className="inline-block bg-[#C81E1E] text-white text-[10.5px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
+                HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT
               </div>
 
-              {/* Right 5 Cols: Interactive A/B Voice Comparator */}
-              <div className="lg:col-span-5">
-                <VoiceComparator />
+              <h1 className="font-display-editorial text-[clamp(36px,10.5vw,44px)] sm:text-[54px] lg:text-[58px] xl:text-[62px] text-[#111111] mt-3.5 w-full lg:px-0 [text-wrap:normal]">
+                <span className="block lg:whitespace-nowrap">
+                  <span className="block lg:inline">SỞ HỮU BẢN SAO</span>{' '}
+                  <span className="block lg:inline">GIỌNG NÓI CHÍNH CHỦ</span>
+                </span>
+                <span className="block whitespace-nowrap text-[clamp(28px,8.2vw,38px)] sm:text-[48px] lg:text-[58px] xl:text-[62px]">
+                  <span className="hidden lg:inline">— </span>
+                  <span className="text-[#C81E1E]">0 PHÍ THUÊ BAO</span> HÀNG THÁNG
+                </span>
+              </h1>
+
+              <p className="mt-3.5 text-[15px] sm:text-base text-[#737373] max-w-2xl leading-[1.65]">
+                Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
+                điệu tiếng Việt chuyên sâu của{' '}
+                <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
+                nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
+                <span className="font-mono-tech text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
+                  .SRT
+                </span>{' '}
+                kéo thẳng vào CapCut — không cần thu âm lại, không đóng phí thuê bao hàng tháng.
+              </p>
+
+              {/* 16:9 Trained-Voice Demo Video directly above the Primary CTA */}
+              <HeroDemoVideo className="w-full max-w-[760px] mt-6 text-left" />
+
+              <div className="mt-6 flex justify-center w-full">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('bang-gia')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white font-semibold uppercase tracking-wide text-sm px-9 py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>SỞ HỮU GIỌNG CỦA BẠN</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
               </div>
             </div>
           </div>

@@ -119,6 +119,61 @@ export const DEMO_AUDIOS: DemoAudioSample[] = [
   },
 ];
 
+export interface HeroDemoVideoConfig {
+  kicker: string;
+  voiceTag: string;
+  title: string;
+  subtitle: string;
+  /**
+   * TODO BEFORE GO-LIVE:
+   * Dán đường dẫn video MP4 thực tế (ví dụ: '/video/hero-demo-voice.mp4' đặt trong /public/video/)
+   * hoặc link YouTube / Vimeo vào `videoUrl`. Khi để trống '', trình phát sẽ chạy bản Studio Preview kèm phụ đề .SRT đồng bộ.
+   */
+  videoUrl: string;
+  durationSec: number;
+  captions: Array<{
+    startSec: number;
+    endSec: number;
+    text: string;
+  }>;
+}
+
+export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
+  kicker: 'VIDEO DEMO THỰC TẾ',
+  voiceTag: '100% VOICE ĐÃ TRAIN TỪ VĂN BẢN',
+  title: 'Video hoàn chỉnh dựng trực tiếp từ giọng nói đã huấn luyện tại NEIN // VOICE',
+  subtitle: 'Bấm phát để nghe độ tự nhiên của nhịp thở, 6 thanh điệu tiếng Việt và phụ đề .SRT khớp từng câu.',
+  videoUrl: '',
+  durationSec: 42,
+  captions: [
+    {
+      startSec: 0,
+      endSec: 7,
+      text: '“Toàn bộ giọng nói bạn đang nghe trong video này được tạo 100% từ văn bản — không thu âm lại một chữ nào.”',
+    },
+    {
+      startSec: 7,
+      endSec: 15,
+      text: '“Thay vì mất 2 tiếng ngồi trước micro chờ phòng yên tĩnh, bạn chỉ cần gõ kịch bản và xuất file trong 2 phút.”',
+    },
+    {
+      startSec: 15,
+      endSec: 23,
+      text: '“Mô hình giọng được huấn luyện riêng từ 12–15 phút giọng thật nên giữ trọn nhịp thở, dấu hỏi ngã và khẩu ngữ của bạn.”',
+    },
+    {
+      startSec: 23,
+      endSec: 32,
+      text: '“Xuất trọn bộ file .WAV chuẩn -16 LUFS kèm phụ đề .SRT kéo thẳng vào CapCut là có ngay video đăng đa kênh.”',
+    },
+    {
+      startSec: 32,
+      endSec: 42,
+      text: '“Sở hữu bản sao giọng nói chính chủ trọn đời — thanh toán 1 lần, 0 phí thuê bao hàng tháng.”',
+    },
+  ],
+};
+
 // TODO BEFORE GO-LIVE: Thay link Zalo OA / Zalo cá nhân hỗ trợ khách hàng thật trước khi chạy Ads
 export const SUPPORT_ZALO_URL = 'https://zalo.me/0909000000';
 export const SUPPORT_EMAIL = 'nien.marketing@gmail.com';
