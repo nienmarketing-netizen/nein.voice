@@ -48,7 +48,7 @@ const PAIN_POINTS = [
   {
     num: '02',
     title: 'Công cụ miễn phí nghe như máy, ElevenLabs tốn ~6,7 triệu/năm',
-    body: 'Các công cụ nhân bản nhanh đọc dấu hỏi/ngã tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng). Với NEIN // VOICE (1.368.000đ thanh toán 1 lần), chỉ chưa tới 3 tháng phí ElevenLabs là bạn đã sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng.',
+    body: 'Các công cụ nhân bản nhanh đọc thanh điệu tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng).',
   },
   {
     num: '03',
@@ -378,11 +378,15 @@ export function LandingPage() {
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#111111]">
               <div>
-                <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
-                  01 / VẤN ĐỀ THỰC TẾ CỦA FOUNDER, KOC &amp; GIẢNG VIÊN
+                <div className="font-mono-tech text-[10px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-widest text-[#C81E1E] leading-relaxed">
+                  <span className="block">01 / VẤN ĐỀ THỰC TẾ</span>
+                  <span className="block sm:whitespace-nowrap">
+                    CỦA FOUNDER, KOC, GIẢNG VIÊN, CONTENT CREATOR...
+                  </span>
                 </div>
-                <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2">
-                  VÌ SAO BẠN CẦN BẢN SAO GIỌNG NÓI RIÊNG?
+                <h2 className="font-display-editorial text-3xl sm:text-5xl text-[#111111] mt-2 [text-wrap:normal]">
+                  <span className="block whitespace-nowrap">VÌ SAO BẠN CẦN</span>
+                  <span className="block whitespace-nowrap">BẢN SAO GIỌNG NÓI RIÊNG?</span>
                 </h2>
               </div>
               <p className="text-sm text-[#737373] max-w-sm">
@@ -400,7 +404,7 @@ export function LandingPage() {
                     <div className="font-display-editorial text-4xl text-[#111111] pb-4 border-b border-[#E5E5E5]">
                       {card.num}
                     </div>
-                    <h3 className="mt-5 text-lg font-bold text-[#111111] leading-snug">
+                    <h3 className="mt-5 text-lg font-bold text-[#C81E1E] leading-snug">
                       {card.title}
                     </h3>
                     <p className="mt-3 text-sm sm:text-base text-[#737373] leading-relaxed">
