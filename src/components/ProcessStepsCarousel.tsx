@@ -21,15 +21,27 @@ export function ProcessStepsCarousel({ steps }: ProcessStepsCarouselProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
 
+  const getCardScrollOffset = (track: HTMLDivElement, card: HTMLDivElement) => {
+    const firstCard = cardRefs.current[0];
+    const baseOffset = firstCard
+      ? firstCard.offsetParent === track
+        ? firstCard.offsetLeft
+        : firstCard.offsetLeft - track.offsetLeft
+      : 0;
+    const rawOffset =
+      card.offsetParent === track ? card.offsetLeft : card.offsetLeft - track.offsetLeft;
+    return Math.max(0, rawOffset - baseOffset);
+  };
+
   const scrollToStep = (index: number) => {
     const track = trackRef.current;
     const card = cardRefs.current[index];
     setActiveIndex(index);
     if (!track || !card) return;
 
-    const targetLeft = card.offsetLeft - track.offsetLeft;
+    const targetLeft = getCardScrollOffset(track, card);
     track.scrollTo({
-      left: Math.max(0, targetLeft),
+      left: targetLeft,
       behavior: 'smooth',
     });
   };
@@ -44,7 +56,7 @@ export function ProcessStepsCarousel({ steps }: ProcessStepsCarouselProps) {
 
     cardRefs.current.forEach((card, index) => {
       if (!card) return;
-      const cardOffset = card.offsetLeft - track.offsetLeft;
+      const cardOffset = getCardScrollOffset(track, card);
       const distance = Math.abs(cardOffset - trackLeft);
       if (distance < smallestDistance) {
         smallestDistance = distance;
@@ -72,7 +84,7 @@ export function ProcessStepsCarousel({ steps }: ProcessStepsCarouselProps) {
         role="region"
         aria-roledescription="carousel"
         aria-label="Quy trình 3 bước sở hữu trong 24 giờ"
-        className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth scroll-px-4 sm:scroll-px-6 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory scroll-smooth scroll-px-4 sm:scroll-px-6 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {steps.map((item, idx) => (
           <div

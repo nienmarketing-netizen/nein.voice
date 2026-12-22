@@ -103,7 +103,10 @@ export function LandingPage() {
 
   const headerRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const formSectionRef = useRef<HTMLDivElement | null>(null);
   const [isPastHero, setIsPastHero] = useState(false);
+  const [isFormVisible, setIsFormVisible] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
 
   useEffect(() => {
     initAttributionTracking();
@@ -129,6 +132,53 @@ export function LandingPage() {
     return () => {
       window.removeEventListener('scroll', updateHeroScrollState);
       window.removeEventListener('resize', updateHeroScrollState);
+    };
+  }, []);
+
+  // Auto-hide mobile sticky CTA when #dang-ky form is visible in viewport
+  useEffect(() => {
+    const formEl = formSectionRef.current;
+    if (!formEl || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setIsFormVisible(entry.isIntersecting);
+      },
+      { threshold: 0.08 }
+    );
+
+    observer.observe(formEl);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-hide mobile sticky CTA while a form text/select input is focused (virtual keyboard open).
+  // Strictly ignores BUTTON elements so tapping package cards never causes layout flicker.
+  useEffect(() => {
+    const isFormFieldElement = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    };
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (isFormFieldElement(e.target)) {
+        setIsInputFocused(true);
+      }
+    };
+
+    const handleFocusOut = () => {
+      window.setTimeout(() => {
+        setIsInputFocused(isFormFieldElement(document.activeElement));
+      }, 0);
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
     };
   }, []);
 
@@ -223,8 +273,11 @@ export function LandingPage() {
     }
   };
 
+  const showMobileStickyCta =
+    isPastHero && !isFormVisible && !isInputFocused && !paymentModal.open;
+
   return (
-    <div className="min-h-screen bg-white text-[#111111] pb-16 md:pb-0">
+    <div className="min-h-screen bg-white text-[#111111]">
       {/* Sticky Minimal 3-Zone Header (un-sticks on mobile once scrolled past hero so it never appears together with the bottom sticky bar) */}
       <header
         ref={headerRef}
@@ -254,42 +307,42 @@ export function LandingPage() {
       <main id="top">
         {/* HERO SECTION — Centered Editorial VSL Showcase */}
         <section ref={heroRef} className="border-b border-[#E5E5E5]">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-8 pb-10 lg:pt-11 lg:pb-14">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-5 pb-7 sm:pt-8 sm:pb-10 lg:pt-11 lg:pb-14">
             <div className="flex flex-col items-center text-center">
               <div className="inline-block bg-[#C81E1E] text-white text-[10.5px] sm:text-xs font-semibold uppercase tracking-wide sm:tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
                 HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT
               </div>
 
-              <h1 className="font-display-editorial text-[clamp(36px,10.5vw,44px)] sm:text-[54px] lg:text-[58px] xl:text-[62px] text-[#111111] mt-3.5 w-full lg:px-0 [text-wrap:normal]">
+              <h1 className="font-display-editorial text-[clamp(34px,10vw,44px)] sm:text-[54px] lg:text-[58px] xl:text-[62px] text-[#111111] mt-2.5 sm:mt-3.5 w-full lg:px-0 [text-wrap:normal]">
                 <span className="block lg:whitespace-nowrap">
                   <span className="block lg:inline">SỞ HỮU BẢN SAO</span>{' '}
                   <span className="block lg:inline">GIỌNG NÓI CHÍNH CHỦ</span>
                 </span>
-                <span className="block whitespace-nowrap text-[clamp(28px,8.2vw,38px)] sm:text-[48px] lg:text-[58px] xl:text-[62px]">
+                <span className="block whitespace-nowrap text-[clamp(27px,8vw,38px)] sm:text-[48px] lg:text-[58px] xl:text-[62px]">
                   <span className="hidden lg:inline">— </span>
                   <span className="text-[#C81E1E]">0 PHÍ THUÊ BAO</span> HÀNG THÁNG
                 </span>
               </h1>
 
-              <p className="mt-3.5 text-[15px] sm:text-base text-[#737373] max-w-2xl leading-[1.65]">
+              <p className="mt-2.5 sm:mt-3.5 text-sm sm:text-base text-[#737373] max-w-2xl leading-[1.55] sm:leading-[1.65]">
                 Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
                 điệu tiếng Việt chuyên sâu của{' '}
                 <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
                 nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
-                <span className="font-mono-tech text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
+                <span className="font-mono-tech text-xs sm:text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
                   .SRT
                 </span>{' '}
                 kéo thẳng vào CapCut — không cần thu âm lại, không đóng phí thuê bao hàng tháng.
               </p>
 
               {/* 16:9 Trained-Voice Demo Video directly above the Primary CTA */}
-              <HeroDemoVideo className="w-full max-w-[760px] mt-6 text-left" />
+              <HeroDemoVideo className="w-full max-w-[760px] mt-4 sm:mt-6 text-left" />
 
-              <div className="mt-6 flex justify-center w-full">
+              <div className="mt-4 sm:mt-6 flex justify-center w-full">
                 <button
                   type="button"
                   onClick={() => scrollToSection('bang-gia')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white font-semibold uppercase tracking-wide text-sm px-9 py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white font-semibold uppercase tracking-wide text-sm px-9 py-3.5 sm:py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
                 >
                   <span>SỞ HỮU GIỌNG CỦA BẠN</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -408,57 +461,67 @@ export function LandingPage() {
             <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left 6 Cols: Selectable Packages + Risk Reversal Box */}
               <div className="lg:col-span-6 space-y-5">
-                {PACKAGE_LIST.map((pkg) => {
-                  const isSelected = selectedPackageId === pkg.id;
-                  return (
-                    <button
-                      key={pkg.id}
-                      type="button"
-                      onClick={() => setSelectedPackageId(pkg.id)}
-                      aria-pressed={isSelected}
-                      className={`w-full text-left p-6 border transition-colors duration-150 cursor-pointer block ${
-                        isSelected
-                          ? 'border-[#111111] bg-[#F5F5F5]'
-                          : 'border-[#E5E5E5] bg-white hover:border-[#111111]'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
-                            pkg.highlighted
-                              ? 'bg-[#C81E1E] text-white'
-                              : 'bg-[#111111] text-white'
-                          }`}
-                        >
-                          {pkg.badge}
-                        </span>
-                        <span className="font-mono-tech text-xs font-semibold uppercase text-[#111111]">
-                          {isSelected ? '● ĐANG CHỌN' : '○ BẤM ĐỂ CHỌN'}
-                        </span>
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-xl font-bold text-[#111111]">{pkg.name}</h3>
-                        <div className="font-display-editorial text-4xl sm:text-5xl text-[#C81E1E] tabular-nums">
-                          {formatVnd(pkg.price)}
+                <div role="radiogroup" aria-label="Chọn gói dịch vụ" className="space-y-5">
+                  {PACKAGE_LIST.map((pkg) => {
+                    const isSelected = selectedPackageId === pkg.id;
+                    return (
+                      <button
+                        key={pkg.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setSelectedPackageId(pkg.id)}
+                        className={`w-full text-left p-6 border transition-colors duration-150 cursor-pointer block [-webkit-tap-highlight-color:transparent] ${
+                          isSelected
+                            ? 'border-[#111111] bg-[#F5F5F5]'
+                            : 'border-[#E5E5E5] bg-white hover:border-[#111111]'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
+                              pkg.highlighted
+                                ? 'bg-[#C81E1E] text-white'
+                                : 'bg-[#111111] text-white'
+                            }`}
+                          >
+                            {pkg.badge}
+                          </span>
+                          <span className="font-mono-tech text-xs font-semibold uppercase text-[#111111]">
+                            {isSelected ? '● ĐANG CHỌN' : '○ BẤM ĐỂ CHỌN'}
+                          </span>
                         </div>
-                      </div>
 
-                      <p className="mt-2.5 text-sm text-[#737373] leading-relaxed">
-                        {pkg.subtitle}
-                      </p>
+                        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="text-xl font-bold text-[#111111]">{pkg.name}</h3>
+                          <div className="font-display-editorial text-4xl sm:text-5xl text-[#C81E1E] tabular-nums">
+                            {formatVnd(pkg.price)}
+                          </div>
+                        </div>
 
-                      <ul className="mt-4 pt-4 border-t border-[#E5E5E5] space-y-2 text-sm text-[#111111]">
-                        {pkg.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5">
-                            <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
-                  );
-                })}
+                        {pkg.remainingPrice > 0 && (
+                          <div className="mt-1.5 font-mono-tech text-[11px] sm:text-xs text-[#737373]">
+                            Tổng gói: {formatVnd(pkg.totalPrice)} · Còn{' '}
+                            {formatVnd(pkg.remainingPrice)} trả sau khi duyệt mẫu
+                          </div>
+                        )}
+
+                        <p className="mt-2.5 text-sm text-[#737373] leading-relaxed">
+                          {pkg.subtitle}
+                        </p>
+
+                        <ul className="mt-4 pt-4 border-t border-[#E5E5E5] space-y-2 text-sm text-[#111111]">
+                          {pkg.features.map((feat) => (
+                            <li key={feat} className="flex items-start gap-2.5">
+                              <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </button>
+                    );
+                  })}
+                </div>
 
                 {/* Risk Reversal Guarantee Box — Full Brick-Red Hairline Border */}
                 <div className="border border-[#C81E1E] bg-white p-6">
@@ -480,6 +543,7 @@ export function LandingPage() {
               {/* Right 6 Cols: Registration Form */}
               <div
                 id="dang-ky"
+                ref={formSectionRef}
                 className="lg:col-span-6 border border-[#111111] bg-white p-6 sm:p-8"
               >
                 <div className="pb-5 border-b border-[#E5E5E5]">
@@ -536,6 +600,7 @@ export function LandingPage() {
                       id="phone"
                       name="phone"
                       type="tel"
+                      inputMode="tel"
                       required
                       autoComplete="tel"
                       placeholder="VD: 0912345678"
@@ -567,6 +632,9 @@ export function LandingPage() {
                       type="email"
                       required
                       autoComplete="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       placeholder="VD: tenban@gmail.com"
                       value={email}
                       onChange={(e) => {
@@ -722,7 +790,7 @@ export function LandingPage() {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-[#111111] bg-[#F5F5F5] py-10">
+      <footer className="border-t border-[#111111] bg-[#F5F5F5] pt-10 pb-24 md:py-10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
             <div className="font-display-editorial text-2xl text-[#111111]">
@@ -759,11 +827,11 @@ export function LandingPage() {
         </div>
       </footer>
 
-      {/* Mobile Sticky Bottom CTA Bar — appears only after scrolling past Hero */}
-      {isPastHero && (
+      {/* Mobile Sticky Bottom CTA Bar — appears after Hero, auto-hides when form is visible or keyboard is active */}
+      {showMobileStickyCta && (
         <div
           data-testid="mobile-sticky-cta"
-          className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#111111] px-4 py-2 flex items-center justify-between gap-3 h-[56px]"
+          className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#111111] px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-3 min-h-[56px] h-auto"
         >
           <div className="min-w-0">
             <div className="text-[11px] text-[#737373] truncate">{activePackage.name}</div>
@@ -774,7 +842,7 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => scrollToSection('dang-ky')}
-            className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer [-webkit-tap-highlight-color:transparent]"
           >
             <span>Sở hữu ngay</span>
             <ArrowRight className="w-3.5 h-3.5" />

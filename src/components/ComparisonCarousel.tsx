@@ -12,11 +12,13 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { PACKAGES } from '../config';
 import {
   COMPARISON_SLIDES,
   COMPARISON_SUMMARY_METRICS,
   ComparisonSlide,
   CompetitorCardData,
+  computeAnnualCostComparison,
   formatSlideCounter,
   getNextSlideIndex,
   getPrevSlideIndex,
@@ -81,7 +83,7 @@ function CompetitorCard({
         : 'bg-[#525252]';
 
   return (
-    <div className="flex-1 bg-[#F5F5F5] border border-[#E5E5E5] p-5 sm:p-6 flex flex-col justify-between gap-4">
+    <div className="flex-1 bg-[#F5F5F5] border border-[#E5E5E5] p-4 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4">
       <div>
         <div className="flex items-center gap-3">
           <span
@@ -257,7 +259,7 @@ function SlideVisualVietnameseTones() {
             nè
           </span>{' '}
           <span className="font-mono-tech text-[10px] text-white/60 border border-white/20 px-1 py-0.5 mx-0.5">
-            nghỉ 0.3s
+            ngắt nhẹ
           </span>{' '}
           — lên xuống dấu hỏi, ngã, nặng mượt như đang ngồi nói chuyện vậy{' '}
           <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
@@ -303,8 +305,8 @@ function SlideVisualSentenceRefine() {
       <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono-tech text-[11px] text-white/45 shrink-0">01</span>
-          <p className="text-xs text-white/65 truncate">
-            Không còn mất 2 giờ ngồi chờ phòng yên tĩnh để thu âm lại.
+          <p className="text-xs text-white/65 leading-snug">
+            Không còn mất 2 giờ thu đi thu lại.
           </p>
         </div>
         <span className="font-mono-tech text-[10px] text-white/50 whitespace-nowrap shrink-0">
@@ -353,8 +355,8 @@ function SlideVisualSentenceRefine() {
       <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono-tech text-[11px] text-white/45 shrink-0">03</span>
-          <p className="text-xs text-white/65 truncate">
-            Tải trọn bộ âm thanh kèm phụ đề về dựng ngay trên CapCut.
+          <p className="text-xs text-white/65 leading-snug">
+            Xuất trọn bộ âm thanh kèm phụ đề CapCut.
           </p>
         </div>
         <span className="font-mono-tech text-[10px] text-white/50 whitespace-nowrap shrink-0">
@@ -429,6 +431,8 @@ function SlideVisualCapCutExport() {
 }
 
 function SlideVisualAnnualCost() {
+  const cost = computeAnnualCostComparison(PACKAGES.GOI_TRON_GOI.totalPrice);
+
   return (
     <div className="space-y-3" aria-label="Biểu đồ đối chiếu chi phí 12 tháng">
       <div className="font-mono-tech text-[11px] uppercase tracking-wider text-white/60">
@@ -438,9 +442,11 @@ function SlideVisualAnnualCost() {
       {/* ElevenLabs Bar */}
       <div className="space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-          <span className="text-white/80 font-medium">ElevenLabs Creator (22$/tháng)</span>
+          <span className="text-white/80 font-medium">
+            ElevenLabs Creator ({cost.elevenLabsMonthlyUsd}$/tháng)
+          </span>
           <span className="font-mono-tech text-sm font-bold text-white/90">
-            6.732.000đ / năm
+            {cost.elevenLabsAnnualLabel} / năm
           </span>
         </div>
         <div className="h-6 w-full bg-white/10 relative overflow-hidden">
@@ -459,23 +465,27 @@ function SlideVisualAnnualCost() {
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
           <span className="text-white font-semibold">NEIN // VOICE (Trả 1 lần trọn đời)</span>
-          <span className="font-mono-tech text-base font-bold text-white">1.490.000đ</span>
+          <span className="font-mono-tech text-base font-bold text-white">
+            {cost.neinVoicePriceLabel}
+          </span>
         </div>
         <div className="h-6 w-full bg-white/10 flex items-center overflow-hidden">
           <div
-            className="h-full bg-[#C81E1E] flex items-center justify-center shrink-0"
-            style={{ width: '22%' }}
+            className="h-full min-w-[44px] bg-[#C81E1E] flex items-center justify-center shrink-0 px-1.5"
+            style={{ width: `${cost.neinVoiceBarPct}%` }}
           >
-            <span className="font-mono-tech text-[11px] font-bold text-white">22%</span>
+            <span className="font-mono-tech text-[11px] font-bold text-white whitespace-nowrap">
+              {cost.neinVoiceBarPct}%
+            </span>
           </div>
-          <div className="px-2.5 font-mono-tech text-[11px] text-white/65 truncate">
-            Tiết kiệm 5.242.000đ ngay năm đầu
+          <div className="px-2.5 font-mono-tech text-[11px] text-white/75 truncate">
+            {cost.savingsShortText}
           </div>
         </div>
         <div className="pt-0.5">
-          <span className="inline-flex items-center gap-1.5 bg-[#C81E1E] text-white font-mono-tech text-[11px] font-semibold px-2.5 py-1">
+          <span className="inline-flex items-center gap-1.5 bg-[#C81E1E] text-white font-mono-tech text-[11px] font-semibold px-2.5 py-1 whitespace-nowrap">
             <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            Tiết kiệm ~78% ngay năm đầu · 0đ phí tháng
+            {cost.savingsBadgeText}
           </span>
         </div>
       </div>
@@ -584,50 +594,61 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
       onKeyDown={handleKeyDown}
     >
       {/* 1. 5-Criteria Navigation Tabs */}
-      <div
-        role="tablist"
-        aria-label="Chọn tiêu chí so sánh"
-        className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {COMPARISON_SLIDES.map((slide, idx) => {
-          const isActive = idx === activeIndex;
-          return (
-            <button
-              key={slide.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`comparison-tab-${slide.id}`}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-controls={`comparison-panel-${slide.id}`}
-              onClick={() => selectSlide(idx)}
-              className={`relative snap-start shrink-0 whitespace-nowrap min-h-[44px] px-3.5 py-2.5 border text-left transition-colors duration-150 cursor-pointer flex items-center gap-2 ${
-                isActive
-                  ? 'bg-[#111111] text-white border-[#111111]'
-                  : 'bg-[#F5F5F5] text-[#111111] border-[#E5E5E5] hover:border-[#111111] hover:bg-white'
-              }`}
-            >
-              <span
-                className={`font-mono-tech text-xs font-semibold ${
-                  isActive ? 'text-white/75' : 'text-[#737373]'
+      <div className="lg:hidden mb-1.5 flex items-center justify-end">
+        <span className="font-mono-tech text-[11px] text-[#737373]">
+          Vuốt ngang 5 tiêu chí →
+        </span>
+      </div>
+      <div className="relative">
+        <div
+          role="tablist"
+          aria-label="Chọn tiêu chí so sánh"
+          className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-2 pr-8 lg:pr-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {COMPARISON_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={slide.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`comparison-tab-${slide.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`comparison-panel-${slide.id}`}
+                onClick={() => selectSlide(idx)}
+                className={`relative snap-start shrink-0 whitespace-nowrap min-h-[44px] px-3.5 py-2.5 border text-left transition-colors duration-150 cursor-pointer flex items-center gap-2 [-webkit-tap-highlight-color:transparent] ${
+                  isActive
+                    ? 'bg-[#111111] text-white border-[#111111]'
+                    : 'bg-[#F5F5F5] text-[#111111] border-[#E5E5E5] hover:border-[#111111] hover:bg-white'
                 }`}
               >
-                {slide.number}.
-              </span>
-              <span className="text-xs sm:text-[13px] font-semibold truncate">
-                {slide.tabLabel}
-              </span>
-              {isActive && (
                 <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[3px] bg-[#C81E1E]"
-                />
-              )}
-            </button>
-          );
-        })}
+                  className={`font-mono-tech text-xs font-semibold ${
+                    isActive ? 'text-white/75' : 'text-[#737373]'
+                  }`}
+                >
+                  {slide.number}.
+                </span>
+                <span className="text-xs sm:text-[13px] font-semibold truncate">
+                  {slide.tabLabel}
+                </span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[3px] bg-[#C81E1E]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none lg:hidden absolute top-0 right-0 bottom-2 w-10 bg-gradient-to-l from-white via-white/85 to-transparent"
+        />
       </div>
 
       {/* 2. Interactive Comparison Slide Frame (12-col Desktop / Stacked Mobile) */}
@@ -638,20 +659,20 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
         tabIndex={0}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="mt-5 outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
+        className="mt-4 sm:mt-5 outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
       >
         <div
           key={activeSlide.id}
-          className="comparison-slide-enter grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch lg:min-h-[472px]"
+          className="comparison-slide-enter grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 lg:gap-6 items-stretch lg:min-h-[472px]"
         >
           {/* Left 5 Cols: 2 Stacked Competitor Comparison Cards */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
             <CompetitorCard data={activeSlide.freeTool} variant="free" />
             <CompetitorCard data={activeSlide.elevenLabs} variant="elevenlabs" />
           </div>
 
           {/* Right 7 Cols: Prominent Dark Spotlight Card with 4px #C81E1E Left Border */}
-          <div className="lg:col-span-7 bg-[#111111] text-white border border-[#111111] border-l-4 border-l-[#C81E1E] p-6 sm:p-7 flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-[#111111] text-white border border-[#111111] border-l-4 border-l-[#C81E1E] p-5 sm:p-7 flex flex-col justify-between">
             <div>
               <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1">
                 NEIN // VOICE · HUẤN LUYỆN GIỌNG RIÊNG
@@ -664,7 +685,7 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
               </p>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-white/15">
+            <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-white/15">
               <SlideMiniVisual slideId={activeSlide.id} />
             </div>
           </div>
@@ -739,19 +760,23 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
 
       {/* 3. Compact 4-Column Summary Metric Strip + Secondary CTA */}
       <div className="mt-8 bg-[#F5F5F5] border border-[#E5E5E5]">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E5E5E5]">
-          {COMPARISON_SUMMARY_METRICS.map((item) => (
+        <div className="grid grid-cols-2 lg:grid-cols-4">
+          {COMPARISON_SUMMARY_METRICS.map((item, idx) => (
             <div
               key={item.highlight}
-              className="px-3.5 py-3.5 flex items-center gap-1.5 text-xs min-w-0"
+              className={`px-3 sm:px-3.5 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 text-xs min-w-0 border-[#E5E5E5] ${
+                idx % 2 === 0 ? 'border-r' : ''
+              } ${idx >= 2 ? 'border-t lg:border-t-0' : ''} ${
+                idx < COMPARISON_SUMMARY_METRICS.length - 1 ? 'lg:border-r' : 'lg:border-r-0'
+              }`}
             >
-              <span className="font-mono-tech font-bold text-[#C81E1E] whitespace-nowrap shrink-0">
+              <span className="font-mono-tech font-bold text-[#C81E1E] shrink-0">
                 {item.highlight}
               </span>
-              <span className="text-[#737373] shrink-0" aria-hidden="true">
+              <span className="hidden sm:inline text-[#737373] shrink-0" aria-hidden="true">
                 ·
               </span>
-              <span className="text-[#111111] font-medium whitespace-nowrap">
+              <span className="text-[#111111] font-medium leading-snug">
                 {item.detail}
               </span>
             </div>

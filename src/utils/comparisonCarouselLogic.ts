@@ -1,3 +1,6 @@
+import { PACKAGES } from '../config';
+import { formatVnd } from './voiceLabLogic';
+
 export type ComparisonSlideId =
   | 'voice-data'
   | 'vietnamese-tones'
@@ -28,6 +31,58 @@ export interface SummaryMetric {
   highlight: string;
   detail: string;
 }
+
+export const ELEVENLABS_CREATOR_MONTHLY_USD = 22;
+export const ELEVENLABS_CREATOR_ANNUAL_VND = 6_732_000;
+
+export interface AnnualCostComparisonMetrics {
+  elevenLabsMonthlyUsd: number;
+  elevenLabsAnnualPrice: number;
+  elevenLabsAnnualLabel: string;
+  neinVoicePrice: number;
+  neinVoicePriceLabel: string;
+  savingsAmount: number;
+  savingsAmountLabel: string;
+  neinVoiceBarPct: number;
+  savingsPct: number;
+  savingsShortText: string;
+  savingsBadgeText: string;
+  spotlightTitle: string;
+}
+
+export function computeAnnualCostComparison(
+  neinVoiceTotalPrice: number = PACKAGES.GOI_TRON_GOI.totalPrice,
+  elevenLabsAnnualPrice: number = ELEVENLABS_CREATOR_ANNUAL_VND
+): AnnualCostComparisonMetrics {
+  const safeNeinPrice = Math.max(0, Math.round(neinVoiceTotalPrice));
+  const safeCompetitorAnnual = Math.max(1, Math.round(elevenLabsAnnualPrice));
+  const savingsAmount = Math.max(0, safeCompetitorAnnual - safeNeinPrice);
+  const rawBarPct = Math.round((safeNeinPrice / safeCompetitorAnnual) * 100);
+  const neinVoiceBarPct = Math.min(100, Math.max(1, rawBarPct));
+  const savingsPct = Math.max(0, 100 - neinVoiceBarPct);
+
+  const neinVoicePriceLabel = formatVnd(safeNeinPrice);
+  const elevenLabsAnnualLabel = formatVnd(safeCompetitorAnnual);
+  const savingsAmountLabel = formatVnd(savingsAmount);
+
+  return {
+    elevenLabsMonthlyUsd: ELEVENLABS_CREATOR_MONTHLY_USD,
+    elevenLabsAnnualPrice: safeCompetitorAnnual,
+    elevenLabsAnnualLabel,
+    neinVoicePrice: safeNeinPrice,
+    neinVoicePriceLabel,
+    savingsAmount,
+    savingsAmountLabel,
+    neinVoiceBarPct,
+    savingsPct,
+    savingsShortText: `Tiết kiệm ${savingsAmountLabel} ngay năm đầu`,
+    savingsBadgeText: `Tiết kiệm ~${savingsPct}% · 0đ phí tháng`,
+    spotlightTitle: `TRẢ 1 LẦN TRỌN ĐỜI · TIẾT KIỆM ~${savingsPct}% NGAY NĂM ĐẦU`,
+  };
+}
+
+export const ANNUAL_COST_COMPARISON: AnnualCostComparisonMetrics =
+  computeAnnualCostComparison(PACKAGES.GOI_TRON_GOI.totalPrice);
 
 export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
   {
@@ -140,13 +195,13 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     },
     elevenLabs: {
       title: 'Thuê bao ngoại (ElevenLabs)',
-      summary: 'Gói Creator 22$/tháng (~6.732.000đ/năm) — ngưng gia hạn là mất quyền sử dụng.',
+      summary: `Gói Creator ${ANNUAL_COST_COMPARISON.elevenLabsMonthlyUsd}$/tháng (~${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel}/năm) — ngưng gia hạn là mất quyền sử dụng.`,
       statusLabel: 'Cảnh báo chi phí định kỳ cao',
-      meterLabel: '6.732.000đ / năm',
+      meterLabel: `${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel} / năm`,
       meterPct: 100,
       tone: 'warning',
     },
-    spotlightTitle: 'TRẢ 1 LẦN TRỌN ĐỜI · TIẾT KIỆM ~78% NGAY NĂM ĐẦU',
+    spotlightTitle: ANNUAL_COST_COMPARISON.spotlightTitle,
     spotlightSummary:
       'Không khóa theo gói thuê bao hàng tháng, không lo phát sinh phí USD khi đội ngũ mở rộng sản lượng video.',
   },

@@ -8,6 +8,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+// Poster JPG đã được tối ưu nén nhẹ cho 4G; có thể thay thủ công sang bản .webp tại cùng thư mục nếu cần giảm thêm dung lượng.
 import posterImage from '../assets/images/hero_voice_demo_poster_1797952199727.jpg';
 import { HERO_DEMO_VIDEO } from '../config';
 import {
@@ -45,14 +46,17 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
   const previewOffsetRef = useRef<number>(0);
   const durationRef = useRef<number>(duration);
   const isMutedRef = useRef<boolean>(isMuted);
+  const hasStartedRef = useRef<boolean>(hasStarted);
 
   durationRef.current = duration;
   isMutedRef.current = isMuted;
+  hasStartedRef.current = hasStarted;
 
   const isEmbedMode =
     hasStarted && (parsedSource.kind === 'youtube' || parsedSource.kind === 'vimeo');
-  const useDirectVideo =
-    hasStarted && parsedSource.kind === 'direct' && !directVideoFailed;
+  const hasDirectVideo = parsedSource.kind === 'direct' && !directVideoFailed;
+  const useDirectVideo = hasStarted && hasDirectVideo;
+  const isPreviewMode = parsedSource.kind === 'none';
 
   useEffect(() => {
     synthRef.current = new StudioAudioSynth();
@@ -120,7 +124,7 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
     rafRef.current = window.requestAnimationFrame(tick);
   };
 
-  const handlePlayPause = async () => {
+  const handlePlayPause = () => {
     if (parsedSource.kind === 'youtube' || parsedSource.kind === 'vimeo') {
       if (!hasStarted) {
         trackEvent('play_video_demo', {
@@ -134,7 +138,7 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
     }
 
     if (isPlaying) {
-      if (useDirectVideo && videoRef.current) {
+      if (hasDirectVideo && videoRef.current) {
         videoRef.current.pause();
       } else {
         stopPreviewLoop();
@@ -144,21 +148,20 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
     }
 
     trackEvent('play_video_demo', {
-      source: parsedSource.kind === 'direct' && !directVideoFailed ? 'direct_mp4' : 'studio_preview',
+      source: hasDirectVideo ? 'direct_mp4' : 'studio_preview',
       title: HERO_DEMO_VIDEO.title,
     });
 
-    if (parsedSource.kind === 'direct' && !directVideoFailed) {
+    if (hasDirectVideo && videoRef.current) {
+      const videoEl = videoRef.current;
+      videoEl.muted = isMutedRef.current;
+      if (currentTime >= durationRef.current - 0.1) {
+        videoEl.currentTime = 0;
+      }
       setHasStarted(true);
-      window.requestAnimationFrame(() => {
-        const videoEl = videoRef.current;
-        if (!videoEl) return;
-        videoEl.muted = isMutedRef.current;
-        if (currentTime >= durationRef.current - 0.1) {
-          videoEl.currentTime = 0;
-        }
-        videoEl
-          .play()
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
           .then(() => {
             setIsPlaying(true);
           })
@@ -166,7 +169,9 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
             setDirectVideoFailed(true);
             startStudioPreview(currentTime);
           });
-      });
+      } else {
+        setIsPlaying(true);
+      }
       return;
     }
 
@@ -175,10 +180,21 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
 
   const handleReplay = () => {
     setCurrentTime(0);
-    if (useDirectVideo && videoRef.current) {
+    if (hasDirectVideo && videoRef.current) {
       videoRef.current.currentTime = 0;
-      void videoRef.current.play();
-      setIsPlaying(true);
+      const playPromise = videoRef.current.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setIsPlaying(true);
+          })
+          .catch(() => {
+            setDirectVideoFailed(true);
+            startStudioPreview(0);
+          });
+      } else {
+        setIsPlaying(true);
+      }
       return;
     }
     startStudioPreview(0);
@@ -189,7 +205,7 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
     setIsMuted(nextMuted);
     isMutedRef.current = nextMuted;
 
-    if (useDirectVideo && videoRef.current) {
+    if (hasDirectVideo && videoRef.current) {
       videoRef.current.muted = nextMuted;
       return;
     }
@@ -222,15 +238,26 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
 
   const handleToggleFullscreen = async () => {
     const el = containerRef.current;
-    if (!el) return;
+    const videoEl = videoRef.current as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
+
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
-      } else if (el.requestFullscreen) {
+      } else if (el?.requestFullscreen) {
         await el.requestFullscreen();
+      } else if (typeof videoEl?.webkitEnterFullscreen === 'function') {
+        videoEl.webkitEnterFullscreen();
       }
     } catch {
-      // Fullscreen may be restricted inside embedded preview iframes
+      if (typeof videoEl?.webkitEnterFullscreen === 'function') {
+        try {
+          videoEl.webkitEnterFullscreen();
+        } catch {
+          // Fullscreen may be restricted inside embedded preview iframes
+        }
+      }
     }
   };
 
@@ -258,12 +285,13 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
           />
         ) : (
           <>
-            {/* Real MP4 video when configured & loaded */}
-            {useDirectVideo ? (
+            {/* Always keep <video> mounted when source is direct MP4 so iOS Safari allows synchronous play() in onClick */}
+            {hasDirectVideo && (
               <video
                 ref={videoRef}
                 src={parsedSource.src}
                 poster={posterFailed ? undefined : posterImage}
+                preload="metadata"
                 playsInline
                 muted={isMuted}
                 onLoadedMetadata={(e) => {
@@ -280,13 +308,21 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
                 }}
                 onError={() => {
                   setDirectVideoFailed(true);
-                  startStudioPreview(currentTime);
+                  if (hasStartedRef.current) {
+                    startStudioPreview(currentTime);
+                  }
                 }}
                 className="w-full h-full object-cover"
               />
-            ) : (
-              /* Studio Editorial Visual Stage (Poster + Subtle Cinema Motion on Playback) */
-              <div className="relative w-full h-full overflow-hidden bg-[#141414]">
+            )}
+
+            {/* Studio Editorial Visual Stage (Poster overlay before direct start, or active stage in preview mode) */}
+            {(!hasDirectVideo || !hasStarted) && (
+              <div
+                className={`${
+                  hasDirectVideo ? 'absolute inset-0' : 'relative w-full h-full'
+                } overflow-hidden bg-[#141414]`}
+              >
                 {!posterFailed ? (
                   <img
                     src={posterImage}
@@ -336,7 +372,7 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
               <div className="absolute inset-0 flex items-end justify-center pb-14 sm:pb-16 px-4">
                 <button
                   type="button"
-                  onClick={() => void handlePlayPause()}
+                  onClick={handlePlayPause}
                   aria-label="Phát video demo giọng đã huấn luyện"
                   className="group inline-flex items-center gap-3 bg-[#C81E1E] hover:bg-[#A51616] text-white pl-3.5 pr-4 py-2.5 sm:pl-4 sm:pr-5 sm:py-3 rounded-[6px] shadow-xl transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
                 >
@@ -374,18 +410,37 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
             <div className="absolute bottom-0 inset-x-0 px-3 sm:px-5 pb-2.5 sm:pb-3.5 pt-3 sm:pt-6">
               {/* Idle caption summary OR live synced SRT subtitle during playback */}
               {!hasStarted ? (
-                <div className="flex items-end justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 sm:gap-4">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-1">
+                    <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
                       {HERO_DEMO_VIDEO.title}
                     </p>
-                    <p className="hidden sm:block text-xs text-white/75 mt-0.5 line-clamp-1">
+                    <p className="hidden sm:block text-xs text-white/75 mt-0.5">
                       {HERO_DEMO_VIDEO.subtitle}
                     </p>
                   </div>
+                  {isPreviewMode && (
+                    <span
+                      data-testid="hero-video-preview-badge"
+                      className="font-mono-tech text-[10px] sm:text-[11px] text-white/75 shrink-0"
+                    >
+                      Bản xem trước giao diện (gắn MP4 thật trong config.ts)
+                    </span>
+                  )}
                 </div>
               ) : (
                 <>
+                  {isPreviewMode && (
+                    <div className="mb-1 text-center">
+                      <span
+                        data-testid="hero-video-preview-badge"
+                        className="inline-block font-mono-tech text-[10px] sm:text-[11px] text-white/80 bg-black/65 px-2 py-0.5 border border-white/15"
+                      >
+                        Bản xem trước giao diện (gắn MP4 thật trong config.ts)
+                      </span>
+                    </div>
+                  )}
+
                   {activeCaption && (
                     <div
                       className="mb-1.5 sm:mb-2.5 max-w-[96%] sm:max-w-[92%] mx-auto text-center"
@@ -401,7 +456,7 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
                   <div className="flex items-center gap-2 sm:gap-2.5">
                     <button
                       type="button"
-                      onClick={() => void handlePlayPause()}
+                      onClick={handlePlayPause}
                       aria-label={isPlaying ? 'Tạm dừng video demo' : 'Tiếp tục phát video demo'}
                       className="w-8 h-8 flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] text-white rounded-[4px] transition-colors cursor-pointer shrink-0"
                     >

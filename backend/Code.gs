@@ -34,6 +34,7 @@ const CONFIG = {
   TELEGRAM_BOT_TOKEN: '',                                  // Tùy chọn: Token bot Telegram
   TELEGRAM_CHAT_ID: '',                                    // Tùy chọn: Chat ID nhận thông báo
   OWNER_EMAIL: 'nien.marketing@gmail.com',
+  SUPPORT_EMAIL: 'hi@nein.vn',
   META_PIXEL_ID: '',                                       // Tùy chọn: Meta Pixel ID để bắn CAPI Server-side
   META_CAPI_TOKEN: '',                                     // Tùy chọn: Meta Conversions API Access Token
   BRAND_NAME: 'NEIN // VOICE',
@@ -678,7 +679,7 @@ function sendConfirmationEmail_(info) {
         '<p style="margin:0;font-size:12px;color:#737373;word-break:break-all;">Hoặc sao chép liên kết sau để mở trên điện thoại / máy tính:<br/><span style="font-family:monospace;color:#111111;">' + escapeHtml_(info.uploadLink) + '</span></p>' +
       '</div>' +
       '<div style="padding:16px 28px;border-top:1px solid #E5E5E5;background:#F5F5F5;font-size:12px;color:#737373;">' +
-        'Cần hỗ trợ nhanh? Nhắn Zalo Studio: <a href="' + CONFIG.SUPPORT_ZALO_URL + '" style="color:#C81E1E;font-weight:600;">' + CONFIG.SUPPORT_ZALO_URL + '</a> · Email: ' + CONFIG.OWNER_EMAIL +
+        'Cần hỗ trợ nhanh? Nhắn Zalo Studio: <a href="' + CONFIG.SUPPORT_ZALO_URL + '" style="color:#C81E1E;font-weight:600;">' + CONFIG.SUPPORT_ZALO_URL + '</a> · Email: ' + CONFIG.SUPPORT_EMAIL +
       '</div>' +
     '</div>';
 
@@ -686,7 +687,7 @@ function sendConfirmationEmail_(info) {
     to: info.to,
     subject: subject,
     htmlBody: htmlBody,
-    replyTo: CONFIG.OWNER_EMAIL,
+    replyTo: CONFIG.SUPPORT_EMAIL,
     name: CONFIG.BRAND_NAME,
   });
 }

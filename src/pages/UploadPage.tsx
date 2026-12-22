@@ -65,6 +65,31 @@ export function UploadPage() {
   const [manualToken, setManualToken] = useState(tokenParam);
 
   useEffect(() => {
+    const existingMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (existingMeta) {
+      const prevContent = existingMeta.getAttribute('content');
+      existingMeta.setAttribute('content', 'noindex, nofollow');
+      return () => {
+        if (prevContent === null) {
+          existingMeta.removeAttribute('content');
+        } else {
+          existingMeta.setAttribute('content', prevContent);
+        }
+      };
+    }
+
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => {
+      if (meta.parentNode) {
+        meta.parentNode.removeChild(meta);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     trackEvent('PageView', { page: '/upload', orderCode: orderParam || undefined });
   }, [orderParam]);
 

@@ -30,7 +30,7 @@ export interface DemoAudioSample {
 
 export const BRAND_NAME = 'NEIN // VOICE';
 
-const rawAppsScriptUrl = (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim();
+const rawAppsScriptUrl = (import.meta.env?.VITE_APPS_SCRIPT_URL || '').trim();
 export const APPS_SCRIPT_URL = rawAppsScriptUrl;
 export const DEMO_MODE = rawAppsScriptUrl.length === 0;
 
@@ -141,7 +141,7 @@ export interface HeroDemoVideoConfig {
 export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
   kicker: 'VIDEO DEMO THỰC TẾ',
   voiceTag: '100% VOICE ĐÃ TRAIN TỪ VĂN BẢN',
-  title: 'Video hoàn chỉnh dựng trực tiếp từ giọng nói đã huấn luyện tại NEIN // VOICE',
+  title: 'Video dựng 100% từ giọng nói đã huấn luyện',
   subtitle: 'Bấm phát để nghe độ tự nhiên của nhịp thở, 6 thanh điệu tiếng Việt và phụ đề .SRT khớp từng câu.',
   videoUrl: '',
   durationSec: 42,

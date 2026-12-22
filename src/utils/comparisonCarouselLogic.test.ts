@@ -1,14 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PACKAGES } from '../config';
 import {
+  ANNUAL_COST_COMPARISON,
   COMPARISON_SLIDES,
   COMPARISON_SUMMARY_METRICS,
+  ELEVENLABS_CREATOR_ANNUAL_VND,
   clampSlideIndex,
+  computeAnnualCostComparison,
   formatSlideCounter,
   getNextSlideIndex,
   getPrevSlideIndex,
   resolveSwipeDirection,
 } from './comparisonCarouselLogic';
+import { formatVnd } from './voiceLabLogic';
 
 test('Comparison carousel slide index helpers wrap and clamp safely', () => {
   assert.equal(clampSlideIndex(-2, 5), 0);
@@ -43,6 +48,65 @@ test('Touch swipe detection distinguishes horizontal swipes from taps and vertic
   assert.equal(resolveSwipeDirection(200, 400, 140, 290), null);
   // Exact diagonal -> ignore
   assert.equal(resolveSwipeDirection(200, 400, 140, 340), null);
+});
+
+test('Slide 05 annual cost comparison dynamically matches PACKAGES.GOI_TRON_GOI.totalPrice with zero legacy prices', () => {
+  const expectedTotal = PACKAGES.GOI_TRON_GOI.totalPrice;
+  const expectedSavings = ELEVENLABS_CREATOR_ANNUAL_VND - expectedTotal;
+  const expectedBarPct = Math.round((expectedTotal / ELEVENLABS_CREATOR_ANNUAL_VND) * 100);
+  const expectedSavingsPct = 100 - expectedBarPct;
+
+  assert.equal(expectedTotal, 1_368_000);
+  assert.equal(ANNUAL_COST_COMPARISON.neinVoicePrice, expectedTotal);
+  assert.equal(ANNUAL_COST_COMPARISON.neinVoicePriceLabel, formatVnd(expectedTotal));
+  assert.equal(ANNUAL_COST_COMPARISON.neinVoicePriceLabel, '1.368.000đ');
+  assert.equal(ANNUAL_COST_COMPARISON.savingsAmount, expectedSavings);
+  assert.equal(ANNUAL_COST_COMPARISON.savingsAmountLabel, '5.364.000đ');
+  assert.equal(ANNUAL_COST_COMPARISON.neinVoiceBarPct, expectedBarPct);
+  assert.equal(ANNUAL_COST_COMPARISON.neinVoiceBarPct, 20);
+  assert.equal(ANNUAL_COST_COMPARISON.savingsPct, expectedSavingsPct);
+  assert.equal(ANNUAL_COST_COMPARISON.savingsPct, 80);
+  assert.equal(
+    ANNUAL_COST_COMPARISON.savingsShortText,
+    'Tiết kiệm 5.364.000đ ngay năm đầu'
+  );
+  assert.equal(
+    ANNUAL_COST_COMPARISON.savingsBadgeText,
+    'Tiết kiệm ~80% · 0đ phí tháng'
+  );
+  assert.equal(
+    ANNUAL_COST_COMPARISON.spotlightTitle,
+    'TRẢ 1 LẦN TRỌN ĐỜI · TIẾT KIỆM ~80% NGAY NĂM ĐẦU'
+  );
+
+  // Verify dynamic recalculation if config price changes in the future
+  const customCalc = computeAnnualCostComparison(2_000_000);
+  assert.equal(customCalc.neinVoicePriceLabel, '2.000.000đ');
+  assert.equal(customCalc.savingsAmountLabel, '4.732.000đ');
+  assert.equal(customCalc.neinVoiceBarPct, 30);
+  assert.equal(customCalc.savingsPct, 70);
+
+  const slide05 = COMPARISON_SLIDES.find((s) => s.id === 'annual-cost');
+  assert.ok(slide05, 'Slide 05 (annual-cost) must exist');
+  assert.equal(slide05.spotlightTitle, ANNUAL_COST_COMPARISON.spotlightTitle);
+
+  const slide05CombinedText = [
+    slide05.spotlightTitle,
+    slide05.spotlightSummary,
+    slide05.freeTool.summary,
+    slide05.elevenLabs.summary,
+    ANNUAL_COST_COMPARISON.neinVoicePriceLabel,
+    ANNUAL_COST_COMPARISON.savingsShortText,
+    ANNUAL_COST_COMPARISON.savingsBadgeText,
+  ].join(' ');
+
+  for (const legacy of ['1.490.000', '5.242.000', '78%']) {
+    assert.equal(
+      slide05CombinedText.includes(legacy),
+      false,
+      `Found legacy pricing string "${legacy}" in Slide 05`
+    );
+  }
 });
 
 test('Comparison carousel has 5 criteria and contains zero internal or ads-sensitive terms', () => {
