@@ -42,8 +42,8 @@ const CONFIG = {
 
 // Bảng giá khóa cứng phía Server (tuyệt đối không tin tưởng payload.amount từ Frontend)
 const PACKAGE_PRICES = {
-  GOI_CO_BAN: { name: 'Đặt cọc duyệt mẫu', amount: 490000 },
-  GOI_TRON_GOI: { name: 'Thanh toán trọn gói 1 lần', amount: 1490000 },
+  GOI_CO_BAN: { name: 'Đặt cọc duyệt mẫu', amount: 368000 },
+  GOI_TRON_GOI: { name: 'Thanh toán trọn gói 1 lần', amount: 1368000 },
 };
 
 const HEADERS = [

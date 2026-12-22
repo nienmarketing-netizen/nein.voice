@@ -48,7 +48,7 @@ const PAIN_POINTS = [
   {
     num: '02',
     title: 'Công cụ miễn phí nghe như máy, ElevenLabs tốn ~6,7 triệu/năm',
-    body: 'Các công cụ nhân bản nhanh đọc dấu hỏi/ngã tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng). Với NEIN // VOICE (1.490.000đ thanh toán 1 lần), chỉ chưa tới 3 tháng phí ElevenLabs là bạn đã sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng.',
+    body: 'Các công cụ nhân bản nhanh đọc dấu hỏi/ngã tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng). Với NEIN // VOICE (1.368.000đ thanh toán 1 lần), chỉ chưa tới 3 tháng phí ElevenLabs là bạn đã sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng.',
   },
   {
     num: '03',
@@ -88,7 +88,7 @@ const COMPARISON_ROWS = [
     elevenLabs:
       'Gói Creator: 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm) — chỉ ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng',
     voiceLab:
-      '1.490.000đ thanh toán 1 lần (chưa tới 3 tháng phí ElevenLabs) — sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng',
+      '1.368.000đ thanh toán 1 lần (chưa tới 3 tháng phí ElevenLabs) — sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng',
   },
 ];
 

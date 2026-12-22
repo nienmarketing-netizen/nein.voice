@@ -38,14 +38,14 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
   GOI_CO_BAN: {
     id: 'GOI_CO_BAN',
     name: 'Đặt cọc duyệt mẫu',
-    shortLabel: 'Đặt cọc 490.000đ (Tổng 1.490.000đ)',
+    shortLabel: 'Đặt cọc 368.000đ (Tổng 1.368.000đ)',
     badge: 'PHỔ BIẾN · RỦI RO 0Đ',
-    price: 490_000,
-    totalPrice: 1_490_000,
+    price: 368_000,
+    totalPrice: 1_368_000,
     remainingPrice: 1_000_000,
     highlighted: true,
     subtitle:
-      'Tổng gói trọn đời 1.490.000đ — chỉ thanh toán nốt 1.000.000đ sau khi nghe duyệt 3 mẫu giọng hài lòng. Không hài lòng hoàn cọc 100%.',
+      'Tổng gói trọn đời 1.368.000đ — chỉ thanh toán nốt 1.000.000đ sau khi nghe duyệt 3 mẫu giọng hài lòng. Không hài lòng hoàn cọc 100%.',
     features: [
       'Huấn luyện mô hình giọng nói riêng biệt từ 12–15 phút giọng thật',
       'Nghe duyệt 3 mẫu đọc theo đúng kịch bản của bạn trước khi nhận bàn giao',
@@ -57,10 +57,10 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
   GOI_TRON_GOI: {
     id: 'GOI_TRON_GOI',
     name: 'Thanh toán trọn gói 1 lần',
-    shortLabel: 'Trọn gói 1 lần — 1.490.000đ',
+    shortLabel: 'Trọn gói 1 lần — 1.368.000đ',
     badge: 'TẶNG SẮC THÁI PHỤ + TỪ ĐIỂN NGÀNH',
-    price: 1_490_000,
-    totalPrice: 1_490_000,
+    price: 1_368_000,
+    totalPrice: 1_368_000,
     remainingPrice: 0,
     highlighted: false,
     subtitle:

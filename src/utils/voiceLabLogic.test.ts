@@ -48,12 +48,12 @@ test('Order code generation, extraction and SePay QR URL formatting', () => {
     sepayQrBaseUrl: 'https://qr.sepay.vn/img',
     accountNumber: '0399888686',
     bankCode: 'MB',
-    amount: 490000,
+    amount: 368000,
     orderCode: 'VC849201',
   });
   assert.equal(
     qrUrl,
-    'https://qr.sepay.vn/img?acc=0399888686&bank=MB&amount=490000&des=VC849201'
+    'https://qr.sepay.vn/img?acc=0399888686&bank=MB&amount=368000&des=VC849201'
   );
 });
 
@@ -103,8 +103,8 @@ test('UTM, Click IDs, _fbp and _fbc extraction and synthesis', () => {
 });
 
 test('Currency, duration, file size, and phone masking helpers', () => {
-  assert.equal(formatVnd(490000), '490.000đ');
-  assert.equal(formatVnd(1490000), '1.490.000đ');
+  assert.equal(formatVnd(368000), '368.000đ');
+  assert.equal(formatVnd(1368000), '1.368.000đ');
   assert.equal(formatDuration(125), '02:05');
   assert.equal(formatFileSize(1024 * 1024 * 12.5), '12.50 MB');
   assert.equal(maskPhoneNumber('0912345678'), '091****678');
