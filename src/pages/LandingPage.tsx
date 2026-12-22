@@ -9,6 +9,7 @@ import {
   SUPPORT_ZALO_URL,
 } from '../config';
 import { HeroDemoVideo } from '../components/HeroDemoVideo';
+import { ComparisonCarousel } from '../components/ComparisonCarousel';
 import { SepayQrModal } from '../components/SepayQrModal';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { createLead } from '../utils/api';
@@ -54,64 +55,6 @@ const PAIN_POINTS = [
     num: '03',
     title: 'Muốn giao nhân sự làm 30 video/tháng nhưng phải là giọng của mình',
     body: 'Thương hiệu cá nhân gắn liền với chất giọng riêng. Bạn muốn nhân sự hoặc đội content chủ động dựng video đều đặn mà bạn không cần tự ngồi trước micro mỗi ngày.',
-  },
-];
-
-const COMPARISON_ROWS = [
-  {
-    criterion: 'Nguồn dữ liệu học giọng',
-    freeTool: '10–30 giây mẫu ngắn, không đủ 6 thanh điệu',
-    elevenLabs: 'Mẫu 1–5 phút, thiên âm vị tiếng Anh',
-    voiceLab: 'Huấn luyện mô hình giọng riêng biệt trên 12–15 phút giọng thật chuẩn 6 thanh',
-  },
-  {
-    criterion: 'Nhịp thở & khẩu ngữ tiếng Việt',
-    freeTool: 'Đọc đều đều, dễ vấp dấu hỏi/ngã/nặng',
-    elevenLabs: 'Tự nhiên mức khá, đôi lúc lơ lớ khẩu ngữ Việt',
-    voiceLab: 'Học trọn nhịp thở, khẩu ngữ (nha, nè, nhé) & từ ngữ chuyên ngành',
-  },
-  {
-    criterion: 'Kiểm soát ngắt nghỉ & bắt lỗi',
-    freeTool: 'Không có, phải tự cắt sửa thủ công',
-    elevenLabs: 'Chỉnh tay từng đoạn, tốn ký tự khi thử lại',
-    voiceLab: 'Tự động ngắt nhịp theo dấu câu tiếng Việt & cho phép bấm đọc lại riêng từng câu trong vài giây',
-  },
-  {
-    criterion: 'Định dạng xuất & Dựng CapCut',
-    freeTool: 'Chỉ xuất .MP3 chất lượng thấp',
-    elevenLabs: 'Chỉ xuất audio, phải tạo phụ đề riêng',
-    voiceLab: 'Xuất trọn bộ .WAV + .MP3 + .SRT chuẩn -16 LUFS kéo thẳng vào CapCut',
-  },
-  {
-    criterion: 'Chi phí sở hữu & Yêu cầu máy',
-    freeTool: 'Miễn phí giới hạn, bản quyền không rõ ràng',
-    elevenLabs:
-      'Gói Creator: 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm) — chỉ ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng',
-    voiceLab:
-      '1.368.000đ thanh toán 1 lần (chưa tới 3 tháng phí ElevenLabs) — sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao hàng tháng',
-  },
-];
-
-const CUSTOM_VOICE_ADVANTAGES = [
-  {
-    code: '01',
-    title: 'Học trọn nhịp thở & khẩu ngữ Việt trên 12–15 phút giọng thật',
-    desc: 'Không trích xuất hời hợt vài giây — mô hình giọng huấn luyện riêng ghi nhớ cách bạn lấy hơi, nhấn câu và đặc trưng phát âm vùng miền.',
-  },
-  {
-    code: '02',
-    title: 'Ngắt nhịp chuẩn dấu câu & tinh chỉnh lại riêng từng câu trong vài giây',
-    desc: 'Hệ thống tự động chia đoạn và ngắt nghỉ tự nhiên theo dấu chấm phẩy. Nếu chưa ưng sắc thái một câu bất kỳ, bạn chỉ cần bấm đọc lại đúng câu đó mà không phải xuất lại cả bài.',
-  },
-  {
-    code: '03',
-    title: 'Xuất trọn bộ .WAV + .MP3 + .SRT chuẩn -16 LUFS',
-    desc: 'Âm lượng đồng đều chuẩn nền tảng TikTok, Reels, YouTube kèm tệp phụ đề khớp từng mili-giây kéo thẳng vào CapCut.',
-  },
-  {
-    code: '04',
-    title: 'Thanh toán 1 lần dùng trọn đời trên trình duyệt',
-    desc: 'Không cần đầu tư PC cấu hình cao, không khóa theo gói thuê bao hàng tháng — chỉ cần gõ kịch bản và tải file về.',
   },
 ];
 
@@ -418,7 +361,7 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 02: CUSTOM VOICE MODEL COMPARISON */}
-        <section className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
+        <section id="so-sanh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
               <div className="font-mono-tech text-xs font-semibold uppercase tracking-widest text-[#C81E1E]">
@@ -429,70 +372,7 @@ export function LandingPage() {
               </h2>
             </div>
 
-            {/* 3-Column Comparison Table */}
-            <div className="mt-8 overflow-x-auto border border-[#111111]">
-              <table className="w-full min-w-[720px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-[#111111] bg-[#F5F5F5]">
-                    <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-[#737373] w-[22%]">
-                      Tiêu chí đánh giá
-                    </th>
-                    <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-[#737373] w-[24%] border-l border-[#E5E5E5]">
-                      Tool miễn phí / Clone 10 giây
-                    </th>
-                    <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-[#737373] w-[24%] border-l border-[#E5E5E5]">
-                      Thuê bao ngoại (ElevenLabs)
-                    </th>
-                    <th className="py-4 px-5 text-xs font-bold uppercase tracking-wider bg-[#111111] text-white w-[30%] border-l border-[#111111]">
-                      {BRAND_NAME} (Huấn luyện giọng riêng)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5E5E5] text-sm">
-                  {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.criterion}>
-                      <td className="py-4 px-5 font-semibold text-[#111111] align-top">
-                        {row.criterion}
-                      </td>
-                      <td className="py-4 px-5 text-[#737373] align-top border-l border-[#E5E5E5]">
-                        {row.freeTool}
-                      </td>
-                      <td className="py-4 px-5 text-[#737373] align-top border-l border-[#E5E5E5]">
-                        {row.elevenLabs}
-                      </td>
-                      <td className="py-4 px-5 font-medium text-[#111111] bg-[#F5F5F5] align-top border-l border-[#111111]">
-                        <div className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-0.5" />
-                          <span>{row.voiceLab}</span>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* 4 Practical Advantages */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              {CUSTOM_VOICE_ADVANTAGES.map((adv) => (
-                <div
-                  key={adv.code}
-                  className="border border-[#E5E5E5] p-6 bg-white flex items-start gap-4"
-                >
-                  <span className="font-display-editorial text-3xl text-[#C81E1E] shrink-0 leading-none">
-                    {adv.code}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold text-[#111111] leading-snug">
-                      {adv.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#737373] leading-relaxed">
-                      {adv.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ComparisonCarousel onScrollToPricing={() => scrollToSection('bang-gia')} />
           </div>
         </section>
 
