@@ -133,8 +133,8 @@ export const LEGAL_ENTITY = {
   address: '',
 };
 
-export const SUPPORT_ZALO_PHONE = '+84967047470';
-export const SUPPORT_ZALO_URL = 'https://zalo.me/84967047470';
+export const SUPPORT_ZALO_PHONE = '+84909662723';
+export const SUPPORT_ZALO_URL = 'https://zalo.me/84909662723';
 export const SUPPORT_EMAIL = 'hi@nein.vn';
 export const PAYMENT_TIMEOUT_SECONDS = 15 * 60;
 export const POLL_INTERVAL_MS = 5000;

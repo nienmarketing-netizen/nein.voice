@@ -371,22 +371,12 @@ export function LandingPage() {
                   <span>SỞ HỮU GIỌNG CỦA BẠN</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
-
-                <a
-                  href={SUPPORT_ZALO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('click_zalo_consult', { location: 'hero' })}
-                  className="mt-2.5 inline-block text-xs sm:text-sm font-medium text-[#737373] hover:text-[#C81E1E] underline-offset-4 hover:underline transition-colors"
-                >
-                  Hoặc nhắn Zalo nghe mẫu giọng theo ngành của bạn →
-                </a>
               </div>
             </div>
           </div>
 
           {/* Full-width 4-Column Trust Strip below Hero */}
-          <div className="border-t border-[#111111] bg-[#F5F5F5]">
+          <div className="bg-[#F5F5F5]">
             <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
               <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5]">
                 {TRUST_METRICS.map((metric) => (
@@ -410,9 +400,9 @@ export function LandingPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#111111]">
               <div>
                 <div className="type-kicker text-[#C81E1E]">
-                  <span className="block">01 / VẤN ĐỀ THỰC TẾ</span>
+                  <span className="block">01 / VẤN ĐỀ THỰC TẾ CỦA</span>
                   <span className="block sm:whitespace-nowrap">
-                    CỦA FOUNDER, KOC, GIẢNG VIÊN, CONTENT CREATOR...
+                    CEO, GIẢNG VIÊN, CONTENT CREATOR...
                   </span>
                 </div>
                 <h2 className="type-section-title text-[#111111] mt-2 [text-wrap:normal]">
@@ -469,10 +459,11 @@ export function LandingPage() {
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
-                03 / QUY TRÌNH KHÉP KÍN
+                03 / QUY TRÌNH GỌN GÀNG
               </div>
-              <h2 className="type-section-title text-[#111111] mt-2">
-                QUY TRÌNH 3 BƯỚC SỞ HỮU TRONG 24 GIỜ
+              <h2 className="type-section-title text-[#111111] mt-2 [text-wrap:normal]">
+                <span className="block">QUY TRÌNH 3 BƯỚC</span>
+                <span className="block">SỞ HỮU TRONG 24 GIỜ</span>
               </h2>
             </div>
 
