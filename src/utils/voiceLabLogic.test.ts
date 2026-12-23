@@ -38,22 +38,26 @@ test('Email validation', () => {
 });
 
 test('Order code generation, extraction and SePay QR URL formatting', () => {
-  const code = generateOrderCode(() => 0.5);
-  assert.match(code, /^VC\d{6}$/);
+  const deterministicCode = generateOrderCode(() => 0.5);
+  assert.match(deterministicCode, /^VC\d{6}$/);
+
+  const cryptoCode = generateOrderCode();
+  assert.match(cryptoCode, /^VC\d{6}$/);
+
   assert.equal(extractOrderCode('Thanh toan don VC849201 tai voice lab'), 'VC849201');
   assert.equal(extractOrderCode('vc123456'), 'VC123456');
   assert.equal(extractOrderCode('Khong co ma don'), null);
 
   const qrUrl = buildSepayQrUrl({
     sepayQrBaseUrl: 'https://qr.sepay.vn/img',
-    accountNumber: '0399888686',
+    accountNumber: '130291999999',
     bankCode: 'MB',
     amount: 368000,
     orderCode: 'VC849201',
   });
   assert.equal(
     qrUrl,
-    'https://qr.sepay.vn/img?acc=0399888686&bank=MB&amount=368000&des=VC849201'
+    'https://qr.sepay.vn/img?acc=130291999999&bank=MB&amount=368000&des=VC849201'
   );
 });
 

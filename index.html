@@ -18,6 +18,7 @@
     <meta property="og:url" content="https://voice.nein.vn" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://voice.nein.vn/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,44 +27,89 @@
       rel="stylesheet"
     />
 
-    <!-- ======================================================================
-         [GO-LIVE TRACKING — HEAD] Dán mã thật trước khi chạy Meta Ads & Google Ads
-         LƯU Ý: CHỈ cài Meta Pixel ở 1 nơi (hoặc trực tiếp trong <head> HOẶC bên trong GTM) để tránh đếm trùng sự kiện.
-         ====================================================================== -->
-
-    <!-- 1. GOOGLE TAG MANAGER (GTM - Head Snippet)
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
-    -->
-
-    <!-- 2. META PIXEL BASE CODE (Thay YOUR_PIXEL_ID — sự kiện Lead, InitiateCheckout, Purchase đã có eventID tự động từ src/utils/tracking.ts)
     <script>
-      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-      document,'script','https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', 'YOUR_PIXEL_ID');
-    </script>
-    -->
+      (function () {
+        var INTERNAL_KEY = 'nein_voice_internal';
+        try {
+          var params = new URLSearchParams(window.location.search || '');
+          var internalFlag = params.get('internal');
+          if (internalFlag === '1') {
+            window.localStorage.setItem(INTERNAL_KEY, '1');
+          } else if (internalFlag === '0') {
+            window.localStorage.removeItem(INTERNAL_KEY);
+          }
+        } catch (e) {}
 
-    <!-- 3. MICROSOFT CLARITY (Thay YOUR_CLARITY_PROJECT_ID)
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "YOUR_CLARITY_PROJECT_ID");
+        var isInternal = false;
+        try {
+          isInternal = window.localStorage.getItem(INTERNAL_KEY) === '1';
+        } catch (e) {
+          isInternal = false;
+        }
+
+        var isProdHost = window.location.hostname === 'voice.nein.vn';
+        var isTopFrame = false;
+        try {
+          isTopFrame = window.self === window.top;
+        } catch (e) {
+          isTopFrame = false;
+        }
+        var isBot = /(bot|crawler|spider|headless|lighthouse|gtmetrix|pagespeed|curl|wget)/i.test(
+          navigator.userAgent || ''
+        );
+
+        var enabled = isProdHost && isTopFrame && !isBot && !isInternal;
+        window.__NEIN_TRACKING_ENABLED__ = enabled;
+        if (!enabled) return;
+
+        // 1. Meta Pixel (1152957610863596) — PageView is fired by src/utils/tracking.ts to avoid duplicates
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', '1152957610863596');
+
+        // 2. Google Analytics 4 (G-XQCGWN03TN) — send_page_view: false so tracking.ts controls route pageviews
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-XQCGWN03TN', { send_page_view: false });
+        var gaScript = document.createElement('script');
+        gaScript.async = true;
+        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-XQCGWN03TN';
+        document.head.appendChild(gaScript);
+
+        // 3. Microsoft Clarity (zxjnlgtn9b)
+        (function (c, l, a, r, i, t, y) {
+          c[a] =
+            c[a] ||
+            function () {
+              (c[a].q = c[a].q || []).push(arguments);
+            };
+          t = l.createElement(r);
+          t.async = 1;
+          t.src = 'https://www.clarity.ms/tag/' + i;
+          y = l.getElementsByTagName(r)[0];
+          y.parentNode.insertBefore(t, y);
+        })(window, document, 'clarity', 'script', 'zxjnlgtn9b');
+      })();
     </script>
-    -->
   </head>
   <body class="bg-white text-[#111111] antialiased selection:bg-[#111111] selection:text-white">
-    <!-- [GO-LIVE TRACKING — BODY] Google Tag Manager (noscript) — Dán ngay đầu <body> nếu dùng GTM
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
-    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

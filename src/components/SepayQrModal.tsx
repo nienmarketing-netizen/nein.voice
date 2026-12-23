@@ -96,12 +96,9 @@ export function SepayQrModal({
     const poll = async () => {
       try {
         const res = await checkPaymentStatus(orderCode);
-        if (
-          !cancelled &&
-          res.ok &&
-          (res.status === 'PAID' || res.status === 'UPLOADED') &&
-          res.uploadToken
-        ) {
+        const isConfirmedPaid =
+          res.paid === true || res.status === 'PAID' || res.status === 'UPLOADED';
+        if (!cancelled && res.ok && isConfirmedPaid && res.uploadToken) {
           handlePaymentConfirmed(res.uploadToken);
         }
       } catch {
@@ -151,7 +148,9 @@ export function SepayQrModal({
     setIsCheckingNow(true);
     try {
       const res = await checkPaymentStatus(orderCode);
-      if (res.ok && (res.status === 'PAID' || res.status === 'UPLOADED') && res.uploadToken) {
+      const isConfirmedPaid =
+        res.paid === true || res.status === 'PAID' || res.status === 'UPLOADED';
+      if (res.ok && isConfirmedPaid && res.uploadToken) {
         handlePaymentConfirmed(res.uploadToken);
       }
     } finally {
@@ -463,7 +462,7 @@ export function SepayQrModal({
             {DEMO_MODE && (
               <div className="mt-6 pt-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span className="font-mono-tech text-xs text-[#737373]">
-                  Chế độ xem trước (chưa cấu hình VITE_APPS_SCRIPT_URL)
+                  Chế độ xem trước (VITE_DEMO_MODE=true)
                 </span>
                 <button
                   type="button"

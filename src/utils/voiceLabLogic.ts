@@ -88,8 +88,18 @@ export function formatFileSize(bytes: number): string {
   return `${(mb / 1024).toFixed(2)} GB`;
 }
 
-export function generateOrderCode(randomSource: () => number = Math.random): string {
-  const numeric = Math.floor(100000 + randomSource() * 900000);
+export function generateOrderCode(randomSource?: () => number): string {
+  if (typeof randomSource === 'function') {
+    const numeric = Math.floor(100000 + randomSource() * 900000);
+    return `VC${numeric}`;
+  }
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(buf);
+    const numeric = 100000 + (buf[0] % 900000);
+    return `VC${numeric}`;
+  }
+  const numeric = Math.floor(100000 + Math.random() * 900000);
   return `VC${numeric}`;
 }
 

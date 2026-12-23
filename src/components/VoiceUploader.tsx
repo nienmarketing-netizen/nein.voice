@@ -41,7 +41,7 @@ interface VoiceUploaderProps {
   onUploadCompleted: (newFileNames: string[]) => void;
 }
 
-const MAX_BASE64_FALLBACK_BYTES = 8 * 1024 * 1024;
+const MAX_BASE64_FALLBACK_BYTES = 2.5 * 1024 * 1024;
 
 function readMediaDuration(file: File): Promise<number | null> {
   return new Promise((resolve) => {

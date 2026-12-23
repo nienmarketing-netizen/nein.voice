@@ -1,4 +1,4 @@
-import { APPS_SCRIPT_URL, DEMO_MODE, PackageId, PACKAGES } from '../config';
+import { DEMO_MODE, PackageId, PACKAGES } from '../config';
 import {
   AttributionParams,
   generateOrderCode,
@@ -9,6 +9,7 @@ import {
 export type OrderStatus = 'PENDING' | 'PAID' | 'UPLOADED';
 
 export interface CreateLeadRequest {
+  orderCode?: string;
   fullName: string;
   phone: string;
   email: string;
@@ -20,6 +21,7 @@ export interface CreateLeadRequest {
 export interface CreateLeadResponse {
   ok: boolean;
   orderCode: string;
+  clientId?: string;
   amount: number;
   packageName: string;
   error?: string;
@@ -27,10 +29,12 @@ export interface CreateLeadResponse {
 
 export interface PaymentStatusResponse {
   ok: boolean;
+  paid?: boolean;
   orderCode: string;
   status: OrderStatus;
   uploadToken?: string;
   paidAt?: string;
+  totalPaid?: number;
   error?: string;
 }
 
@@ -87,6 +91,7 @@ interface DemoOrderRecord {
 }
 
 const DEMO_STORE_KEY = 'voicelab_demo_orders_v1';
+const CREATE_LEAD_FAST_QR_TIMEOUT_MS = 1200;
 
 function readDemoStore(): Record<string, DemoOrderRecord> {
   if (typeof window === 'undefined') return {};
@@ -117,62 +122,73 @@ function generateDemoToken(): string {
   return result;
 }
 
-/**
- * Mandatory CORS-safe POST helper for Google Apps Script Web Apps:
- * Uses text/plain;charset=utf-8 and redirect: 'follow' to prevent OPTIONS preflight.
- */
-async function postToAppsScript<T>(payload: Record<string, unknown>): Promise<T> {
-  const response = await fetch(APPS_SCRIPT_URL, {
+async function postJsonApi<T>(endpoint: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify(payload),
-    redirect: 'follow',
   });
 
   if (!response.ok) {
-    throw new Error(`Máy chủ phản hồi lỗi (${response.status}).`);
+    let errorMessage = `Máy chủ phản hồi lỗi (${response.status}).`;
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody?.error) {
+        errorMessage = errBody.error;
+      }
+    } catch {
+      // Keep status error message
+    }
+    throw new Error(errorMessage);
   }
 
   return (await response.json()) as T;
 }
 
-async function getFromAppsScript<T>(params: Record<string, string>): Promise<T> {
-  const url = new URL(APPS_SCRIPT_URL);
-  for (const [k, v] of Object.entries(params)) {
-    url.searchParams.set(k, v);
-  }
-  const response = await fetch(url.toString(), {
+async function getJsonApi<T>(endpoint: string): Promise<T> {
+  const response = await fetch(endpoint, {
     method: 'GET',
-    redirect: 'follow',
   });
+
   if (!response.ok) {
-    throw new Error(`Máy chủ phản hồi lỗi (${response.status}).`);
+    let errorMessage = `Máy chủ phản hồi lỗi (${response.status}).`;
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody?.error) {
+        errorMessage = errBody.error;
+      }
+    } catch {
+      // Keep status error message
+    }
+    throw new Error(errorMessage);
   }
+
   return (await response.json()) as T;
 }
 
 export async function createLead(req: CreateLeadRequest): Promise<CreateLeadResponse> {
   const pkg = PACKAGES[req.packageId];
   const normalizedPhone = normalizeVietnamesePhone(req.phone);
+  const preOrderCode = req.orderCode || generateOrderCode();
+  const sourceTypeLabel =
+    req.sourceType === 'SELF_RECORD'
+      ? 'Tự thu âm mới 12–15 phút'
+      : 'Gửi video/audio cũ đã có sẵn';
 
   if (DEMO_MODE) {
-    await new Promise((r) => setTimeout(r, 320));
-    const orderCode = generateOrderCode();
+    await new Promise((r) => setTimeout(r, 260));
     const uploadToken = generateDemoToken();
     const store = readDemoStore();
-    store[orderCode] = {
-      orderCode,
+    store[preOrderCode] = {
+      orderCode: preOrderCode,
       fullName: req.fullName.trim(),
       phone: normalizedPhone,
       email: req.email.trim(),
       packageName: pkg.name,
       amount: pkg.price,
-      sourceType:
-        req.sourceType === 'SELF_RECORD'
-          ? 'Tự thu âm mới 12–15 phút'
-          : 'Gửi video/audio cũ đã có sẵn',
+      sourceType: sourceTypeLabel,
       status: 'PENDING',
       uploadToken,
       uploadedFiles: [],
@@ -182,33 +198,100 @@ export async function createLead(req: CreateLeadRequest): Promise<CreateLeadResp
 
     return {
       ok: true,
-      orderCode,
+      orderCode: preOrderCode,
       amount: pkg.price,
       packageName: pkg.name,
     };
   }
 
-  return postToAppsScript<CreateLeadResponse>({
-    action: 'create_lead',
-    fullName: req.fullName.trim(),
-    phone: normalizedPhone,
-    email: req.email.trim(),
-    packageId: req.packageId,
-    packageName: pkg.name,
-    amount: pkg.price,
-    sourceType:
-      req.sourceType === 'SELF_RECORD'
-        ? 'Tự thu âm mới 12–15 phút'
-        : 'Gửi video/audio cũ đã có sẵn',
-    utm_source: req.attribution.utm_source,
-    utm_medium: req.attribution.utm_medium,
-    utm_campaign: req.attribution.utm_campaign,
-    utm_content: req.attribution.utm_content,
-    fbclid: req.attribution.fbclid,
-    gclid: req.attribution.gclid,
-    _fbp: req.attribution._fbp,
-    _fbc: req.attribution._fbc,
+  const requestPromise: Promise<CreateLeadResponse> = fetch('/api/submit-lead', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      orderCode: preOrderCode,
+      fullName: req.fullName.trim(),
+      phone: normalizedPhone,
+      email: req.email.trim(),
+      packageId: req.packageId,
+      sourceType: sourceTypeLabel,
+      utm_source: req.attribution.utm_source,
+      utm_medium: req.attribution.utm_medium,
+      utm_campaign: req.attribution.utm_campaign,
+      utm_content: req.attribution.utm_content,
+      fbclid: req.attribution.fbclid,
+      gclid: req.attribution.gclid,
+      _fbp: req.attribution._fbp,
+      _fbc: req.attribution._fbc,
+      eventSourceUrl: typeof window !== 'undefined' ? window.location.href : '',
+    }),
+    keepalive: true,
+  })
+    .then(async (response) => {
+      let data: Partial<CreateLeadResponse> = {};
+      try {
+        data = (await response.json()) as Partial<CreateLeadResponse>;
+      } catch {
+        return {
+          ok: false,
+          orderCode: '',
+          amount: pkg.price,
+          packageName: pkg.name,
+          error: `Máy chủ phản hồi lỗi (${response.status}). Vui lòng thử lại.`,
+        };
+      }
+
+      if (!response.ok || data.ok === false) {
+        return {
+          ok: false,
+          orderCode: '',
+          amount: pkg.price,
+          packageName: pkg.name,
+          error:
+            data.error ||
+            `Không thể khởi tạo đơn hàng lúc này (${response.status}). Vui lòng thử lại.`,
+        };
+      }
+
+      return {
+        ok: true,
+        orderCode: data.orderCode || preOrderCode,
+        clientId: data.clientId,
+        amount: typeof data.amount === 'number' ? data.amount : pkg.price,
+        packageName: data.packageName || pkg.name,
+      };
+    })
+    .catch(() => ({
+      ok: false,
+      orderCode: '',
+      amount: pkg.price,
+      packageName: pkg.name,
+      error: 'Có lỗi kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.',
+    }));
+
+  // Ensure background keepalive fetch never surfaces as an unhandled rejection if timeout resolves first
+  void requestPromise.catch(() => undefined);
+
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<CreateLeadResponse>((resolve) => {
+    timerId = setTimeout(() => {
+      resolve({
+        ok: true,
+        orderCode: preOrderCode,
+        amount: pkg.price,
+        packageName: pkg.name,
+      });
+    }, CREATE_LEAD_FAST_QR_TIMEOUT_MS);
   });
+
+  try {
+    return await Promise.race([requestPromise, timeoutPromise]);
+  } finally {
+    if (timerId !== undefined) {
+      clearTimeout(timerId);
+    }
+  }
 }
 
 export async function checkPaymentStatus(orderCode: string): Promise<PaymentStatusResponse> {
@@ -216,29 +299,49 @@ export async function checkPaymentStatus(orderCode: string): Promise<PaymentStat
     const store = readDemoStore();
     const record = store[orderCode];
     if (!record) {
-      return { ok: false, orderCode, status: 'PENDING', error: 'Không tìm thấy đơn hàng.' };
+      return {
+        ok: false,
+        paid: false,
+        orderCode,
+        status: 'PENDING',
+        error: 'Không tìm thấy đơn hàng.',
+      };
     }
+    const isPaid = record.status === 'PAID' || record.status === 'UPLOADED';
     return {
       ok: true,
+      paid: isPaid,
       orderCode: record.orderCode,
       status: record.status,
-      ...(record.status !== 'PENDING'
-        ? { uploadToken: record.uploadToken, paidAt: record.paidAt }
-        : {}),
+      ...(isPaid ? { uploadToken: record.uploadToken, paidAt: record.paidAt } : {}),
     };
   }
 
-  return getFromAppsScript<PaymentStatusResponse>({
-    action: 'check_payment',
-    order: orderCode,
-  });
+  const res = await getJsonApi<PaymentStatusResponse>(
+    `/api/check-order?orderCode=${encodeURIComponent(orderCode)}`
+  );
+  const normalizedStatus = (res.status || 'PENDING') as OrderStatus;
+  const paid =
+    res.paid === true || normalizedStatus === 'PAID' || normalizedStatus === 'UPLOADED';
+
+  return {
+    ...res,
+    paid,
+    status: normalizedStatus,
+  };
 }
 
 export async function simulateDemoPayment(orderCode: string): Promise<PaymentStatusResponse> {
   const store = readDemoStore();
   const record = store[orderCode];
   if (!record) {
-    return { ok: false, orderCode, status: 'PENDING', error: 'Không tìm thấy đơn demo.' };
+    return {
+      ok: false,
+      paid: false,
+      orderCode,
+      status: 'PENDING',
+      error: 'Không tìm thấy đơn demo.',
+    };
   }
   record.status = 'PAID';
   record.paidAt = new Date().toISOString();
@@ -247,6 +350,7 @@ export async function simulateDemoPayment(orderCode: string): Promise<PaymentSta
 
   return {
     ok: true,
+    paid: true,
     orderCode: record.orderCode,
     status: 'PAID',
     uploadToken: record.uploadToken,
@@ -295,11 +399,12 @@ export async function verifyUploadToken(
     };
   }
 
-  return getFromAppsScript<VerifyTokenResponse>({
+  const query = new URLSearchParams({
     action: 'verify_token',
     order: orderCode,
     token,
   });
+  return getJsonApi<VerifyTokenResponse>(`/api/check-order?${query.toString()}`);
 }
 
 export async function initDriveUpload(params: {
@@ -316,7 +421,7 @@ export async function initDriveUpload(params: {
     };
   }
 
-  return postToAppsScript<InitDriveUploadResponse>({
+  return postJsonApi<InitDriveUploadResponse>('/api/drive-upload', {
     action: 'init_drive_upload',
     orderCode: params.orderCode,
     token: params.token,
@@ -364,12 +469,18 @@ export function uploadBinaryToDrive(
         onProgress(100);
         resolve();
       } else {
-        reject(new Error(`Lỗi tải file lên hệ thống Studio (HTTP ${xhr.status}). Vui lòng thử lại.`));
+        reject(
+          new Error(`Lỗi tải file lên hệ thống Studio (HTTP ${xhr.status}). Vui lòng thử lại.`)
+        );
       }
     };
 
     xhr.onerror = () => {
-      reject(new Error('Lỗi kết nối khi tải file lên hệ thống Studio. Vui lòng thử lại hoặc gửi link dự phòng bên dưới.'));
+      reject(
+        new Error(
+          'Lỗi kết nối khi tải file lên hệ thống Studio. Vui lòng thử lại hoặc gửi link dự phòng bên dưới.'
+        )
+      );
     };
 
     xhr.send(file);
@@ -406,7 +517,7 @@ export async function uploadFileBase64Fallback(params: {
     return { ok: true };
   }
 
-  const res = await postToAppsScript<{ ok: boolean; error?: string }>({
+  const res = await postJsonApi<{ ok: boolean; error?: string }>('/api/drive-upload', {
     action: 'upload_file_base64',
     orderCode: params.orderCode,
     token: params.token,
@@ -441,7 +552,7 @@ export async function completeUpload(
     return { ok: true };
   }
 
-  return postToAppsScript<{ ok: boolean; error?: string }>({
+  return postJsonApi<{ ok: boolean; error?: string }>('/api/drive-upload', {
     action: 'complete_upload',
     orderCode: req.orderCode,
     token: req.token,

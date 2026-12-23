@@ -16,9 +16,8 @@ export interface ServicePackage {
 
 export const BRAND_NAME = 'NEIN // VOICE';
 
-const rawAppsScriptUrl = (import.meta.env?.VITE_APPS_SCRIPT_URL || '').trim();
-export const APPS_SCRIPT_URL = rawAppsScriptUrl;
-export const DEMO_MODE = rawAppsScriptUrl.length === 0;
+export const DEMO_MODE =
+  (import.meta.env?.VITE_DEMO_MODE || '').trim().toLowerCase() === 'true';
 
 export const CORE_VOICE_FEATURES: string[] = [
   'Huấn luyện mô hình giọng riêng từ 12–15 phút giọng thật chuẩn 6 thanh điệu.',
@@ -68,12 +67,11 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
 
 export const PACKAGE_LIST: ServicePackage[] = [PACKAGES.GOI_CO_BAN, PACKAGES.GOI_TRON_GOI];
 
-// TODO BEFORE GO-LIVE: Thay thông tin số tài khoản ngân hàng & tên chủ tài khoản thật đã kết nối SePay trước khi chạy Ads
 export const BANK_INFO = {
   bankCode: 'MB',
   bankName: 'MB Bank (Ngân hàng Quân Đội)',
-  accountNumber: '0399888686', // TODO BEFORE GO-LIVE: Thay số tài khoản thật
-  accountName: 'NGUYEN NIEN VOICE LAB', // TODO BEFORE GO-LIVE: Thay tên chủ tài khoản thật
+  accountNumber: '130291999999',
+  accountName: 'TRAN TAT NIEN',
   sepayQrBaseUrl: 'https://qr.sepay.vn/img',
 };
 

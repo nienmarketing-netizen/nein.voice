@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FocusEvent as ReactFocusEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   BRAND_NAME,
@@ -29,6 +29,7 @@ import {
 } from '../utils/tracking';
 import {
   formatVnd,
+  generateOrderCode,
   isScrolledPastHero,
   validateEmail,
   validateVietnamesePhone,
@@ -135,7 +136,12 @@ export function LandingPage() {
 
   const headerRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const pricingSectionRef = useRef<HTMLElement | null>(null);
   const formSectionRef = useRef<HTMLDivElement | null>(null);
+  const scroll50TrackedRef = useRef(false);
+  const scroll75TrackedRef = useRef(false);
+  const pricingViewedRef = useRef(false);
+  const formFocusTrackedRef = useRef(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
@@ -143,6 +149,53 @@ export function LandingPage() {
   useEffect(() => {
     initAttributionTracking();
     trackEvent('PageView', { page: '/' });
+  }, []);
+
+  // Track 50% and 75% scroll depth milestones once per page visit
+  useEffect(() => {
+    const handleScrollDepth = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollableHeight <= 0) return;
+
+      const ratio = window.scrollY / scrollableHeight;
+      if (ratio >= 0.5 && !scroll50TrackedRef.current) {
+        scroll50TrackedRef.current = true;
+        trackEvent('EngagedContent', { detail: 'scroll_50' });
+      }
+      if (ratio >= 0.75 && !scroll75TrackedRef.current) {
+        scroll75TrackedRef.current = true;
+        trackEvent('EngagedContent', { detail: 'scroll_75' });
+      }
+    };
+
+    window.addEventListener('scroll', handleScrollDepth, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollDepth);
+  }, []);
+
+  // Track ViewContent + EngagedContent once when #bang-gia enters viewport
+  useEffect(() => {
+    const pricingEl = pricingSectionRef.current;
+    if (!pricingEl || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry?.isIntersecting || pricingViewedRef.current) return;
+        pricingViewedRef.current = true;
+        trackEvent('ViewContent', {
+          content_name: 'NEIN // VOICE Pricing',
+          value: PACKAGES.GOI_CO_BAN.price,
+          currency: 'VND',
+        });
+        trackEvent('EngagedContent', { detail: 'view_pricing' });
+        observer.disconnect();
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(pricingEl);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -223,6 +276,40 @@ export function LandingPage() {
     }
   };
 
+  const handleCtaScroll = (sectionId: string, location: string) => {
+    trackEvent('AddToCart', {
+      value: activePackage.price,
+      currency: 'VND',
+      package_id: activePackage.id,
+      location,
+    });
+    scrollToSection(sectionId);
+  };
+
+  const handleSelectPackage = (pkgId: PackageId, location: string) => {
+    setSelectedPackageId(pkgId);
+    trackEvent('AddToCart', {
+      value: PACKAGES[pkgId].price,
+      currency: 'VND',
+      package_id: pkgId,
+      location,
+    });
+  };
+
+  const handleFormFirstFocus = (e: ReactFocusEvent<HTMLFormElement>) => {
+    if (formFocusTrackedRef.current) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      formFocusTrackedRef.current = true;
+      trackEvent('AddToCart', {
+        value: activePackage.price,
+        currency: 'VND',
+        package_id: activePackage.id,
+        location: 'form_focus',
+      });
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors: FormErrors = {};
@@ -253,7 +340,9 @@ export function LandingPage() {
 
     try {
       const attribution = getAttributionData();
+      const orderCode = generateOrderCode();
       const res = await createLead({
+        orderCode,
         fullName,
         phone,
         email,
@@ -327,7 +416,7 @@ export function LandingPage() {
 
           <button
             type="button"
-            onClick={() => scrollToSection('bang-gia')}
+            onClick={() => handleCtaScroll('bang-gia', 'header_cta')}
             className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs sm:text-sm font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Sở hữu ngay</span>
@@ -395,7 +484,7 @@ export function LandingPage() {
               <div className="mt-3.5 sm:mt-6 flex flex-col items-center w-full">
                 <button
                   type="button"
-                  onClick={() => scrollToSection('bang-gia')}
+                  onClick={() => handleCtaScroll('bang-gia', 'hero_cta')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white font-semibold uppercase tracking-wide text-sm px-9 py-3.5 sm:py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap [-webkit-tap-highlight-color:transparent]"
                 >
                   <span>SỞ HỮU GIỌNG CỦA BẠN</span>
@@ -499,7 +588,9 @@ export function LandingPage() {
               </div>
             </div>
 
-            <ComparisonCarousel onScrollToPricing={() => scrollToSection('bang-gia')} />
+            <ComparisonCarousel
+              onScrollToPricing={() => handleCtaScroll('bang-gia', 'comparison_cta')}
+            />
           </div>
         </section>
 
@@ -574,7 +665,11 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 04: PRICING & LEAD / CHECKOUT FORM */}
-        <section id="bang-gia" className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
+        <section
+          id="bang-gia"
+          ref={pricingSectionRef}
+          className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#E5E5E5] py-16 sm:py-20 bg-white"
+        >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
@@ -621,7 +716,7 @@ export function LandingPage() {
                   {/* One-Time Full Payment Exclusive Bonus Strip */}
                   <button
                     type="button"
-                    onClick={() => setSelectedPackageId('GOI_TRON_GOI')}
+                    onClick={() => handleSelectPackage('GOI_TRON_GOI', 'bonus_strip')}
                     aria-pressed={selectedPackageId === 'GOI_TRON_GOI'}
                     className={`group relative block w-full text-left border-t border-[#E5E5E5] px-4 sm:px-7 pt-5 pb-6 sm:pb-7 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
                       selectedPackageId === 'GOI_TRON_GOI'
@@ -713,7 +808,7 @@ export function LandingPage() {
                           type="button"
                           role="radio"
                           aria-checked={isSelected}
-                          onClick={() => setSelectedPackageId(pkg.id)}
+                          onClick={() => handleSelectPackage(pkg.id, 'package_selector')}
                           className={`w-full text-left px-2 py-3 sm:p-3.5 transition-colors duration-150 cursor-pointer flex flex-col justify-between [-webkit-tap-highlight-color:transparent] ${
                             isSelected
                               ? 'border-2 border-[#111111] bg-[#F5F5F5]'
@@ -763,6 +858,7 @@ export function LandingPage() {
                 {/* Step 2: Streamlined Registration Fields */}
                 <form
                   onSubmit={handleSubmit}
+                  onFocus={handleFormFirstFocus}
                   noValidate
                   className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-4"
                 >
@@ -1067,7 +1163,7 @@ export function LandingPage() {
           </div>
           <button
             type="button"
-            onClick={() => scrollToSection('dang-ky')}
+            onClick={() => handleCtaScroll('dang-ky', 'sticky_bar')}
             className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs sm:text-sm font-semibold uppercase tracking-wide px-4 py-2.5 rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer [-webkit-tap-highlight-color:transparent]"
           >
             <span>Sở hữu ngay</span>
