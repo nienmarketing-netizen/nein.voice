@@ -94,7 +94,7 @@ export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
   kicker: 'VIDEO DEMO THỰC TẾ',
   voiceTag: '100% VOICE ĐÃ TRAIN TỪ VĂN BẢN',
   title: 'Video dựng 100% từ giọng nói đã huấn luyện',
-  subtitle: 'Bấm phát để nghe độ tự nhiên của nhịp thở, 6 thanh điệu tiếng Việt và phụ đề .SRT khớp từng câu.',
+  subtitle: 'Bấm phát để nghe độ tự nhiên của nhịp thở, 6 thanh điệu Tiếng Việt và phụ đề .SRT khớp từng câu.',
   videoUrl: '',
   durationSec: 42,
   captions: [

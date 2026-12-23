@@ -310,10 +310,10 @@ function SlideVisualVietnameseTones() {
   };
 
   return (
-    <div className="space-y-4" aria-label="Minh họa 6 thanh điệu và khẩu ngữ tiếng Việt">
+    <div className="space-y-4" aria-label="Minh họa 6 thanh điệu và khẩu ngữ Tiếng Việt">
       <div>
         <div className="font-mono-tech text-xs uppercase tracking-wider text-white/60 mb-2">
-          6 thanh điệu tiếng Việt đạt chuẩn
+          6 thanh điệu Tiếng Việt đạt chuẩn
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {VIETNAMESE_TONES.map((tone) => (

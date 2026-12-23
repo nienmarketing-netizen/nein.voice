@@ -142,7 +142,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     freeTool: {
       title: 'App tự làm giá rẻ / Clone 10 giây',
       summary:
-        'Đọc đều đều, dễ mỏng hơi thở ở đoạn dài và hay đọc sai số tiền, ngày tháng, tên riêng tiếng Việt.',
+        'Đọc đều đều, dễ mỏng hơi thở ở đoạn dài và hay đọc sai số tiền, ngày tháng, tên riêng Tiếng Việt.',
       statusLabel: 'Chuẩn thanh điệu & ngữ cảnh Việt: Kém',
       meterLabel: '2 / 6 thanh ổn định',
       meterPct: 28,
@@ -184,7 +184,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     },
     spotlightTitle: 'BẤM ĐỌC LẠI RIÊNG TỪNG CÂU\nCHỈ TRONG 5 GIÂY',
     spotlightSummary:
-      'Chủ động ngắt nhịp theo dấu câu tiếng Việt — chưa ưng sắc thái câu nào chỉ cần bấm tạo lại đúng câu đó.',
+      'Chủ động ngắt nhịp theo dấu câu Tiếng Việt — chưa ưng sắc thái câu nào chỉ cần bấm tạo lại đúng câu đó.',
   },
   {
     id: 'capcut-export',

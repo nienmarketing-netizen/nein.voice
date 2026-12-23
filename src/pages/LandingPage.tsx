@@ -56,7 +56,7 @@ const PAIN_POINTS = [
   {
     num: '02',
     title: 'Công cụ miễn phí nghe như máy, ElevenLabs tốn ~6,7 triệu/năm',
-    body: 'Các công cụ nhân bản nhanh đọc thanh điệu tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng).',
+    body: 'Các công cụ nhân bản nhanh đọc thanh điệu Tiếng Việt bị lơ lớ, ngắt nhịp cứng. Trong khi đó, gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng, ngưng đóng tiền là mất quyền dùng).',
   },
   {
     num: '03',
@@ -378,7 +378,7 @@ export function LandingPage() {
 
               <p className="mt-2 sm:mt-3.5 type-body text-[#737373] max-w-2xl">
                 Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
-                điệu tiếng Việt chuyên sâu của{' '}
+                điệu Tiếng Việt chuyên sâu của{' '}
                 <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
                 nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
                 <span className="font-mono-tech text-xs sm:text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
@@ -923,16 +923,17 @@ export function LandingPage() {
               {BRAND_NAME}
             </div>
             <p className="text-xs text-[#737373] mt-1">
-              <span className="sm:hidden">
-                Dịch vụ huấn luyện bản sao giọng nói AI chính chủ chuẩn thanh điệu tiếng Việt
-              </span>
-              <span className="hidden sm:inline">
-                Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
+              <span className="block sm:inline">
+                Dịch vụ huấn luyện bản sao giọng nói AI chuẩn phòng thu
+              </span>{' '}
+              <span className="block sm:inline">
+                chính chủ, chuẩn thanh điệu Tiếng Việt.
               </span>
             </p>
             <div className="mt-2 pt-2 border-t border-[#E5E5E5] space-y-0.5 text-xs text-[#737373]">
               <p className="font-mono-tech">
-                Đơn vị vận hành: <span className="text-[#111111] font-medium">{LEGAL_ENTITY.operatorName}</span>
+                Một sản phẩm thuộc hệ sinh thái{' '}
+                <span className="text-[#111111] font-medium">nein.vn</span>
               </p>
               {LEGAL_ENTITY.taxId.trim() && (
                 <p className="font-mono-tech">
