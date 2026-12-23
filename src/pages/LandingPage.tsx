@@ -515,8 +515,8 @@ export function LandingPage() {
                 CHÍNH CHỦ &amp; PHÁP LÝ {currentYear}
               </div>
               <h2 className="type-section-title text-white mt-2 [text-wrap:normal]">
-                <span className="block">CAM KẾT CHÍNH CHỦ</span>
-                <span className="block">&amp; BẢO MẬT DỮ LIỆU GIỌNG NÓI {currentYear}</span>
+                <span className="block">CAM KẾT CHÍNH CHỦ &amp; BẢO MẬT</span>
+                <span className="block">DỮ LIỆU GIỌNG NÓI {currentYear}</span>
               </h2>
               <div className="mt-5 sm:mt-6">
                 <SectionVoicePlayerBar

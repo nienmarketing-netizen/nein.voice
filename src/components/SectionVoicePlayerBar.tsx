@@ -92,6 +92,7 @@ export function SectionVoicePlayerBar({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const isDark = theme === 'dark';
   const activeTrack = tracks.find((t) => t.id === activeTrackId) ?? null;
@@ -168,6 +169,7 @@ export function SectionVoicePlayerBar({
   };
 
   const handleSelectTrack = (track: SectionVoiceTrackConfig) => {
+    setHasInteracted(true);
     const url = track.audioUrl.trim();
 
     if (!url) {
@@ -211,6 +213,7 @@ export function SectionVoicePlayerBar({
   };
 
   const handleSpeakerClick = () => {
+    setHasInteracted(true);
     if (activeTrack && hasRealAudio) {
       const nextMuted = !isMuted;
       setIsMuted(nextMuted);
@@ -334,74 +337,104 @@ export function SectionVoicePlayerBar({
         </button>
 
         {/* 3 Colored Blocks (always single row on mobile & desktop) + Right-side Playback Status/Scrubber */}
-        <div className="flex-1 min-w-0 px-1.5 sm:px-3.5 py-2 sm:py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          onClick={() => {
+            if (!hasInteracted) {
+              setHasInteracted(true);
+            }
+          }}
+          className={`flex-1 min-w-0 px-1.5 sm:px-3.5 py-2 sm:py-2.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            !hasInteracted ? 'cursor-pointer' : ''
+          }`}
+        >
           <div
-            role="group"
-            aria-label={`Chọn giọng nghe đọc nội dung ${sectionLabel}`}
-            className="flex flex-nowrap items-center gap-1 sm:gap-2 w-full sm:w-auto"
+            className={`relative w-full flex items-center justify-between gap-2 sm:gap-3 ${
+              activeTrack && hasRealAudio && !audioError
+                ? 'flex-wrap lg:flex-nowrap'
+                : 'flex-nowrap'
+            }`}
           >
-            {tracks.map((track) => {
-              const isSelected = activeTrackId === track.id;
-              const isTrackPlaying = isSelected && isPlaying;
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => handleSelectTrack(track)}
-                  aria-pressed={isSelected}
-                  data-testid={`${sectionId}-voice-btn-${track.id}`}
-                  className={`grow sm:grow-0 shrink-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold tracking-[-0.02em] sm:tracking-tight transition-colors cursor-pointer whitespace-nowrap [-webkit-tap-highlight-color:transparent] ${getTrackColorClasses(
-                    track.variant,
-                    isSelected,
-                    theme
-                  )}`}
-                >
-                  {isTrackPlaying ? (
-                    <Pause className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Play
-                      className="hidden sm:inline-block w-3.5 h-3.5 shrink-0 fill-current"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{track.label}</span>
-                </button>
-              );
-            })}
-          </div>
+            <div
+              role="group"
+              aria-label={`Chọn giọng nghe đọc nội dung ${sectionLabel}`}
+              className="flex flex-nowrap items-center gap-1 sm:gap-2 w-full sm:w-auto"
+            >
+              {tracks.map((track) => {
+                const isSelected = activeTrackId === track.id;
+                const isTrackPlaying = isSelected && isPlaying;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => handleSelectTrack(track)}
+                    aria-pressed={isSelected}
+                    data-testid={`${sectionId}-voice-btn-${track.id}`}
+                    className={`grow sm:grow-0 shrink-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold tracking-[-0.02em] sm:tracking-tight transition-colors cursor-pointer whitespace-nowrap [-webkit-tap-highlight-color:transparent] ${getTrackColorClasses(
+                      track.variant,
+                      isSelected,
+                      theme
+                    )}`}
+                  >
+                    {isTrackPlaying ? (
+                      <Pause className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Play
+                        className="hidden sm:inline-block w-3.5 h-3.5 shrink-0 fill-current"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{track.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Right Side: Live Audio Scrubber when active real track, otherwise concise caption */}
-          {activeTrack && hasRealAudio && !audioError ? (
-            <div className="w-full lg:w-auto lg:min-w-[240px] flex items-center gap-2.5 pt-1 lg:pt-0">
+            {/* Right Side: Live Audio Scrubber when active real track, otherwise concise caption */}
+            {activeTrack && hasRealAudio && !audioError ? (
+              <div className="w-full lg:w-auto lg:min-w-[240px] flex items-center gap-2.5 pt-1 lg:pt-0">
+                <span
+                  className={`font-mono-tech text-xs whitespace-nowrap shrink-0 ${
+                    isDark ? 'text-white/90' : 'text-[#111111]'
+                  }`}
+                >
+                  {formatDuration(currentTime)} / {formatDuration(duration)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 1}
+                  step={0.1}
+                  value={currentTime}
+                  onChange={handleSeek}
+                  aria-label={`Thanh tiến trình đọc ${activeTrack.label}`}
+                  className={`w-full lg:w-36 accent-[#C81E1E] h-1.5 cursor-pointer ${
+                    isDark ? 'bg-white/25' : 'bg-[#D4D4D4]'
+                  }`}
+                />
+              </div>
+            ) : (
               <span
-                className={`font-mono-tech text-xs whitespace-nowrap shrink-0 ${
-                  isDark ? 'text-white/90' : 'text-[#111111]'
+                className={`hidden md:inline-block min-w-0 truncate font-mono-tech text-xs ${
+                  isDark ? 'text-white/60' : 'text-[#737373]'
                 }`}
               >
-                {formatDuration(currentTime)} / {formatDuration(duration)}
+                Bấm chọn để nghe đọc nội dung mục này
               </span>
-              <input
-                type="range"
-                min={0}
-                max={duration || 1}
-                step={0.1}
-                value={currentTime}
-                onChange={handleSeek}
-                aria-label={`Thanh tiến trình đọc ${activeTrack.label}`}
-                className={`w-full lg:w-36 accent-[#C81E1E] h-1.5 cursor-pointer ${
-                  isDark ? 'bg-white/25' : 'bg-[#D4D4D4]'
-                }`}
-              />
-            </div>
-          ) : (
-            <span
-              className={`hidden md:inline-block font-mono-tech text-xs whitespace-nowrap ${
-                isDark ? 'text-white/60' : 'text-[#737373]'
-              }`}
-            >
-              Bấm chọn để nghe đọc nội dung mục này
-            </span>
-          )}
+            )}
+
+            {/* Alternating Attention Overlay — exact height of the voice buttons, never covers left speaker icon */}
+            {!hasInteracted && (
+              <div
+                aria-hidden="true"
+                data-testid={`${sectionId}-voice-hint-overlay`}
+                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-2.5 sm:px-4 select-none bg-[#C81E1E] text-white voice-hint-overlay"
+              >
+                <span className="text-[11.5px] sm:text-sm font-semibold tracking-tight text-center leading-tight">
+                  Click để nghe thử voice đã huấn luyện
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

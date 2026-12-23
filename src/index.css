@@ -206,6 +206,35 @@
   animation: voiceWavePulse 1.15s ease-in-out 0.24s infinite;
 }
 
+@keyframes voiceHintAlternate {
+  0%,
+  34% {
+    clip-path: inset(0% 100% 0% 0%);
+    opacity: 0;
+  }
+  37% {
+    opacity: 1;
+  }
+  46%,
+  80% {
+    clip-path: inset(0% 0% 0% 0%);
+    opacity: 1;
+  }
+  89% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    clip-path: inset(0% 0% 0% 100%);
+    opacity: 0;
+  }
+}
+
+.voice-hint-overlay {
+  animation: voiceHintAlternate 7.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: clip-path, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
