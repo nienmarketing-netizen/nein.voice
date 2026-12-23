@@ -101,7 +101,7 @@ const LEGAL_COMMITMENTS_2026 = [
   },
   {
     num: '04',
-    title: 'Hướng dẫn tuân thủ Luật AI 2026',
+    title: 'Hướng dẫn tuân thủ Luật AI',
     body: 'Tặng kèm tài liệu 1 trang hướng dẫn gắn nhãn nội dung AI đúng quy định Nghị định 142/2026/NĐ-CP để xây kênh bền vững.',
   },
 ];

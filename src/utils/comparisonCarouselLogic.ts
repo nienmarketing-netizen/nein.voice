@@ -206,7 +206,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
       meterPct: 52,
       tone: 'medium',
     },
-    spotlightTitle: 'TRỌN BỘ .WAV + .MP3 + .SRT KÉO THẲNG VÀO CAPCUT',
+    spotlightTitle: 'TRỌN BỘ .WAV + .MP3 + .SRT\nKÉO THẲNG VÀO CAPCUT',
     spotlightSummary:
       'Xuất đồng thời âm thanh chuẩn phát sóng -16 LUFS và tệp phụ đề khớp mili-giây cho TikTok, Reels, YouTube.',
   },
