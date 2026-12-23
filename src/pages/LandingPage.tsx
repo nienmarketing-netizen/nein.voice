@@ -107,6 +107,7 @@ const LEGAL_COMMITMENTS_2026 = [
 ];
 
 export function LandingPage() {
+  const currentYear = new Date().getFullYear();
   const [selectedPackageId, setSelectedPackageId] = useState<PackageId>('GOI_CO_BAN');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -503,42 +504,43 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* TRUST BAND: OWNERSHIP & 2026 LEGAL COMPLIANCE */}
+        {/* TRUST BAND: OWNERSHIP & LEGAL COMPLIANCE */}
         <section
-          aria-label="Cam kết chính chủ và bảo mật dữ liệu giọng nói 2026"
-          className="bg-[#111111] text-white border-b border-[#111111] py-14 sm:py-16"
+          aria-label={`Cam kết chính chủ và bảo mật dữ liệu giọng nói ${currentYear}`}
+          className="bg-[#111111] text-white border-b border-[#111111] py-16 sm:py-20"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-            <div className="pb-6 border-b border-white/15">
+            <div className="pb-6 sm:pb-8 border-b border-white/15">
               <div className="type-kicker text-[#F87171]">
-                CHÍNH CHỦ &amp; PHÁP LÝ 2026
+                CHÍNH CHỦ &amp; PHÁP LÝ {currentYear}
               </div>
-              <h2 className="type-subdisplay text-white mt-2">
-                CAM KẾT CHÍNH CHỦ &amp; BẢO MẬT DỮ LIỆU GIỌNG NÓI 2026
+              <h2 className="type-section-title text-white mt-2 [text-wrap:normal]">
+                <span className="block">CAM KẾT CHÍNH CHỦ</span>
+                <span className="block">&amp; BẢO MẬT DỮ LIỆU GIỌNG NÓI {currentYear}</span>
               </h2>
               <div className="mt-5 sm:mt-6">
                 <SectionVoicePlayerBar
                   sectionId="section_legal"
-                  sectionLabel="mục Cam kết chính chủ & Pháp lý 2026"
+                  sectionLabel={`mục Cam kết chính chủ & Pháp lý ${currentYear}`}
                   tracks={SECTION_LEGAL_VOICE_TRACKS}
                   theme="dark"
                 />
               </div>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {LEGAL_COMMITMENTS_2026.map((item) => (
                 <article
                   key={item.num}
-                  className="border border-white/15 bg-white/[0.04] p-5 flex flex-col"
+                  className="border border-white/15 bg-white/[0.04] p-6 flex flex-col"
                 >
-                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                  <h3 className="type-card-title text-white">
                     <span className="font-mono-tech text-[#F87171] mr-1.5">
                       {item.num} ·
                     </span>
                     {item.title}
                   </h3>
-                  <p className="mt-2.5 text-xs sm:text-sm text-[#D4D4D4] leading-relaxed">
+                  <p className="mt-3 type-body text-[#D4D4D4]">
                     {item.body}
                   </p>
                 </article>
