@@ -36,7 +36,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Nếu nghe 3 mẫu duyệt xong tôi thấy chưa giống giọng mình thì sao?',
     answer:
-      'Chúng tôi áp dụng chính sách Đảo Ngược Rủi Ro 100%: nếu bạn nghe 3 mẫu test và cảm thấy độ tự nhiên hoặc độ tương đồng chưa đạt kỳ vọng, chúng tôi tinh chỉnh lại miễn phí hoặc hoàn trả 100% số tiền bạn đã thanh toán trong vòng 24 giờ, không hỏi thêm lý do.',
+      'Chúng tôi áp dụng chính sách hoàn tiền 100%: nếu bạn nghe 3 mẫu test và cảm thấy độ tự nhiên hoặc độ tương đồng chưa đạt kỳ vọng, chúng tôi tinh chỉnh lại miễn phí hoặc hoàn trả 100% số tiền bạn đã thanh toán trong vòng 24 giờ, không hỏi thêm lý do.',
   },
 ];
 

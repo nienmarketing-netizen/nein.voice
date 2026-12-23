@@ -632,7 +632,7 @@ export function LandingPage() {
                     <ShieldCheck className="w-6 h-6 text-[#C81E1E] shrink-0 mt-0.5" />
                     <div>
                       <div className="type-subdisplay text-[#C81E1E]">
-                        CAM KẾT ĐẢO NGƯỢC RỦI RO 100%
+                        CAM KẾT HOÀN TIỀN 100%
                       </div>
                       <p className="mt-1.5 type-body text-[#111111]">
                         Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn. Không hài lòng — hoàn 100%
