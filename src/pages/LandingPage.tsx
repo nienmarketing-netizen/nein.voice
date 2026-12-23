@@ -589,7 +589,7 @@ export function LandingPage() {
               {/* Left 6 Cols: Single Unified Value Block + Bonus Strip + Compact Risk Reversal Box */}
               <div className="lg:col-span-6 space-y-4">
                 <div className="bg-[#F5F5F5] border border-[#111111]">
-                  <div className="p-6 sm:p-7 pb-5 sm:pb-6">
+                  <div className="px-4 pt-6 pb-5 sm:px-7 sm:pt-7 sm:pb-6">
                     <div className="inline-block text-xs font-semibold uppercase tracking-wider bg-[#C81E1E] text-white px-2.5 py-1 rounded-[4px]">
                       TRỌN GÓI SỞ HỮU VĨNH VIỄN · 0Đ PHÍ THÁNG
                     </div>
@@ -603,7 +603,9 @@ export function LandingPage() {
                     </h3>
 
                     <p className="mt-1.5 text-xs font-mono-tech text-[#737373]">
-                      Chưa tới 3 tháng phí ElevenLabs · Không phí thuê bao định kỳ
+                      <span className="block sm:inline">Chưa tới 3 tháng phí ElevenLabs</span>
+                      <span className="hidden sm:inline"> · </span>
+                      <span className="block sm:inline">Không phí thuê bao định kỳ</span>
                     </p>
 
                     <ul className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-2.5 type-body text-[#111111]">
@@ -621,7 +623,7 @@ export function LandingPage() {
                     type="button"
                     onClick={() => setSelectedPackageId('GOI_TRON_GOI')}
                     aria-pressed={selectedPackageId === 'GOI_TRON_GOI'}
-                    className={`group relative block w-full text-left border-t border-[#E5E5E5] px-6 sm:px-7 pt-5 pb-6 sm:pb-7 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
+                    className={`group relative block w-full text-left border-t border-[#E5E5E5] px-4 sm:px-7 pt-5 pb-6 sm:pb-7 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
                       selectedPackageId === 'GOI_TRON_GOI'
                         ? 'bg-white'
                         : 'bg-transparent hover:bg-white/50'
@@ -634,17 +636,12 @@ export function LandingPage() {
                       />
                     )}
 
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-base sm:text-lg font-bold uppercase tracking-wide text-[#C81E1E] leading-tight">
-                          QUÀ TẶNG
-                        </div>
-                        <div className="mt-0.5 font-mono-tech text-xs font-semibold uppercase tracking-wide text-[#111111]">
-                          KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
-                        </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-base sm:text-lg font-bold uppercase tracking-wide text-[#C81E1E] leading-tight">
+                        QUÀ TẶNG
                       </div>
                       <span
-                        className={`font-mono-tech text-xs font-semibold whitespace-nowrap shrink-0 mt-0.5 ${
+                        className={`font-mono-tech text-xs font-semibold whitespace-nowrap shrink-0 ${
                           selectedPackageId === 'GOI_TRON_GOI'
                             ? 'text-[#C81E1E]'
                             : 'text-[#737373] group-hover:text-[#111111]'
@@ -652,6 +649,10 @@ export function LandingPage() {
                       >
                         {selectedPackageId === 'GOI_TRON_GOI' ? '✓ Đang nhận' : 'Chọn gói này →'}
                       </span>
+                    </div>
+
+                    <div className="mt-1 font-mono-tech text-xs font-semibold uppercase tracking-wide text-[#111111]">
+                      KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
                     </div>
 
                     <ul className="mt-3.5 space-y-2.5 type-body text-[#111111]">
@@ -667,17 +668,15 @@ export function LandingPage() {
 
                 {/* Compact Risk Reversal Guarantee Box */}
                 <div className="border border-[#C81E1E] bg-white p-4 sm:p-5">
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck className="w-5 h-5 text-[#C81E1E] shrink-0 mt-0.5" />
-                    <div>
-                      <div className="type-card-title text-[#C81E1E]">
-                        Cam kết hoàn tiền 100%
-                      </div>
-                      <p className="mt-1 text-sm text-[#111111] leading-relaxed">
-                        Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn — không hài lòng hoàn 100%
-                        tiền trong 24 giờ, không hỏi lý do.
-                      </p>
+                  <div className="grid grid-cols-[auto_1fr] items-center sm:items-start gap-x-2.5 sm:gap-x-3 gap-y-1.5 sm:gap-y-1">
+                    <ShieldCheck className="w-5 h-5 text-[#C81E1E] shrink-0 sm:mt-0.5 sm:row-span-2" />
+                    <div className="type-card-title text-[#C81E1E]">
+                      Cam kết hoàn tiền 100%
                     </div>
+                    <p className="col-span-2 sm:col-span-1 sm:col-start-2 text-sm text-[#111111] leading-relaxed">
+                      Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn — không hài lòng hoàn 100%
+                      tiền trong 24 giờ, không hỏi lý do.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -905,7 +904,10 @@ export function LandingPage() {
 
                   {/* Mandatory Compliance Checkbox */}
                   <div>
-                    <label className="flex items-start gap-2.5 cursor-pointer">
+                    <label
+                      htmlFor="consent"
+                      className="block text-xs sm:text-sm text-[#111111] leading-relaxed cursor-pointer"
+                    >
                       <input
                         id="consent"
                         type="checkbox"
@@ -914,13 +916,11 @@ export function LandingPage() {
                           setConsentChecked(e.target.checked);
                           if (errors.consent) setErrors((prev) => ({ ...prev, consent: undefined }));
                         }}
-                        className="mt-1 w-4 h-4 accent-[#C81E1E] shrink-0"
+                        className="inline-block w-4 h-4 mr-2 align-[-3px] accent-[#C81E1E]"
                       />
-                      <span className="text-xs sm:text-sm text-[#111111] leading-relaxed">
-                        Tôi xác nhận đây là <strong>giọng nói chính chủ của tôi</strong> (hoặc có
-                        văn bản ủy quyền hợp pháp từ chủ giọng) và không sử dụng cho mục đích giả
-                        mạo, vi phạm pháp luật.
-                      </span>
+                      Tôi xác nhận đây là <strong>giọng nói chính chủ của tôi</strong> (hoặc có
+                      văn bản ủy quyền hợp pháp từ chủ giọng) và không sử dụng cho mục đích giả
+                      mạo, vi phạm pháp luật.
                     </label>
                     {errors.consent && (
                       <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
