@@ -154,10 +154,11 @@ function SlideVisualVoiceData() {
     },
     {
       label: 'NEIN // VOICE',
-      value: '12–15 phút giọng thật chuẩn 6 thanh',
+      value: '12–15 phút',
       pct: 100,
       highlight: true,
       barClass: 'bg-[#C81E1E]',
+      caption: 'Huấn luyện từ giọng thật chuẩn 6 thanh',
     },
   ];
 
@@ -195,6 +196,11 @@ function SlideVisualVoiceData() {
               style={{ width: `${bar.pct}%` }}
             />
           </div>
+          {'caption' in bar && bar.caption && (
+            <div className="text-right text-xs text-white/75">
+              {bar.caption}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -655,7 +661,7 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
           <div className="lg:col-span-7 bg-[#111111] text-white border border-[#111111] border-l-4 border-l-[#C81E1E] p-5 sm:p-7 flex flex-col justify-between">
             <div>
               <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold uppercase tracking-wider px-2.5 py-1">
-                NEIN // VOICE · HUẤN LUYỆN GIỌNG RIÊNG
+                NEIN//VOICE · HUẤN LUYỆN GIỌNG RIÊNG
               </div>
               <h3 className="type-subdisplay text-white mt-3.5 whitespace-pre-line">
                 {activeSlide.spotlightTitle}

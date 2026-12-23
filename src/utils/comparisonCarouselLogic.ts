@@ -117,8 +117,8 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
       title: 'App tự làm giá rẻ / Clone 10 giây',
       summary:
         'Chỉ quét 10–30 giây từ file thu thô nên dễ dính tiếng vang phòng, bị mỏng hơi thở và hụt chất giọng ở bài dài.',
-      statusLabel: 'Xử lý âm thanh & độ sâu mẫu: Thấp',
-      meterLabel: '10–30 giây thu thô',
+      statusLabel: 'Xử lý âm & độ sâu mẫu: Thấp',
+      meterLabel: '10–30s thu thô',
       meterPct: 8,
       tone: 'low',
     },
