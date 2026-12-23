@@ -89,7 +89,7 @@ test('Slide 01 annual cost comparison is default and dynamically matches PACKAGE
   );
   assert.equal(
     ANNUAL_COST_COMPARISON.spotlightTitle,
-    'TRẢ MỘT LẦN,\nDÙNG TRỌN ĐỜI'
+    'TRẢ MỘT LẦN, DÙNG TRỌN ĐỜI'
   );
 
   // Verify dynamic recalculation if config price changes in the future

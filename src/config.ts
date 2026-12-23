@@ -183,6 +183,13 @@ export const SECTION_02_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   },
 ];
 
+/**
+ * TODO BEFORE GO-LIVE:
+ * Dán đường dẫn file âm thanh mẫu đọc 6 thanh điệu & khẩu ngữ (Tab 03 — Section 02)
+ * vào đây (ví dụ: '/audio/tab03-6-thanh-dieu.mp3' đặt trong /public/audio/).
+ */
+export const VIETNAMESE_TONES_SAMPLE_AUDIO_URL = '';
+
 export const SECTION_03_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   {
     id: 'real',

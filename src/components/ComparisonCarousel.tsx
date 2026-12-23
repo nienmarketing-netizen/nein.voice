@@ -12,7 +12,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { PACKAGES } from '../config';
+import { PACKAGES, VIETNAMESE_TONES_SAMPLE_AUDIO_URL } from '../config';
 import {
   COMPARISON_SLIDES,
   COMPARISON_SUMMARY_METRICS,
@@ -232,6 +232,83 @@ function SlideVisualVoiceData() {
 }
 
 function SlideVisualVietnameseTones() {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const previewTimerRef = useRef<number | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const audioUrl = VIETNAMESE_TONES_SAMPLE_AUDIO_URL.trim();
+  const hasRealAudio = audioUrl.length > 0;
+
+  useEffect(() => {
+    const handleOtherActivate = (event: Event) => {
+      const customEvent = event as CustomEvent<{ sectionId?: string }>;
+      if (customEvent.detail?.sectionId === 'comparison_tones_sample') return;
+      if (previewTimerRef.current !== null) {
+        window.clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setIsPlaying(false);
+    };
+
+    window.addEventListener('nein-voice-bar-activate', handleOtherActivate);
+    return () => {
+      window.removeEventListener('nein-voice-bar-activate', handleOtherActivate);
+      if (previewTimerRef.current !== null) {
+        window.clearTimeout(previewTimerRef.current);
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
+
+  const handleTogglePlay = () => {
+    if (isPlaying) {
+      if (previewTimerRef.current !== null) {
+        window.clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setIsPlaying(false);
+      return;
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('nein-voice-bar-activate', {
+        detail: { sectionId: 'comparison_tones_sample' },
+      })
+    );
+
+    if (hasRealAudio && audioRef.current) {
+      audioRef.current.currentTime = 0;
+      const playPromise = audioRef.current.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setIsPlaying(true);
+          })
+          .catch(() => {
+            setIsPlaying(false);
+          });
+      } else {
+        setIsPlaying(true);
+      }
+      return;
+    }
+
+    // Preview animated speaker emitting state until audio file URL is configured
+    setIsPlaying(true);
+    previewTimerRef.current = window.setTimeout(() => {
+      setIsPlaying(false);
+      previewTimerRef.current = null;
+    }, 12000);
+  };
+
   return (
     <div className="space-y-4" aria-label="Minh họa 6 thanh điệu và khẩu ngữ tiếng Việt">
       <div>
@@ -272,20 +349,55 @@ function SlideVisualVietnameseTones() {
       </div>
 
       <div className="border border-white/15 bg-white/[0.04] px-3.5 py-3 flex items-start gap-3">
-        <svg
-          viewBox="0 0 28 20"
-          className="w-7 h-5 text-[#C81E1E] shrink-0 mt-0.5"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M1 10h3l2-6 3 12 3-14 3 16 3-11 2 6 3-3h4"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
+        {hasRealAudio && (
+          <audio
+            ref={audioRef}
+            src={audioUrl}
+            preload="none"
+            onEnded={() => setIsPlaying(false)}
+            onError={() => setIsPlaying(false)}
           />
-        </svg>
+        )}
+        <button
+          type="button"
+          onClick={handleTogglePlay}
+          aria-pressed={isPlaying}
+          aria-label={
+            isPlaying
+              ? 'Dừng nghe mẫu đọc 6 thanh điệu và khẩu ngữ'
+              : 'Nghe mẫu đọc 6 thanh điệu và khẩu ngữ'
+          }
+          className={`w-9 h-9 shrink-0 mt-0.5 flex items-center justify-center border transition-all cursor-pointer [-webkit-tap-highlight-color:transparent] ${
+            isPlaying
+              ? 'border-[#C81E1E] bg-[#C81E1E] text-white ring-2 ring-[#C81E1E]/40'
+              : 'border-white/20 bg-white/[0.06] text-[#C81E1E] hover:border-[#C81E1E] hover:bg-[#C81E1E]/15 hover:text-white'
+          }`}
+        >
+          {isPlaying ? (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-[18px] h-[18px]"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path
+                d="M15.54 8.46a5 5 0 0 1 0 7.07"
+                className="voice-wave-inner"
+              />
+              <path
+                d="M19.07 4.93a10 10 0 0 1 0 14.14"
+                className="voice-wave-outer"
+              />
+            </svg>
+          ) : (
+            <Volume2 className="w-[18px] h-[18px]" aria-hidden="true" />
+          )}
+        </button>
         <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
           “Nghe kỹ nhịp lấy hơi đoạn này{' '}
           <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
@@ -294,11 +406,28 @@ function SlideVisualVietnameseTones() {
           <span className="font-mono-tech text-xs text-white/60 border border-white/20 px-1.5 py-0.5 mx-0.5">
             ngắt nhẹ
           </span>{' '}
-          — lên xuống dấu hỏi, ngã, nặng mượt như đang ngồi nói chuyện vậy{' '}
+          — hỏi thật{' '}
+          <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
+            ha
+          </span>
+          , giọng lên xuống đủ dấu sắc, huyền, hỏi, ngã, nặng rõ chữ, mượt như đang ngồi kể chuyện
+          vậy, nghe đã tai{' '}
+          <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
+            hông
+          </span>
+          ? Không hề cứng đơ hay đọc ngang đâu{' '}
+          <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
+            nghen
+          </span>{' '}
+          — tự nhiên đúng chất giọng thật của mình luôn{' '}
           <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
             nha
           </span>
-          .”
+          , thử để ý từng nhịp nghỉ{' '}
+          <span className="text-white font-semibold underline decoration-[#C81E1E] underline-offset-4">
+            nhé
+          </span>
+          !”
         </p>
       </div>
     </div>
@@ -329,22 +458,14 @@ function SlideVisualSentenceRefine() {
 
   return (
     <div className="space-y-2.5" aria-label="Mô phỏng giao diện tinh chỉnh riêng từng câu">
-      <div className="flex items-center justify-between gap-2 font-mono-tech text-xs uppercase tracking-wider text-white/60">
-        <span>Kịch bản chia dòng tự động</span>
-        <span>0đ phí thử lại</span>
-      </div>
-
       {/* Sentence 01 */}
-      <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
+      <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2.5 flex items-center gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono-tech text-xs text-white/45 shrink-0">01</span>
           <p className="text-xs text-white/65 leading-snug">
             Không còn mất 2 giờ thu đi thu lại.
           </p>
         </div>
-        <span className="font-mono-tech text-xs text-white/50 whitespace-nowrap shrink-0">
-          Giữ nguyên
-        </span>
       </div>
 
       {/* Sentence 02 — Highlighted with interactive retake button */}
@@ -385,16 +506,13 @@ function SlideVisualSentenceRefine() {
       </div>
 
       {/* Sentence 03 */}
-      <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2 flex items-center justify-between gap-3">
+      <div className="border border-white/10 bg-white/[0.03] px-3.5 py-2.5 flex items-center gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono-tech text-xs text-white/45 shrink-0">03</span>
           <p className="text-xs text-white/65 leading-snug">
             Xuất trọn bộ âm thanh kèm phụ đề CapCut.
           </p>
         </div>
-        <span className="font-mono-tech text-xs text-white/50 whitespace-nowrap shrink-0">
-          Giữ nguyên
-        </span>
       </div>
     </div>
   );
@@ -796,17 +914,17 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
           ))}
         </div>
 
-        <div className="border-t border-[#E5E5E5] px-4 py-3.5 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-[#737373]">
+        <div className="border-t border-[#E5E5E5] px-4 sm:px-5 py-4 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-sm sm:text-base font-bold text-[#111111] leading-snug">
             Sở hữu mô hình giọng chính chủ huấn luyện riêng — duyệt 3 mẫu đọc hài lòng mới nhận bàn giao.
           </p>
           <button
             type="button"
             onClick={onScrollToPricing}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#111111] bg-white hover:bg-[#111111] hover:text-white text-[#111111] text-xs sm:text-sm font-semibold uppercase tracking-wide px-5 py-2.5 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-sm font-semibold uppercase tracking-wide px-6 sm:px-7 py-3.5 sm:py-4 rounded-[6px] transition-colors cursor-pointer whitespace-nowrap shrink-0 [-webkit-tap-highlight-color:transparent]"
           >
             <span>Xem bảng giá &amp; đăng ký</span>
-            <ArrowDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <ArrowDown className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>

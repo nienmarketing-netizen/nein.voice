@@ -78,7 +78,7 @@ export function computeAnnualCostComparison(
     savingsPct,
     savingsShortText: `Tiết kiệm ${savingsAmountLabel} ngay năm đầu`,
     savingsBadgeText: '0đ phí hàng tháng',
-    spotlightTitle: 'TRẢ MỘT LẦN,\nDÙNG TRỌN ĐỜI',
+    spotlightTitle: 'TRẢ MỘT LẦN, DÙNG TRỌN ĐỜI',
   };
 }
 
@@ -169,7 +169,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     freeTool: {
       title: 'App tự làm giá rẻ / Clone 10 giây',
       summary: 'Đọc sai một chữ phải xuất lại toàn bộ đoạn hoặc tự cắt ghép thủ công.',
-      statusLabel: 'Kiểm soát ngắt nghỉ: Không có',
+      statusLabel: 'Không kiểm soát ngắt nghỉ',
       meterLabel: 'Xuất lại 100% bài',
       meterPct: 12,
       tone: 'low',
@@ -182,9 +182,9 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
       meterPct: 48,
       tone: 'warning',
     },
-    spotlightTitle: 'BẤM ĐỌC LẠI RIÊNG TỪNG CÂU CHỈ TRONG 5 GIÂY',
+    spotlightTitle: 'BẤM ĐỌC LẠI RIÊNG TỪNG CÂU\nCHỈ TRONG 5 GIÂY',
     spotlightSummary:
-      'Tự động ngắt nhịp theo dấu câu tiếng Việt — chưa ưng sắc thái câu nào chỉ cần bấm tạo lại đúng câu đó.',
+      'Chủ động ngắt nhịp theo dấu câu tiếng Việt — chưa ưng sắc thái câu nào chỉ cần bấm tạo lại đúng câu đó.',
   },
   {
     id: 'capcut-export',
@@ -201,7 +201,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     elevenLabs: {
       title: 'Thuê bao ngoại (ElevenLabs)',
       summary: 'Chỉ xuất tệp âm thanh rời, dựng video vẫn phải qua công cụ khác tạo phụ đề.',
-      statusLabel: 'Thiếu phụ đề & chuẩn âm lượng',
+      statusLabel: 'Thiếu phụ đề & chuẩn âm',
       meterLabel: 'Cần thêm 2 bước dựng',
       meterPct: 52,
       tone: 'medium',
