@@ -19,6 +19,20 @@ const rawAppsScriptUrl = (import.meta.env?.VITE_APPS_SCRIPT_URL || '').trim();
 export const APPS_SCRIPT_URL = rawAppsScriptUrl;
 export const DEMO_MODE = rawAppsScriptUrl.length === 0;
 
+export const CORE_VOICE_FEATURES: string[] = [
+  'Huấn luyện mô hình giọng riêng từ 12–15 phút giọng thật chuẩn 6 thanh điệu.',
+  'Nghe duyệt 3 mẫu đọc theo đúng kịch bản của bạn trước khi bàn giao.',
+  'Xuất trọn bộ .WAV + .MP3 + phụ đề .SRT chuẩn -16 LUFS cho CapCut.',
+  'Dùng Web Studio ngay trên trình duyệt (Fair Use ~200–300 phút/tháng).',
+  'Tặng miễn phí Phòng Thu Đám Mây Độc Lập khi sản xuất sách nói / đa kênh lớn.',
+];
+
+export const FULL_PACKAGE_BONUS_FEATURES: string[] = [
+  '+1 sắc thái giọng phụ (Kể chuyện trầm / Bán hàng năng lượng)',
+  'Bộ từ điển phát âm chuẩn thuật ngữ & tên thương hiệu ngành',
+  'Ưu tiên bàn giao trong ngày & hỗ trợ tối ưu kịch bản 1-1 qua Zalo',
+];
+
 export const PACKAGES: Record<PackageId, ServicePackage> = {
   GOI_CO_BAN: {
     id: 'GOI_CO_BAN',
@@ -29,33 +43,22 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     totalPrice: 1_368_000,
     remainingPrice: 1_000_000,
     highlighted: true,
-    subtitle:
-      'Tổng gói trọn đời 1.368.000đ — chỉ thanh toán nốt 1.000.000đ sau khi nghe duyệt 3 mẫu giọng hài lòng. Không hài lòng hoàn cọc 100%.',
-    features: [
-      'Huấn luyện mô hình giọng nói riêng biệt từ 12–15 phút giọng thật',
-      'Nghe duyệt 3 mẫu đọc theo đúng kịch bản của bạn trước khi nhận bàn giao',
-      'Xuất trọn bộ .WAV + .MP3 + phụ đề .SRT chuẩn -16 LUFS cho CapCut',
-      'Dùng Web Studio ngay trên trình duyệt (không cần cài đặt hay PC cấu hình cao) — Fair Use ~200–300 phút/tháng',
-      'Nhu cầu sản xuất công nghiệp (sách nói/đa kênh): tặng miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) chạy 0đ trọn đời',
-    ],
+    subtitle: 'Trả nốt 1tr sau khi duyệt mẫu',
+    features: [...CORE_VOICE_FEATURES],
   },
   GOI_TRON_GOI: {
     id: 'GOI_TRON_GOI',
     name: 'Thanh toán trọn gói 1 lần',
     shortLabel: 'Trọn gói 1 lần — 1.368.000đ',
-    badge: 'TẶNG SẮC THÁI PHỤ + TỪ ĐIỂN NGÀNH',
+    badge: '+3 QUÀ TẶNG',
     price: 1_368_000,
     totalPrice: 1_368_000,
     remainingPrice: 0,
     highlighted: false,
-    subtitle:
-      'Thanh toán gọn 1 lần, ưu tiên hàng đợi huấn luyện và tặng kèm bộ tinh chỉnh chuyên sâu. Vẫn cam kết hoàn tiền 100% nếu mẫu duyệt không đạt.',
+    subtitle: 'Kèm sắc thái phụ + từ điển',
     features: [
-      'Toàn bộ quyền lợi sở hữu mô hình giọng chính chủ trọn đời, 0đ phí thuê bao tháng (Fair Use Web Studio ~200–300 phút/tháng)',
-      'Tặng thêm tinh chỉnh 1 sắc thái giọng phụ (Kể chuyện trầm / Bán hàng năng lượng)',
-      'Tặng bộ từ điển phát âm chuẩn cho thuật ngữ & tên thương hiệu ngành riêng',
-      'Hỗ trợ bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) cho nhu cầu xuất không giới hạn',
-      'Ưu tiên bàn giao trong ngày và hỗ trợ tối ưu kịch bản 1-1 qua Zalo',
+      'Toàn bộ quyền lợi sở hữu mô hình giọng chính chủ trọn đời (0đ phí tháng).',
+      ...FULL_PACKAGE_BONUS_FEATURES,
     ],
   },
 };

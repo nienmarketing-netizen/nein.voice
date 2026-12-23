@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   BRAND_NAME,
+  CORE_VOICE_FEATURES,
+  FULL_PACKAGE_BONUS_FEATURES,
   LEGAL_ENTITY,
   PACKAGE_LIST,
   PackageId,
@@ -478,7 +480,7 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 02: CUSTOM VOICE MODEL COMPARISON */}
-        <section id="so-sanh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
+        <section id="so-sanh" className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-6 sm:pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
@@ -502,7 +504,7 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 03: 3-STEP 24H PROCESS */}
-        <section id="quy-trinh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-[#F5F5F5]">
+        <section id="quy-trinh" className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#E5E5E5] py-16 sm:py-20 bg-[#F5F5F5]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-6 sm:pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
@@ -572,7 +574,7 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 04: PRICING & LEAD / CHECKOUT FORM */}
-        <section id="bang-gia" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
+        <section id="bang-gia" className="scroll-mt-20 sm:scroll-mt-24 border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
@@ -583,81 +585,97 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left 6 Cols: Selectable Packages + Risk Reversal Box */}
-              <div className="lg:col-span-6 space-y-5">
-                <div role="radiogroup" aria-label="Chọn gói dịch vụ" className="space-y-5">
-                  {PACKAGE_LIST.map((pkg) => {
-                    const isSelected = selectedPackageId === pkg.id;
-                    return (
-                      <button
-                        key={pkg.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => setSelectedPackageId(pkg.id)}
-                        className={`w-full text-left p-6 border transition-colors duration-150 cursor-pointer block [-webkit-tap-highlight-color:transparent] ${
-                          isSelected
-                            ? 'border-[#111111] bg-[#F5F5F5]'
-                            : 'border-[#E5E5E5] bg-white hover:border-[#111111]'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span
-                            className={`text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[4px] ${
-                              pkg.highlighted
-                                ? 'bg-[#C81E1E] text-white'
-                                : 'bg-[#111111] text-white'
-                            }`}
-                          >
-                            {pkg.badge}
-                          </span>
-                          <span className="font-mono-tech text-xs font-semibold uppercase text-[#111111]">
-                            {isSelected ? '● ĐANG CHỌN' : '○ BẤM ĐỂ CHỌN'}
-                          </span>
-                        </div>
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+              {/* Left 6 Cols: Single Unified Value Block + Bonus Strip + Compact Risk Reversal Box */}
+              <div className="lg:col-span-6 space-y-4">
+                <div className="bg-[#F5F5F5] border border-[#111111] p-6 sm:p-7">
+                  <div className="inline-block text-xs font-semibold uppercase tracking-wider bg-[#C81E1E] text-white px-2.5 py-1 rounded-[4px]">
+                    TRỌN GÓI SỞ HỮU VĨNH VIỄN · 0Đ PHÍ THÁNG
+                  </div>
 
-                        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="type-card-title text-[#111111]">{pkg.name}</h3>
-                          <div className="type-stat text-[#C81E1E]">
-                            {formatVnd(pkg.price)}
-                          </div>
-                        </div>
+                  <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+                    <h3 className="type-card-title text-[#111111]">
+                      Bản sao giọng nói chính chủ
+                    </h3>
+                    <div className="type-stat text-[#111111]">
+                      {formatVnd(PACKAGES.GOI_TRON_GOI.totalPrice)}
+                    </div>
+                  </div>
 
-                        {pkg.remainingPrice > 0 && (
-                          <div className="mt-1.5 font-mono-tech text-xs text-[#737373]">
-                            Tổng gói: {formatVnd(pkg.totalPrice)} · Còn{' '}
-                            {formatVnd(pkg.remainingPrice)} trả sau khi duyệt mẫu
-                          </div>
-                        )}
+                  <p className="mt-1.5 text-xs font-mono-tech text-[#737373]">
+                    Chưa tới 3 tháng phí ElevenLabs · Không phí thuê bao định kỳ
+                  </p>
 
-                        <p className="mt-2.5 type-body text-[#737373]">
-                          {pkg.subtitle}
-                        </p>
+                  <ul className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-2.5 type-body text-[#111111]">
+                    {CORE_VOICE_FEATURES.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-                        <ul className="mt-4 pt-4 border-t border-[#E5E5E5] space-y-2 type-body text-[#111111]">
-                          {pkg.features.map((feat) => (
-                            <li key={feat} className="flex items-start gap-2.5">
-                              <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
-                              <span>{feat}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </button>
-                    );
-                  })}
+                  {/* One-Time Full Payment Exclusive Bonus Strip */}
+                  <div className="border-t border-[#E5E5E5] pt-4 mt-5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPackageId('GOI_TRON_GOI')}
+                      aria-pressed={selectedPackageId === 'GOI_TRON_GOI'}
+                      className={`group w-full text-left p-4 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
+                        selectedPackageId === 'GOI_TRON_GOI'
+                          ? 'bg-white border border-[#E5E5E5] border-l-[3px] border-l-[#C81E1E]'
+                          : 'bg-white/60 border border-[#E5E5E5] hover:bg-white hover:border-[#111111]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`font-mono-tech text-xs font-semibold uppercase tracking-wide ${
+                            selectedPackageId === 'GOI_TRON_GOI'
+                              ? 'text-[#C81E1E]'
+                              : 'text-[#111111]'
+                          }`}
+                        >
+                          QUÀ TẶNG KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
+                        </span>
+                        <span
+                          className={`font-mono-tech text-xs font-semibold whitespace-nowrap shrink-0 ${
+                            selectedPackageId === 'GOI_TRON_GOI'
+                              ? 'text-[#C81E1E]'
+                              : 'text-[#737373] group-hover:text-[#111111]'
+                          }`}
+                        >
+                          {selectedPackageId === 'GOI_TRON_GOI' ? '✓ Đang nhận' : 'Chọn gói này →'}
+                        </span>
+                      </div>
+
+                      <ul className="mt-2.5 space-y-1.5 text-xs sm:text-sm text-[#111111] leading-snug">
+                        {FULL_PACKAGE_BONUS_FEATURES.map((bonus) => (
+                          <li key={bonus} className="flex items-start gap-2">
+                            <Check
+                              className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                                selectedPackageId === 'GOI_TRON_GOI'
+                                  ? 'text-[#C81E1E]'
+                                  : 'text-[#737373]'
+                              }`}
+                            />
+                            <span>{bonus}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Risk Reversal Guarantee Box — Full Brick-Red Hairline Border */}
-                <div className="border border-[#C81E1E] bg-white p-6">
-                  <div className="flex items-start gap-3.5">
-                    <ShieldCheck className="w-6 h-6 text-[#C81E1E] shrink-0 mt-0.5" />
+                {/* Compact Risk Reversal Guarantee Box */}
+                <div className="border border-[#C81E1E] bg-white p-4 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-[#C81E1E] shrink-0 mt-0.5" />
                     <div>
-                      <div className="type-subdisplay text-[#C81E1E]">
-                        CAM KẾT HOÀN TIỀN 100%
+                      <div className="type-card-title text-[#C81E1E]">
+                        Cam kết hoàn tiền 100%
                       </div>
-                      <p className="mt-1.5 type-body text-[#111111]">
-                        Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn. Không hài lòng — hoàn 100%
+                      <p className="mt-1 text-sm text-[#111111] leading-relaxed">
+                        Nghe duyệt 3 mẫu đọc bằng chính giọng của bạn — không hài lòng hoàn 100%
                         tiền trong 24 giờ, không hỏi lý do.
                       </p>
                     </div>
@@ -665,27 +683,90 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Right 6 Cols: Registration Form */}
+              {/* Right 6 Cols: Registration Form with Integrated 2-Option Payment Selector */}
               <div
                 id="dang-ky"
                 ref={formSectionRef}
-                className="lg:col-span-6 border border-[#111111] bg-white p-6 sm:p-8"
+                className="scroll-mt-20 sm:scroll-mt-24 lg:col-span-6 lg:sticky lg:top-24 border border-[#111111] bg-white p-5 sm:p-7"
               >
-                <div className="pb-5 border-b border-[#E5E5E5]">
-                  <div className="type-kicker text-[#737373]">
-                    THÔNG TIN KHỞI TẠO HỒ SƠ GIỌNG NÓI
+                {/* Step 1: Compact 2-Column Payment Mode Selector */}
+                <div>
+                  <div className="type-kicker text-[#737373] mb-2.5">
+                    BƯỚC 1 · CHỌN HÌNH THỨC THANH TOÁN
                   </div>
-                  <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                    <h3 className="type-subdisplay text-[#111111]">
-                      {activePackage.name}
-                    </h3>
-                    <span className="font-mono-tech text-lg font-bold text-[#C81E1E] whitespace-nowrap">
-                      {formatVnd(activePackage.price)}
-                    </span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Chọn hình thức thanh toán"
+                    className="grid grid-cols-2 gap-2.5 sm:gap-3"
+                  >
+                    {PACKAGE_LIST.map((pkg) => {
+                      const isSelected = selectedPackageId === pkg.id;
+                      const isDeposit = pkg.id === 'GOI_CO_BAN';
+                      const cardTitle = isDeposit ? 'Đặt cọc duyệt mẫu' : 'Trọn gói 1 lần';
+                      const badgeClasses = isSelected
+                        ? isDeposit
+                          ? 'bg-[#C81E1E] text-white'
+                          : 'bg-[#111111] text-white'
+                        : 'bg-[#F5F5F5] text-[#737373]';
+
+                      return (
+                        <button
+                          key={pkg.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => setSelectedPackageId(pkg.id)}
+                          className={`w-full text-left p-3 sm:p-3.5 transition-colors duration-150 cursor-pointer flex flex-col justify-between [-webkit-tap-highlight-color:transparent] ${
+                            isSelected
+                              ? 'border-2 border-[#111111] bg-[#F5F5F5]'
+                              : 'border border-[#E5E5E5] bg-white hover:border-[#111111]'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-1.5">
+                              <span
+                                className={`inline-block text-xs font-semibold uppercase tracking-normal sm:tracking-wide leading-tight px-1.5 sm:px-2 py-0.5 rounded-[4px] ${badgeClasses}`}
+                              >
+                                {pkg.badge}
+                              </span>
+                              {isSelected && (
+                                <span
+                                  aria-hidden="true"
+                                  className="w-4 h-4 rounded-full bg-[#C81E1E] text-white inline-flex items-center justify-center shrink-0 mt-0.5"
+                                >
+                                  <Check className="w-3 h-3 stroke-[3]" />
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mt-2.5 text-sm font-bold text-[#111111] leading-snug">
+                              {cardTitle}
+                            </div>
+
+                            <div
+                              className={`mt-0.5 font-mono-tech text-lg sm:text-xl font-bold tracking-tight sm:tracking-normal whitespace-nowrap ${
+                                isDeposit ? 'text-[#C81E1E]' : 'text-[#111111]'
+                              }`}
+                            >
+                              {formatVnd(pkg.price)}
+                            </div>
+                          </div>
+
+                          <div className="mt-1.5 text-xs text-[#737373] leading-snug">
+                            {pkg.subtitle}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+                {/* Step 2: Streamlined Registration Fields */}
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-4"
+                >
                   <div>
                     <label
                       htmlFor="fullName"
@@ -705,10 +786,10 @@ export function LandingPage() {
                         setFullName(e.target.value);
                         if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
                       }}
-                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-4 py-3 text-base text-[#111111] outline-none transition-colors"
+                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-3.5 py-2.5 text-base text-[#111111] outline-none transition-colors"
                     />
                     {errors.fullName && (
-                      <p className="mt-1.5 text-xs font-medium text-[#C81E1E]" role="alert">
+                      <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
                         {errors.fullName}
                       </p>
                     )}
@@ -734,10 +815,10 @@ export function LandingPage() {
                         setPhone(e.target.value);
                         if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                       }}
-                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-4 py-3 text-base text-[#111111] font-mono-tech outline-none transition-colors"
+                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-3.5 py-2.5 text-base text-[#111111] font-mono-tech outline-none transition-colors"
                     />
                     {errors.phone && (
-                      <p className="mt-1.5 text-xs font-medium text-[#C81E1E]" role="alert">
+                      <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
                         {errors.phone}
                       </p>
                     )}
@@ -748,7 +829,7 @@ export function LandingPage() {
                       htmlFor="email"
                       className="block text-sm font-semibold text-[#111111] mb-1.5"
                     >
-                      Email nhận link phòng thu âm &amp; bàn giao{' '}
+                      Email nhận link phòng thu &amp; bàn giao{' '}
                       <span className="text-[#C81E1E]">*</span>
                     </label>
                     <input
@@ -766,13 +847,13 @@ export function LandingPage() {
                         setEmail(e.target.value);
                         if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                       }}
-                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-4 py-3 text-base text-[#111111] outline-none transition-colors"
+                      className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-3.5 py-2.5 text-base text-[#111111] outline-none transition-colors"
                     />
                     <p className="mt-1 text-xs text-[#737373]">
                       Hệ thống tự động gửi liên kết phòng thu âm &amp; tải file về email này ngay sau khi thanh toán.
                     </p>
                     {errors.email && (
-                      <p className="mt-1.5 text-xs font-medium text-[#C81E1E]" role="alert">
+                      <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
                         {errors.email}
                       </p>
                     )}
@@ -782,9 +863,9 @@ export function LandingPage() {
                     <legend className="text-sm font-semibold text-[#111111] mb-2">
                       Nguồn dữ liệu giọng nói dự kiến
                     </legend>
-                    <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <label
-                        className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${
+                        className={`flex items-center gap-2.5 p-3 border cursor-pointer transition-colors ${
                           sourceType === 'SELF_RECORD'
                             ? 'border-[#111111] bg-[#F5F5F5]'
                             : 'border-[#E5E5E5] bg-white hover:border-[#111111]'
@@ -796,16 +877,15 @@ export function LandingPage() {
                           value="SELF_RECORD"
                           checked={sourceType === 'SELF_RECORD'}
                           onChange={() => setSourceType('SELF_RECORD')}
-                          className="mt-1 accent-[#111111]"
+                          className="accent-[#111111] shrink-0"
                         />
-                        <span className="text-sm text-[#111111]">
-                          <strong>Tự thu âm mới 12–15 phút theo kịch bản</strong>{' '}
-                          <span className="text-[#737373]">(Chất lượng 9/10 — Khuyên dùng)</span>
+                        <span className="text-sm font-medium text-[#111111] leading-snug">
+                          Tự thu mới 12–15 phút (9/10)
                         </span>
                       </label>
 
                       <label
-                        className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors ${
+                        className={`flex items-center gap-2.5 p-3 border cursor-pointer transition-colors ${
                           sourceType === 'EXISTING_MEDIA'
                             ? 'border-[#111111] bg-[#F5F5F5]'
                             : 'border-[#E5E5E5] bg-white hover:border-[#111111]'
@@ -817,19 +897,18 @@ export function LandingPage() {
                           value="EXISTING_MEDIA"
                           checked={sourceType === 'EXISTING_MEDIA'}
                           onChange={() => setSourceType('EXISTING_MEDIA')}
-                          className="mt-1 accent-[#111111]"
+                          className="accent-[#111111] shrink-0"
                         />
-                        <span className="text-sm text-[#111111]">
-                          <strong>Gửi video / audio cũ đã có sẵn</strong>{' '}
-                          <span className="text-[#737373]">(3–6 video rõ giọng, ít nhạc nền)</span>
+                        <span className="text-sm font-medium text-[#111111] leading-snug">
+                          Gửi 3–6 video/audio cũ
                         </span>
                       </label>
                     </div>
                   </fieldset>
 
                   {/* Mandatory Compliance Checkbox */}
-                  <div className="pt-1">
-                    <label className="flex items-start gap-3 cursor-pointer">
+                  <div>
+                    <label className="flex items-start gap-2.5 cursor-pointer">
                       <input
                         id="consent"
                         type="checkbox"
@@ -847,7 +926,7 @@ export function LandingPage() {
                       </span>
                     </label>
                     {errors.consent && (
-                      <p className="mt-1.5 text-xs font-medium text-[#C81E1E]" role="alert">
+                      <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
                         {errors.consent}
                       </p>
                     )}
@@ -856,25 +935,30 @@ export function LandingPage() {
                   {errors.submit && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 border border-[#C81E1E] bg-[#F5F5F5] p-3.5 text-xs text-[#C81E1E]"
+                      className="flex items-start gap-2.5 border border-[#C81E1E] bg-[#F5F5F5] p-3 text-xs text-[#C81E1E]"
                     >
                       <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{errors.submit}</span>
                     </div>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] disabled:opacity-60 text-white font-semibold uppercase tracking-wide text-sm px-6 py-4 rounded-[6px] transition-colors cursor-pointer"
-                  >
-                    <span>
-                      {isSubmitting
-                        ? 'ĐANG KHỞI TẠO MÃ THANH TOÁN...'
-                        : 'TIẾP TỤC THANH TOÁN QR'}
-                    </span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
+                  <div>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] disabled:opacity-60 text-white font-semibold uppercase tracking-wide text-xs sm:text-sm px-4 sm:px-6 py-4 rounded-[6px] transition-colors cursor-pointer"
+                    >
+                      <span>
+                        {isSubmitting
+                          ? 'ĐANG KHỞI TẠO MÃ THANH TOÁN...'
+                          : `TIẾP TỤC THANH TOÁN QR · ${formatVnd(activePackage.price)}`}
+                      </span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </button>
+                    <p className="mt-2.5 text-center text-xs text-[#737373]">
+                      Hoàn tiền 100% trong 24h nếu 3 mẫu duyệt chưa hài lòng.
+                    </p>
+                  </div>
                 </form>
               </div>
             </div>
@@ -882,7 +966,7 @@ export function LandingPage() {
         </section>
 
         {/* SECTION 05: FAQ */}
-        <section id="faq" className="py-16 sm:py-20 bg-white">
+        <section id="faq" className="scroll-mt-20 sm:scroll-mt-24 py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
               <div className="lg:col-span-4">
