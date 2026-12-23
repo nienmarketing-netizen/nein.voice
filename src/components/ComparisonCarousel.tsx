@@ -38,7 +38,7 @@ const VIETNAMESE_TONES = [
   { name: 'Nặng', example: 'bạ' },
 ] as const;
 
-const COLLOQUIAL_TAGS = ['nha', 'nè', 'nhé'] as const;
+const COLLOQUIAL_TAGS = ['nha', 'nè', 'nhé', 'nghen', 'hông', 'ha'] as const;
 
 const RETAKE_VARIANTS = [
   'Chỉ cần gõ kịch bản, giữ trọn chất giọng và nhịp thở của bạn.',
@@ -112,25 +112,49 @@ function CompetitorCard({
       </div>
 
       <div className="pt-3 border-t border-[#E5E5E5]">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="text-[#737373]">{data.statusLabel}</span>
-          <span
-            className={`font-mono-tech font-semibold whitespace-nowrap ${
-              isWarning ? 'text-[#C81E1E]' : 'text-[#404040]'
-            }`}
-          >
-            {data.meterLabel}
-          </span>
-        </div>
-        <div
-          className="mt-2 h-1.5 w-full bg-[#E5E5E5] overflow-hidden"
-          aria-hidden="true"
-        >
-          <div
-            className={`h-full ${barColorClass} transition-[width] duration-300`}
-            style={{ width: `${data.meterPct}%` }}
-          />
-        </div>
+        {data.meterPosition === 'below' ? (
+          <>
+            <div className="text-xs text-left text-[#737373]">{data.statusLabel}</div>
+            <div
+              className="mt-2 h-1.5 w-full bg-[#E5E5E5] overflow-hidden"
+              aria-hidden="true"
+            >
+              <div
+                className={`h-full ${barColorClass} transition-[width] duration-300`}
+                style={{ width: `${data.meterPct}%` }}
+              />
+            </div>
+            <div
+              className={`mt-1.5 text-right font-mono-tech text-xs font-semibold ${
+                isWarning ? 'text-[#C81E1E]' : 'text-[#404040]'
+              }`}
+            >
+              {data.meterLabel}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-[#737373]">{data.statusLabel}</span>
+              <span
+                className={`font-mono-tech font-semibold whitespace-nowrap ${
+                  isWarning ? 'text-[#C81E1E]' : 'text-[#404040]'
+                }`}
+              >
+                {data.meterLabel}
+              </span>
+            </div>
+            <div
+              className="mt-2 h-1.5 w-full bg-[#E5E5E5] overflow-hidden"
+              aria-hidden="true"
+            >
+              <div
+                className={`h-full ${barColorClass} transition-[width] duration-300`}
+                style={{ width: `${data.meterPct}%` }}
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -242,6 +266,9 @@ function SlideVisualVietnameseTones() {
             “{word}”
           </span>
         ))}
+        <span className="font-mono-tech text-xs text-white/60" aria-hidden="true">
+          ...
+        </span>
       </div>
 
       <div className="border border-white/15 bg-white/[0.04] px-3.5 py-3 flex items-start gap-3">

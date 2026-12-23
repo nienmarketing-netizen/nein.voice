@@ -15,6 +15,7 @@ export interface CompetitorCardData {
   meterLabel: string;
   meterPct: number;
   tone: 'low' | 'medium' | 'warning';
+  meterPosition?: 'inline' | 'below';
 }
 
 export interface ComparisonSlide {
@@ -146,14 +147,16 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
       meterLabel: '2 / 6 thanh ổn định',
       meterPct: 28,
       tone: 'low',
+      meterPosition: 'below',
     },
     elevenLabs: {
       title: 'Thuê bao ngoại (ElevenLabs)',
       summary: 'Nghe khá mượt ở câu ngắn, nhưng khẩu ngữ và từ lóng Việt đôi lúc bị lơ lớ.',
-      statusLabel: 'Chuẩn thanh điệu Việt: Khá',
+      statusLabel: 'Chuẩn thanh điệu Việt và ngữ cảnh Việt: Khá',
       meterLabel: '4.5 / 6 thanh tự nhiên',
       meterPct: 68,
       tone: 'medium',
+      meterPosition: 'below',
     },
     spotlightTitle: 'TRỌN VẸN 6 THANH ĐIỆU & KHẨU NGỮ TIẾNG VIỆT',
     spotlightSummary:
