@@ -13,21 +13,6 @@ export interface ServicePackage {
   features: string[];
 }
 
-export interface DemoAudioSample {
-  id: 'nu_podcast' | 'nam_chuyen_gia';
-  label: string;
-  role: string;
-  originalUrl: string;
-  aiUrl: string;
-  durationSec: number;
-  transcript: string;
-  synthProfile: {
-    baseFreqOriginal: number;
-    baseFreqAi: number;
-    cadenceHz: number;
-  };
-}
-
 export const BRAND_NAME = 'NEIN // VOICE';
 
 const rawAppsScriptUrl = (import.meta.env?.VITE_APPS_SCRIPT_URL || '').trim();
@@ -86,39 +71,6 @@ export const BANK_INFO = {
   sepayQrBaseUrl: 'https://qr.sepay.vn/img',
 };
 
-export const DEMO_AUDIOS: DemoAudioSample[] = [
-  {
-    id: 'nu_podcast',
-    label: 'Giọng Nữ Podcast',
-    role: 'Chủ kênh Chia sẻ & Coaching',
-    originalUrl: '/audio/nu-podcast-original.mp3',
-    aiUrl: '/audio/nu-podcast-ai.mp3',
-    durationSec: 18,
-    transcript:
-      '“Phần lớn những thay đổi bền vững nhất lại bắt đầu từ những quyết định rất nhỏ, được lặp đi lặp lại đều đặn mỗi buổi sáng...”',
-    synthProfile: {
-      baseFreqOriginal: 224,
-      baseFreqAi: 226,
-      cadenceHz: 3.1,
-    },
-  },
-  {
-    id: 'nam_chuyen_gia',
-    label: 'Giọng Nam Chuyên Gia',
-    role: 'Founder & Giảng viên Kinh doanh',
-    originalUrl: '/audio/nam-chuyen-gia-original.mp3',
-    aiUrl: '/audio/nam-chuyen-gia-ai.mp3',
-    durationSec: 18,
-    transcript:
-      '“Điều quyết định chất lượng nội dung không phải bạn bận rộn đến mức nào, mà là bạn tập trung đúng đòn bẩy quan trọng nhất...”',
-    synthProfile: {
-      baseFreqOriginal: 128,
-      baseFreqAi: 130,
-      cadenceHz: 2.7,
-    },
-  },
-];
-
 export interface HeroDemoVideoConfig {
   kicker: string;
   voiceTag: string;
@@ -127,7 +79,7 @@ export interface HeroDemoVideoConfig {
   /**
    * TODO BEFORE GO-LIVE:
    * Dán đường dẫn video MP4 thực tế (ví dụ: '/video/hero-demo-voice.mp4' đặt trong /public/video/)
-   * hoặc link YouTube / Vimeo vào `videoUrl`. Khi để trống '', trình phát sẽ chạy bản Studio Preview kèm phụ đề .SRT đồng bộ.
+   * hoặc link YouTube / Vimeo vào `videoUrl`. Khi để trống '', trình phát sẽ hiển thị thông báo cập nhật kèm nút nhắn Zalo.
    */
   videoUrl: string;
   durationSec: number;
@@ -172,6 +124,13 @@ export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
       text: '“Sở hữu bản sao giọng nói chính chủ trọn đời — thanh toán 1 lần, 0 phí thuê bao hàng tháng.”',
     },
   ],
+};
+
+// TODO BEFORE GO-LIVE: Bổ sung mã số thuế & địa chỉ đơn vị vận hành trước khi bật Meta Ads & Google Ads
+export const LEGAL_ENTITY = {
+  operatorName: 'Hệ sinh thái NEIN // VOICE (nein.vn)',
+  taxId: '',
+  address: '',
 };
 
 export const SUPPORT_ZALO_PHONE = '+84967047470';

@@ -50,11 +50,24 @@ test('Touch swipe detection distinguishes horizontal swipes from taps and vertic
   assert.equal(resolveSwipeDirection(200, 400, 140, 340), null);
 });
 
-test('Slide 05 annual cost comparison dynamically matches PACKAGES.GOI_TRON_GOI.totalPrice with zero legacy prices', () => {
+test('Slide 01 annual cost comparison is default and dynamically matches PACKAGES.GOI_TRON_GOI.totalPrice with zero legacy prices', () => {
   const expectedTotal = PACKAGES.GOI_TRON_GOI.totalPrice;
   const expectedSavings = ELEVENLABS_CREATOR_ANNUAL_VND - expectedTotal;
   const expectedBarPct = Math.round((expectedTotal / ELEVENLABS_CREATOR_ANNUAL_VND) * 100);
   const expectedSavingsPct = 100 - expectedBarPct;
+
+  assert.equal(COMPARISON_SLIDES[0].id, 'annual-cost');
+  assert.equal(COMPARISON_SLIDES[0].number, '01');
+  assert.deepEqual(
+    COMPARISON_SLIDES.map((s) => ({ id: s.id, number: s.number })),
+    [
+      { id: 'annual-cost', number: '01' },
+      { id: 'voice-data', number: '02' },
+      { id: 'vietnamese-tones', number: '03' },
+      { id: 'sentence-refine', number: '04' },
+      { id: 'capcut-export', number: '05' },
+    ]
+  );
 
   assert.equal(expectedTotal, 1_368_000);
   assert.equal(ANNUAL_COST_COMPARISON.neinVoicePrice, expectedTotal);
@@ -86,15 +99,14 @@ test('Slide 05 annual cost comparison dynamically matches PACKAGES.GOI_TRON_GOI.
   assert.equal(customCalc.neinVoiceBarPct, 30);
   assert.equal(customCalc.savingsPct, 70);
 
-  const slide05 = COMPARISON_SLIDES.find((s) => s.id === 'annual-cost');
-  assert.ok(slide05, 'Slide 05 (annual-cost) must exist');
-  assert.equal(slide05.spotlightTitle, ANNUAL_COST_COMPARISON.spotlightTitle);
+  const slide01 = COMPARISON_SLIDES[0];
+  assert.equal(slide01.spotlightTitle, ANNUAL_COST_COMPARISON.spotlightTitle);
 
-  const slide05CombinedText = [
-    slide05.spotlightTitle,
-    slide05.spotlightSummary,
-    slide05.freeTool.summary,
-    slide05.elevenLabs.summary,
+  const slide01CombinedText = [
+    slide01.spotlightTitle,
+    slide01.spotlightSummary,
+    slide01.freeTool.summary,
+    slide01.elevenLabs.summary,
     ANNUAL_COST_COMPARISON.neinVoicePriceLabel,
     ANNUAL_COST_COMPARISON.savingsShortText,
     ANNUAL_COST_COMPARISON.savingsBadgeText,
@@ -102,9 +114,9 @@ test('Slide 05 annual cost comparison dynamically matches PACKAGES.GOI_TRON_GOI.
 
   for (const legacy of ['1.490.000', '5.242.000', '78%']) {
     assert.equal(
-      slide05CombinedText.includes(legacy),
+      slide01CombinedText.includes(legacy),
       false,
-      `Found legacy pricing string "${legacy}" in Slide 05`
+      `Found legacy pricing string "${legacy}" in Slide 01`
     );
   }
 });
@@ -141,6 +153,7 @@ test('Comparison carousel has 5 criteria and contains zero internal or ads-sensi
     'giả giọng',
     'fake giọng',
     'deepfake',
+    'nhại giọng',
   ];
 
   for (const banned of bannedTerms) {

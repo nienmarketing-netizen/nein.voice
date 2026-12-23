@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   BRAND_NAME,
+  LEGAL_ENTITY,
   PACKAGE_LIST,
   PackageId,
   PACKAGES,
@@ -74,6 +75,29 @@ const PROCESS_STEPS = [
     step: '03',
     title: 'Duyệt mẫu & Nhận Phòng Thu trọn đời',
     body: 'Bạn nghe duyệt 3 mẫu giọng đọc theo đúng kịch bản của mình. Hài lòng mới thanh toán phần còn lại (nếu đặt cọc) và nhận trọn bộ phòng thu kèm video hướng dẫn 5 phút.',
+  },
+];
+
+const LEGAL_COMMITMENTS_2026 = [
+  {
+    num: '01',
+    title: '100% Xác thực chính chủ',
+    body: 'Chỉ nhận huấn luyện giọng của chính bạn hoặc có văn bản ủy quyền hợp pháp; từ chối mọi yêu cầu mạo danh người khác.',
+  },
+  {
+    num: '02',
+    title: 'Xóa file thu gốc theo yêu cầu',
+    body: 'Bản ghi âm được lưu trữ tách biệt và xóa vĩnh viễn ngay sau nghiệm thu khi bạn yêu cầu (tuân thủ nguyên tắc bảo vệ dữ liệu cá nhân Luật 91/2025/QH15).',
+  },
+  {
+    num: '03',
+    title: 'Toàn quyền dùng thương mại',
+    body: 'An toàn xuất bản trên Facebook Ads, TikTok, YouTube, khóa học và podcast mà không lo tranh chấp bản quyền giọng đọc.',
+  },
+  {
+    num: '04',
+    title: 'Hướng dẫn tuân thủ Luật AI 2026',
+    body: 'Tặng kèm tài liệu 1 trang hướng dẫn gắn nhãn nội dung AI đúng quy định Nghị định 142/2026/NĐ-CP để xây kênh bền vững.',
   },
 ];
 
@@ -307,13 +331,13 @@ export function LandingPage() {
       <main id="top">
         {/* HERO SECTION — Centered Editorial VSL Showcase */}
         <section ref={heroRef} className="border-b border-[#E5E5E5]">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-5 pb-7 sm:pt-8 sm:pb-10 lg:pt-11 lg:pb-14">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4 pb-6 sm:pt-8 sm:pb-10 lg:pt-11 lg:pb-14">
             <div className="flex flex-col items-center text-center">
               <div className="inline-block bg-[#C81E1E] text-white text-xs font-semibold uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-[4px]">
                 HUẤN LUYỆN GIỌNG RIÊNG TIẾNG VIỆT
               </div>
 
-              <h1 className="font-display-editorial text-[clamp(28px,8vw,42px)] sm:text-5xl lg:text-6xl leading-[1.12] text-[#111111] mt-2.5 sm:mt-3.5 w-full lg:px-0 [text-wrap:normal]">
+              <h1 className="font-display-editorial text-[clamp(28px,8vw,42px)] sm:text-5xl lg:text-6xl leading-[1.12] text-[#111111] mt-2 sm:mt-3.5 w-full lg:px-0 [text-wrap:normal]">
                 <span className="block lg:whitespace-nowrap">
                   <span className="block lg:inline">SỞ HỮU BẢN SAO</span>{' '}
                   <span className="block lg:inline">GIỌNG NÓI CHÍNH CHỦ</span>
@@ -324,7 +348,7 @@ export function LandingPage() {
                 </span>
               </h1>
 
-              <p className="mt-2.5 sm:mt-3.5 type-body text-[#737373] max-w-2xl">
+              <p className="mt-2 sm:mt-3.5 type-body text-[#737373] max-w-2xl">
                 Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
                 điệu tiếng Việt chuyên sâu của{' '}
                 <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
@@ -336,9 +360,9 @@ export function LandingPage() {
               </p>
 
               {/* 16:9 Trained-Voice Demo Video directly above the Primary CTA */}
-              <HeroDemoVideo className="w-full max-w-[760px] mt-4 sm:mt-6 text-left" />
+              <HeroDemoVideo className="w-full max-w-[760px] mt-3.5 sm:mt-6 text-left" />
 
-              <div className="mt-4 sm:mt-6 flex justify-center w-full">
+              <div className="mt-3.5 sm:mt-6 flex flex-col items-center w-full">
                 <button
                   type="button"
                   onClick={() => scrollToSection('bang-gia')}
@@ -347,6 +371,16 @@ export function LandingPage() {
                   <span>SỞ HỮU GIỌNG CỦA BẠN</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
+
+                <a
+                  href={SUPPORT_ZALO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('click_zalo_consult', { location: 'hero' })}
+                  className="mt-2.5 inline-block text-xs sm:text-sm font-medium text-[#737373] hover:text-[#C81E1E] underline-offset-4 hover:underline transition-colors"
+                >
+                  Hoặc nhắn Zalo nghe mẫu giọng theo ngành của bạn →
+                </a>
               </div>
             </div>
           </div>
@@ -443,6 +477,42 @@ export function LandingPage() {
             </div>
 
             <ProcessStepsCarousel steps={PROCESS_STEPS} />
+          </div>
+        </section>
+
+        {/* TRUST BAND: OWNERSHIP & 2026 LEGAL COMPLIANCE */}
+        <section
+          aria-label="Cam kết chính chủ và bảo mật dữ liệu giọng nói 2026"
+          className="bg-[#111111] text-white border-b border-[#111111] py-14 sm:py-16"
+        >
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+            <div className="pb-6 border-b border-white/15">
+              <div className="type-kicker text-[#F87171]">
+                CHÍNH CHỦ &amp; PHÁP LÝ 2026
+              </div>
+              <h2 className="type-subdisplay text-white mt-2">
+                CAM KẾT CHÍNH CHỦ &amp; BẢO MẬT DỮ LIỆU GIỌNG NÓI 2026
+              </h2>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {LEGAL_COMMITMENTS_2026.map((item) => (
+                <article
+                  key={item.num}
+                  className="border border-white/15 bg-white/[0.04] p-5 flex flex-col"
+                >
+                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                    <span className="font-mono-tech text-[#F87171] mr-1.5">
+                      {item.num} ·
+                    </span>
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 text-xs sm:text-sm text-[#D4D4D4] leading-relaxed">
+                    {item.body}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -774,6 +844,7 @@ export function LandingPage() {
                   href={SUPPORT_ZALO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('click_zalo_consult', { location: 'faq' })}
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C81E1E] hover:underline underline-offset-4"
                 >
                   <span>Nhắn trực tiếp qua Zalo Studio</span>
@@ -804,9 +875,21 @@ export function LandingPage() {
                 Dịch vụ huấn luyện bản sao giọng nói AI chính chủ tiếng Việt — chuẩn phòng thu.
               </span>
             </p>
-            <p className="text-xs font-mono-tech text-[#737373] mt-1">
-              Một sản phẩm thuộc hệ sinh thái nein.vn
-            </p>
+            <div className="mt-2 pt-2 border-t border-[#E5E5E5] space-y-0.5 text-xs text-[#737373]">
+              <p className="font-mono-tech">
+                Đơn vị vận hành: <span className="text-[#111111] font-medium">{LEGAL_ENTITY.operatorName}</span>
+              </p>
+              {LEGAL_ENTITY.taxId.trim() && (
+                <p className="font-mono-tech">
+                  Mã số thuế: <span className="text-[#111111]">{LEGAL_ENTITY.taxId.trim()}</span>
+                </p>
+              )}
+              {LEGAL_ENTITY.address.trim() && (
+                <p>
+                  Địa chỉ: <span className="text-[#111111]">{LEGAL_ENTITY.address.trim()}</span>
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-xs text-[#737373]">
             <a
@@ -819,6 +902,7 @@ export function LandingPage() {
               href={SUPPORT_ZALO_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('click_zalo_consult', { location: 'footer' })}
               className="hover:text-[#C81E1E] font-semibold text-[#111111] transition-colors"
             >
               Zalo Hỗ trợ →

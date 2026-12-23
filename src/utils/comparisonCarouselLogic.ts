@@ -2,11 +2,11 @@ import { PACKAGES } from '../config';
 import { formatVnd } from './voiceLabLogic';
 
 export type ComparisonSlideId =
+  | 'annual-cost'
   | 'voice-data'
   | 'vietnamese-tones'
   | 'sentence-refine'
-  | 'capcut-export'
-  | 'annual-cost';
+  | 'capcut-export';
 
 export interface CompetitorCardData {
   title: string;
@@ -86,14 +86,39 @@ export const ANNUAL_COST_COMPARISON: AnnualCostComparisonMetrics =
 
 export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
   {
-    id: 'voice-data',
+    id: 'annual-cost',
     number: '01',
+    tabLabel: 'Chi phí 12 tháng',
+    freeTool: {
+      title: 'App tự làm giá rẻ / Clone 10 giây',
+      summary: 'Giới hạn lượt xuất mỗi ngày, bản quyền thương mại không rõ ràng khi chạy kênh.',
+      statusLabel: 'Rủi ro giới hạn & bản quyền',
+      meterLabel: 'Khó dùng làm kênh lâu dài',
+      meterPct: 20,
+      tone: 'low',
+    },
+    elevenLabs: {
+      title: 'Thuê bao ngoại (ElevenLabs)',
+      summary: `Gói Creator ${ANNUAL_COST_COMPARISON.elevenLabsMonthlyUsd}$/tháng (~${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel}/năm) — ngưng gia hạn là mất quyền sử dụng.`,
+      statusLabel: 'Cảnh báo chi phí định kỳ cao',
+      meterLabel: `${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel} / năm`,
+      meterPct: 100,
+      tone: 'warning',
+    },
+    spotlightTitle: ANNUAL_COST_COMPARISON.spotlightTitle,
+    spotlightSummary:
+      'Không khóa theo gói thuê bao hàng tháng, không lo phát sinh phí USD khi đội ngũ mở rộng sản lượng video.',
+  },
+  {
+    id: 'voice-data',
+    number: '02',
     tabLabel: 'Dữ liệu học giọng',
     freeTool: {
-      title: 'Tool miễn phí / Clone 10 giây',
-      summary: 'Chỉ quét 10–30 giây mẫu ngắn, không đủ dữ liệu giữ màu giọng thật.',
-      statusLabel: 'Độ sâu mẫu giọng: Rất thấp',
-      meterLabel: '10–30 giây',
+      title: 'App tự làm giá rẻ / Clone 10 giây',
+      summary:
+        'Chỉ quét 10–30 giây từ file thu thô nên dễ dính tiếng vang phòng, bị mỏng hơi thở và hụt chất giọng ở bài dài.',
+      statusLabel: 'Xử lý âm thanh & độ sâu mẫu: Thấp',
+      meterLabel: '10–30 giây thu thô',
       meterPct: 8,
       tone: 'low',
     },
@@ -107,16 +132,17 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     },
     spotlightTitle: 'HỌC SÂU TỪ 12–15 PHÚT GIỌNG THẬT CHUẨN 6 THANH',
     spotlightSummary:
-      'Huấn luyện mô hình giọng riêng biệt từ toàn bộ dải âm, cách lấy hơi và âm sắc đặc trưng của chính bạn.',
+      'Đội ngũ kỹ thuật lọc vang, xử lý âm thanh chuẩn phòng thu trước khi huấn luyện mô hình giọng riêng biệt từ toàn bộ dải âm và nhịp hơi thở của bạn.',
   },
   {
     id: 'vietnamese-tones',
-    number: '02',
+    number: '03',
     tabLabel: '6 thanh điệu Việt',
     freeTool: {
-      title: 'Tool miễn phí / Clone 10 giây',
-      summary: 'Đọc đều đều thiếu cảm xúc, dễ vấp hoặc trôi dấu hỏi, ngã, nặng.',
-      statusLabel: 'Chuẩn thanh điệu Việt: Kém',
+      title: 'App tự làm giá rẻ / Clone 10 giây',
+      summary:
+        'Đọc đều đều, dễ mỏng hơi thở ở đoạn dài và hay đọc sai số tiền, ngày tháng, tên riêng tiếng Việt.',
+      statusLabel: 'Chuẩn thanh điệu & ngữ cảnh Việt: Kém',
       meterLabel: '2 / 6 thanh ổn định',
       meterPct: 28,
       tone: 'low',
@@ -131,14 +157,14 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     },
     spotlightTitle: 'TRỌN VẸN 6 THANH ĐIỆU & KHẨU NGỮ TIẾNG VIỆT',
     spotlightSummary:
-      'Giữ đúng cao độ dấu hỏi – ngã – nặng cùng các trợ từ đời thường và thuật ngữ ngành bạn hay nói.',
+      'Đội ngũ kỹ thuật lọc vang, chuẩn hóa cách đọc số tiền, ngày tháng, tên riêng cùng 6 thanh điệu và thuật ngữ ngành bạn hay dùng.',
   },
   {
     id: 'sentence-refine',
-    number: '03',
+    number: '04',
     tabLabel: 'Tinh chỉnh từng câu',
     freeTool: {
-      title: 'Tool miễn phí / Clone 10 giây',
+      title: 'App tự làm giá rẻ / Clone 10 giây',
       summary: 'Đọc sai một chữ phải xuất lại toàn bộ đoạn hoặc tự cắt ghép thủ công.',
       statusLabel: 'Kiểm soát ngắt nghỉ: Không có',
       meterLabel: 'Xuất lại 100% bài',
@@ -159,10 +185,10 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
   },
   {
     id: 'capcut-export',
-    number: '04',
+    number: '05',
     tabLabel: 'Xuất file CapCut',
     freeTool: {
-      title: 'Tool miễn phí / Clone 10 giây',
+      title: 'App tự làm giá rẻ / Clone 10 giây',
       summary: 'Chỉ tải về file .MP3 nén thấp, âm lượng lúc to lúc nhỏ, không có phụ đề.',
       statusLabel: 'Định dạng hậu kỳ: Hạn chế',
       meterLabel: 'Chỉ .MP3 cơ bản',
@@ -180,30 +206,6 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     spotlightTitle: 'TRỌN BỘ .WAV + .MP3 + .SRT KÉO THẲNG VÀO CAPCUT',
     spotlightSummary:
       'Xuất đồng thời âm thanh chuẩn phát sóng -16 LUFS và tệp phụ đề khớp mili-giây cho TikTok, Reels, YouTube.',
-  },
-  {
-    id: 'annual-cost',
-    number: '05',
-    tabLabel: 'Chi phí 12 tháng',
-    freeTool: {
-      title: 'Tool miễn phí / Clone 10 giây',
-      summary: 'Giới hạn lượt xuất mỗi ngày, bản quyền thương mại không rõ ràng khi chạy kênh.',
-      statusLabel: 'Rủi ro giới hạn & bản quyền',
-      meterLabel: 'Khó dùng làm kênh lâu dài',
-      meterPct: 20,
-      tone: 'low',
-    },
-    elevenLabs: {
-      title: 'Thuê bao ngoại (ElevenLabs)',
-      summary: `Gói Creator ${ANNUAL_COST_COMPARISON.elevenLabsMonthlyUsd}$/tháng (~${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel}/năm) — ngưng gia hạn là mất quyền sử dụng.`,
-      statusLabel: 'Cảnh báo chi phí định kỳ cao',
-      meterLabel: `${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel} / năm`,
-      meterPct: 100,
-      tone: 'warning',
-    },
-    spotlightTitle: ANNUAL_COST_COMPARISON.spotlightTitle,
-    spotlightSummary:
-      'Không khóa theo gói thuê bao hàng tháng, không lo phát sinh phí USD khi đội ngũ mở rộng sản lượng video.',
   },
 ];
 

@@ -77,6 +77,7 @@ export type TrackEventName =
   | 'PageView'
   | 'play_audio_demo'
   | 'play_video_demo'
+  | 'click_zalo_consult'
   | 'Lead'
   | 'InitiateCheckout'
   | 'Purchase'
