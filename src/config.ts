@@ -126,6 +126,105 @@ export const HERO_DEMO_VIDEO: HeroDemoVideoConfig = {
   ],
 };
 
+export type SectionVoiceVariant = 'white' | 'black' | 'red';
+
+export interface SectionVoiceTrackConfig {
+  id: 'real' | 'male_nein' | 'female_nein';
+  label: string;
+  variant: SectionVoiceVariant;
+  /**
+   * TODO BEFORE GO-LIVE:
+   * Dán đường dẫn file âm thanh thực tế (.mp3 / .wav đặt trong /public/audio/,
+   * ví dụ: '/audio/section01-giong-that.mp3') vào `audioUrl`.
+   * Khi để trống '', trình phát sẽ hiển thị thông báo cập nhật kèm nút nhắn Zalo.
+   */
+  audioUrl: string;
+}
+
+export const SECTION_01_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
+  {
+    id: 'real',
+    label: 'Giọng thật',
+    variant: 'white',
+    audioUrl: '',
+  },
+  {
+    id: 'male_nein',
+    label: 'Nam NEIN//VOICE',
+    variant: 'black',
+    audioUrl: '',
+  },
+  {
+    id: 'female_nein',
+    label: 'Nữ NEIN//VOICE',
+    variant: 'red',
+    audioUrl: '',
+  },
+];
+
+export const SECTION_02_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
+  {
+    id: 'real',
+    label: 'Giọng thật',
+    variant: 'white',
+    audioUrl: '',
+  },
+  {
+    id: 'male_nein',
+    label: 'Nam NEIN//VOICE',
+    variant: 'black',
+    audioUrl: '',
+  },
+  {
+    id: 'female_nein',
+    label: 'Nữ NEIN//VOICE',
+    variant: 'red',
+    audioUrl: '',
+  },
+];
+
+export const SECTION_03_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
+  {
+    id: 'real',
+    label: 'Giọng thật',
+    variant: 'white',
+    audioUrl: '',
+  },
+  {
+    id: 'male_nein',
+    label: 'Nam NEIN//VOICE',
+    variant: 'black',
+    audioUrl: '',
+  },
+  {
+    id: 'female_nein',
+    label: 'Nữ NEIN//VOICE',
+    variant: 'red',
+    audioUrl: '',
+  },
+];
+
+export const SECTION_LEGAL_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
+  {
+    id: 'real',
+    label: 'Giọng thật',
+    variant: 'white',
+    audioUrl: '',
+  },
+  {
+    id: 'male_nein',
+    label: 'Nam NEIN//VOICE',
+    variant: 'black',
+    audioUrl: '',
+  },
+  {
+    id: 'female_nein',
+    label: 'Nữ NEIN//VOICE',
+    variant: 'red',
+    audioUrl: '',
+  },
+];
+
 // TODO BEFORE GO-LIVE: Bổ sung mã số thuế & địa chỉ đơn vị vận hành trước khi bật Meta Ads & Google Ads
 export const LEGAL_ENTITY = {
   operatorName: 'Hệ sinh thái NEIN // VOICE (nein.vn)',

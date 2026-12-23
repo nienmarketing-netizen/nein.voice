@@ -184,6 +184,28 @@
   animation: comparisonSlideFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes voiceWavePulse {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.92);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.voice-wave-inner {
+  transform-origin: 12px 12px;
+  animation: voiceWavePulse 1.15s ease-in-out infinite;
+}
+
+.voice-wave-outer {
+  transform-origin: 12px 12px;
+  animation: voiceWavePulse 1.15s ease-in-out 0.24s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

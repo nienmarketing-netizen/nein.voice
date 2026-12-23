@@ -6,12 +6,17 @@ import {
   PACKAGE_LIST,
   PackageId,
   PACKAGES,
+  SECTION_01_VOICE_TRACKS,
+  SECTION_02_VOICE_TRACKS,
+  SECTION_03_VOICE_TRACKS,
+  SECTION_LEGAL_VOICE_TRACKS,
   SUPPORT_EMAIL,
   SUPPORT_ZALO_URL,
 } from '../config';
 import { HeroDemoVideo } from '../components/HeroDemoVideo';
 import { ComparisonCarousel } from '../components/ComparisonCarousel';
 import { ProcessStepsCarousel } from '../components/ProcessStepsCarousel';
+import { SectionVoicePlayerBar } from '../components/SectionVoicePlayerBar';
 import { SepayQrModal } from '../components/SepayQrModal';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { createLead } from '../utils/api';
@@ -397,22 +402,33 @@ export function LandingPage() {
         {/* SECTION 01: PAIN POINTS */}
         <section className="border-b border-[#E5E5E5] py-16 sm:py-20">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#111111]">
-              <div>
-                <div className="type-kicker text-[#C81E1E]">
-                  <span className="block">01 / VẤN ĐỀ THỰC TẾ CỦA</span>
-                  <span className="block sm:whitespace-nowrap">
-                    CEO, GIẢNG VIÊN, CONTENT CREATOR...
-                  </span>
+            <div className="pb-6 sm:pb-8 border-b border-[#111111]">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <div className="type-kicker text-[#C81E1E]">
+                    <span className="block">01 / VẤN ĐỀ THỰC TẾ CỦA</span>
+                    <span className="block sm:whitespace-nowrap">
+                      CEO, GIẢNG VIÊN, CONTENT CREATOR...
+                    </span>
+                  </div>
+                  <h2 className="type-section-title text-[#111111] mt-2 [text-wrap:normal]">
+                    <span className="block whitespace-nowrap">VÌ SAO BẠN CẦN</span>
+                    <span className="block whitespace-nowrap">BẢN SAO GIỌNG NÓI RIÊNG?</span>
+                  </h2>
                 </div>
-                <h2 className="type-section-title text-[#111111] mt-2 [text-wrap:normal]">
-                  <span className="block whitespace-nowrap">VÌ SAO BẠN CẦN</span>
-                  <span className="block whitespace-nowrap">BẢN SAO GIỌNG NÓI RIÊNG?</span>
-                </h2>
+                <p className="type-body text-[#737373] max-w-sm">
+                  Giữ nguyên dấu ấn cá nhân trong từng video mà không còn bị kẹt hàng giờ trước micro.
+                </p>
               </div>
-              <p className="type-body text-[#737373] max-w-sm">
-                Giữ nguyên dấu ấn cá nhân trong từng video mà không còn bị kẹt hàng giờ trước micro.
-              </p>
+
+              <div className="mt-5 sm:mt-6">
+                <SectionVoicePlayerBar
+                  sectionId="section_01"
+                  sectionLabel="mục 01"
+                  tracks={SECTION_01_VOICE_TRACKS}
+                  theme="light"
+                />
+              </div>
             </div>
 
             <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -441,13 +457,21 @@ export function LandingPage() {
         {/* SECTION 02: CUSTOM VOICE MODEL COMPARISON */}
         <section id="so-sanh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-white">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-            <div className="pb-8 border-b border-[#111111]">
+            <div className="pb-6 sm:pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
                 02 / ĐỐI CHIẾU CÔNG NGHỆ
               </div>
               <h2 className="type-section-title text-[#111111] mt-2">
                 KHÁC BIỆT CỦA MÔ HÌNH GIỌNG HUẤN LUYỆN RIÊNG
               </h2>
+              <div className="mt-5 sm:mt-6">
+                <SectionVoicePlayerBar
+                  sectionId="section_02"
+                  sectionLabel="mục 02"
+                  tracks={SECTION_02_VOICE_TRACKS}
+                  theme="light"
+                />
+              </div>
             </div>
 
             <ComparisonCarousel onScrollToPricing={() => scrollToSection('bang-gia')} />
@@ -457,7 +481,7 @@ export function LandingPage() {
         {/* SECTION 03: 3-STEP 24H PROCESS */}
         <section id="quy-trinh" className="border-b border-[#E5E5E5] py-16 sm:py-20 bg-[#F5F5F5]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-            <div className="pb-8 border-b border-[#111111]">
+            <div className="pb-6 sm:pb-8 border-b border-[#111111]">
               <div className="type-kicker text-[#C81E1E]">
                 03 / QUY TRÌNH GỌN GÀNG
               </div>
@@ -465,6 +489,14 @@ export function LandingPage() {
                 <span className="block">QUY TRÌNH 3 BƯỚC</span>
                 <span className="block">SỞ HỮU TRONG 24 GIỜ</span>
               </h2>
+              <div className="mt-5 sm:mt-6">
+                <SectionVoicePlayerBar
+                  sectionId="section_03"
+                  sectionLabel="mục 03"
+                  tracks={SECTION_03_VOICE_TRACKS}
+                  theme="muted"
+                />
+              </div>
             </div>
 
             <ProcessStepsCarousel steps={PROCESS_STEPS} />
@@ -484,6 +516,14 @@ export function LandingPage() {
               <h2 className="type-subdisplay text-white mt-2">
                 CAM KẾT CHÍNH CHỦ &amp; BẢO MẬT DỮ LIỆU GIỌNG NÓI 2026
               </h2>
+              <div className="mt-5 sm:mt-6">
+                <SectionVoicePlayerBar
+                  sectionId="section_legal"
+                  sectionLabel="mục Cam kết chính chủ & Pháp lý 2026"
+                  tracks={SECTION_LEGAL_VOICE_TRACKS}
+                  theme="dark"
+                />
+              </div>
             </div>
 
             <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
