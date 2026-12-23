@@ -76,8 +76,8 @@ export function computeAnnualCostComparison(
     neinVoiceBarPct,
     savingsPct,
     savingsShortText: `Tiết kiệm ${savingsAmountLabel} ngay năm đầu`,
-    savingsBadgeText: `Tiết kiệm ~${savingsPct}% · 0đ phí tháng`,
-    spotlightTitle: `TRẢ 1 LẦN TRỌN ĐỜI · TIẾT KIỆM ~${savingsPct}% NGAY NĂM ĐẦU`,
+    savingsBadgeText: '0đ phí hàng tháng',
+    spotlightTitle: 'TRẢ MỘT LẦN,\nDÙNG TRỌN ĐỜI',
   };
 }
 
@@ -92,7 +92,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     freeTool: {
       title: 'App tự làm giá rẻ / Clone 10 giây',
       summary: 'Giới hạn lượt xuất mỗi ngày, bản quyền thương mại không rõ ràng khi chạy kênh.',
-      statusLabel: 'Rủi ro giới hạn & bản quyền',
+      statusLabel: 'Giới hạn & bản quyền',
       meterLabel: 'Khó dùng làm kênh lâu dài',
       meterPct: 20,
       tone: 'low',
@@ -100,7 +100,7 @@ export const COMPARISON_SLIDES: readonly ComparisonSlide[] = [
     elevenLabs: {
       title: 'Thuê bao ngoại (ElevenLabs)',
       summary: `Gói Creator ${ANNUAL_COST_COMPARISON.elevenLabsMonthlyUsd}$/tháng (~${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel}/năm) — ngưng gia hạn là mất quyền sử dụng.`,
-      statusLabel: 'Cảnh báo chi phí định kỳ cao',
+      statusLabel: 'Chi phí định kỳ cao',
       meterLabel: `${ANNUAL_COST_COMPARISON.elevenLabsAnnualLabel} / năm`,
       meterPct: 100,
       tone: 'warning',

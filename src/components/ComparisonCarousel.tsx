@@ -434,13 +434,13 @@ function SlideVisualAnnualCost() {
   const cost = computeAnnualCostComparison(PACKAGES.GOI_TRON_GOI.totalPrice);
 
   return (
-    <div className="space-y-3" aria-label="Biểu đồ đối chiếu chi phí 12 tháng">
+    <div className="space-y-4" aria-label="Đối chiếu chi phí 12 tháng">
       <div className="font-mono-tech text-xs uppercase tracking-wider text-white/60">
         Đối chiếu tổng chi phí 12 tháng sử dụng
       </div>
 
-      {/* ElevenLabs Bar */}
-      <div className="space-y-1">
+      {/* ElevenLabs */}
+      <div className="space-y-1 pb-3.5 border-b border-white/10">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
           <span className="text-white/80 font-medium">
             ElevenLabs Creator ({cost.elevenLabsMonthlyUsd}$/tháng)
@@ -449,40 +449,20 @@ function SlideVisualAnnualCost() {
             {cost.elevenLabsAnnualLabel} / năm
           </span>
         </div>
-        <div className="h-6 w-full bg-white/10 relative overflow-hidden">
-          <div className="h-full w-full bg-white/25 flex items-center justify-end px-2.5">
-            <span className="font-mono-tech text-xs text-white/85 whitespace-nowrap">
-              100% chi phí định kỳ
-            </span>
-          </div>
-        </div>
         <p className="text-xs text-white/60">
           Lặp lại mỗi năm · Ngưng đóng mất quyền dùng
         </p>
       </div>
 
-      {/* NEIN // VOICE Bar */}
-      <div className="space-y-1.5">
+      {/* NEIN // VOICE */}
+      <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
           <span className="text-white font-semibold">NEIN // VOICE (Trả 1 lần trọn đời)</span>
           <span className="font-mono-tech text-base font-bold text-white">
             {cost.neinVoicePriceLabel}
           </span>
         </div>
-        <div className="h-6 w-full bg-white/10 flex items-center overflow-hidden">
-          <div
-            className="h-full min-w-[44px] bg-[#C81E1E] flex items-center justify-center shrink-0 px-1.5"
-            style={{ width: `${cost.neinVoiceBarPct}%` }}
-          >
-            <span className="font-mono-tech text-xs font-bold text-white whitespace-nowrap">
-              {cost.neinVoiceBarPct}%
-            </span>
-          </div>
-          <div className="px-2.5 font-mono-tech text-xs text-white/75 truncate">
-            {cost.savingsShortText}
-          </div>
-        </div>
-        <div className="pt-0.5">
+        <div>
           <span className="inline-flex items-center gap-1.5 bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold px-2.5 py-1">
             <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {cost.savingsBadgeText}
@@ -677,7 +657,7 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
               <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold uppercase tracking-wider px-2.5 py-1">
                 NEIN // VOICE · HUẤN LUYỆN GIỌNG RIÊNG
               </div>
-              <h3 className="type-subdisplay text-white mt-3.5">
+              <h3 className="type-subdisplay text-white mt-3.5 whitespace-pre-line">
                 {activeSlide.spotlightTitle}
               </h3>
               <p className="mt-2.5 type-body text-[#D4D4D4]">

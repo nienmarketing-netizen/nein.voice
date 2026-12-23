@@ -85,11 +85,11 @@ test('Slide 01 annual cost comparison is default and dynamically matches PACKAGE
   );
   assert.equal(
     ANNUAL_COST_COMPARISON.savingsBadgeText,
-    'Tiết kiệm ~80% · 0đ phí tháng'
+    '0đ phí hàng tháng'
   );
   assert.equal(
     ANNUAL_COST_COMPARISON.spotlightTitle,
-    'TRẢ 1 LẦN TRỌN ĐỜI · TIẾT KIỆM ~80% NGAY NĂM ĐẦU'
+    'TRẢ MỘT LẦN,\nDÙNG TRỌN ĐỜI'
   );
 
   // Verify dynamic recalculation if config price changes in the future
@@ -101,6 +101,8 @@ test('Slide 01 annual cost comparison is default and dynamically matches PACKAGE
 
   const slide01 = COMPARISON_SLIDES[0];
   assert.equal(slide01.spotlightTitle, ANNUAL_COST_COMPARISON.spotlightTitle);
+  assert.equal(slide01.freeTool.statusLabel, 'Giới hạn & bản quyền');
+  assert.equal(slide01.elevenLabs.statusLabel, 'Chi phí định kỳ cao');
 
   const slide01CombinedText = [
     slide01.spotlightTitle,
