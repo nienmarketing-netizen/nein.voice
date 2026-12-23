@@ -350,7 +350,29 @@ export function LandingPage() {
                 </span>
                 <span className="block whitespace-nowrap">
                   <span className="hidden lg:inline">— </span>
-                  <span className="text-[#C81E1E]">0 PHÍ THUÊ BAO</span> HÀNG THÁNG
+                  <span className="text-[#C81E1E]">
+                    0{' '}
+                    <span className="relative inline-block">
+                      PHÍ THUÊ BAO
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+                      >
+                        <line
+                          x1="0"
+                          y1="86"
+                          x2="100"
+                          y2="18"
+                          stroke="currentColor"
+                          vectorEffect="non-scaling-stroke"
+                          className="[stroke-width:2.5px] sm:[stroke-width:3px] lg:[stroke-width:3.5px]"
+                        />
+                      </svg>
+                    </span>
+                  </span>{' '}
+                  HÀNG THÁNG
                 </span>
               </h1>
 
