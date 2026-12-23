@@ -652,7 +652,7 @@ export function LandingPage() {
                     </div>
 
                     <div className="mt-1 font-mono-tech text-xs font-semibold uppercase tracking-wide text-[#111111]">
-                      KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
+                      KHI CHỌN THANH TOÁN 1 LẦN (1.368.000Đ)
                     </div>
 
                     <ul className="mt-3.5 space-y-2.5 type-body text-[#111111]">
@@ -685,7 +685,7 @@ export function LandingPage() {
               <div
                 id="dang-ky"
                 ref={formSectionRef}
-                className="scroll-mt-20 sm:scroll-mt-24 lg:col-span-6 lg:sticky lg:top-24 border border-[#111111] bg-white p-5 sm:p-7"
+                className="scroll-mt-20 sm:scroll-mt-24 lg:col-span-6 lg:sticky lg:top-24 border border-[#111111] bg-white px-4 py-5 sm:p-7"
               >
                 {/* Step 1: Compact 2-Column Payment Mode Selector */}
                 <div>
@@ -714,7 +714,7 @@ export function LandingPage() {
                           role="radio"
                           aria-checked={isSelected}
                           onClick={() => setSelectedPackageId(pkg.id)}
-                          className={`w-full text-left p-3 sm:p-3.5 transition-colors duration-150 cursor-pointer flex flex-col justify-between [-webkit-tap-highlight-color:transparent] ${
+                          className={`w-full text-left px-2 py-3 sm:p-3.5 transition-colors duration-150 cursor-pointer flex flex-col justify-between [-webkit-tap-highlight-color:transparent] ${
                             isSelected
                               ? 'border-2 border-[#111111] bg-[#F5F5F5]'
                               : 'border border-[#E5E5E5] bg-white hover:border-[#111111]'
