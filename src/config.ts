@@ -10,6 +10,7 @@ export interface ServicePackage {
   remainingPrice: number;
   highlighted: boolean;
   subtitle: string;
+  subtitleLines: [string, string];
   features: string[];
 }
 
@@ -38,12 +39,13 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     id: 'GOI_CO_BAN',
     name: 'Đặt cọc duyệt mẫu',
     shortLabel: 'Đặt cọc 368.000đ (Tổng 1.368.000đ)',
-    badge: 'PHỔ BIẾN · RỦI RO 0Đ',
+    badge: 'CƠ BẢN',
     price: 368_000,
     totalPrice: 1_368_000,
     remainingPrice: 1_000_000,
     highlighted: true,
-    subtitle: 'Trả nốt 1tr sau khi duyệt mẫu',
+    subtitle: 'Trả nốt 1.000.000đ sau khi duyệt mẫu',
+    subtitleLines: ['Trả nốt 1.000.000đ', 'sau khi duyệt mẫu'],
     features: [...CORE_VOICE_FEATURES],
   },
   GOI_TRON_GOI: {
@@ -55,7 +57,8 @@ export const PACKAGES: Record<PackageId, ServicePackage> = {
     totalPrice: 1_368_000,
     remainingPrice: 0,
     highlighted: false,
-    subtitle: 'Kèm sắc thái phụ + từ điển',
+    subtitle: 'Kèm sắc thái phụ + từ điển chuyên ngành',
+    subtitleLines: ['Kèm sắc thái phụ', '+ từ điển chuyên ngành'],
     features: [
       'Toàn bộ quyền lợi sở hữu mô hình giọng chính chủ trọn đời (0đ phí tháng).',
       ...FULL_PACKAGE_BONUS_FEATURES,

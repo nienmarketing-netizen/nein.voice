@@ -588,82 +588,81 @@ export function LandingPage() {
             <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
               {/* Left 6 Cols: Single Unified Value Block + Bonus Strip + Compact Risk Reversal Box */}
               <div className="lg:col-span-6 space-y-4">
-                <div className="bg-[#F5F5F5] border border-[#111111] p-6 sm:p-7">
-                  <div className="inline-block text-xs font-semibold uppercase tracking-wider bg-[#C81E1E] text-white px-2.5 py-1 rounded-[4px]">
-                    TRỌN GÓI SỞ HỮU VĨNH VIỄN · 0Đ PHÍ THÁNG
-                  </div>
+                <div className="bg-[#F5F5F5] border border-[#111111]">
+                  <div className="p-6 sm:p-7 pb-5 sm:pb-6">
+                    <div className="inline-block text-xs font-semibold uppercase tracking-wider bg-[#C81E1E] text-white px-2.5 py-1 rounded-[4px]">
+                      TRỌN GÓI SỞ HỮU VĨNH VIỄN · 0Đ PHÍ THÁNG
+                    </div>
 
-                  <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
-                    <h3 className="type-card-title text-[#111111]">
-                      Bản sao giọng nói chính chủ
-                    </h3>
-                    <div className="type-stat text-[#111111]">
+                    <div className="mt-4 type-stat text-[#111111]">
                       {formatVnd(PACKAGES.GOI_TRON_GOI.totalPrice)}
                     </div>
+
+                    <h3 className="mt-2 type-card-title text-[#111111]">
+                      Bản sao giọng nói chính chủ
+                    </h3>
+
+                    <p className="mt-1.5 text-xs font-mono-tech text-[#737373]">
+                      Chưa tới 3 tháng phí ElevenLabs · Không phí thuê bao định kỳ
+                    </p>
+
+                    <ul className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-2.5 type-body text-[#111111]">
+                      {CORE_VOICE_FEATURES.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <p className="mt-1.5 text-xs font-mono-tech text-[#737373]">
-                    Chưa tới 3 tháng phí ElevenLabs · Không phí thuê bao định kỳ
-                  </p>
-
-                  <ul className="mt-5 pt-5 border-t border-[#E5E5E5] space-y-2.5 type-body text-[#111111]">
-                    {CORE_VOICE_FEATURES.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5">
-                        <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
 
                   {/* One-Time Full Payment Exclusive Bonus Strip */}
-                  <div className="border-t border-[#E5E5E5] pt-4 mt-5">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPackageId('GOI_TRON_GOI')}
-                      aria-pressed={selectedPackageId === 'GOI_TRON_GOI'}
-                      className={`group w-full text-left p-4 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
-                        selectedPackageId === 'GOI_TRON_GOI'
-                          ? 'bg-white border border-[#E5E5E5] border-l-[3px] border-l-[#C81E1E]'
-                          : 'bg-white/60 border border-[#E5E5E5] hover:bg-white hover:border-[#111111]'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`font-mono-tech text-xs font-semibold uppercase tracking-wide ${
-                            selectedPackageId === 'GOI_TRON_GOI'
-                              ? 'text-[#C81E1E]'
-                              : 'text-[#111111]'
-                          }`}
-                        >
-                          QUÀ TẶNG KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
-                        </span>
-                        <span
-                          className={`font-mono-tech text-xs font-semibold whitespace-nowrap shrink-0 ${
-                            selectedPackageId === 'GOI_TRON_GOI'
-                              ? 'text-[#C81E1E]'
-                              : 'text-[#737373] group-hover:text-[#111111]'
-                          }`}
-                        >
-                          {selectedPackageId === 'GOI_TRON_GOI' ? '✓ Đang nhận' : 'Chọn gói này →'}
-                        </span>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPackageId('GOI_TRON_GOI')}
+                    aria-pressed={selectedPackageId === 'GOI_TRON_GOI'}
+                    className={`group relative block w-full text-left border-t border-[#E5E5E5] px-6 sm:px-7 pt-5 pb-6 sm:pb-7 transition-colors duration-150 cursor-pointer [-webkit-tap-highlight-color:transparent] ${
+                      selectedPackageId === 'GOI_TRON_GOI'
+                        ? 'bg-white'
+                        : 'bg-transparent hover:bg-white/50'
+                    }`}
+                  >
+                    {selectedPackageId === 'GOI_TRON_GOI' && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-px -top-px -bottom-px w-1 bg-[#C81E1E]"
+                      />
+                    )}
 
-                      <ul className="mt-2.5 space-y-1.5 text-xs sm:text-sm text-[#111111] leading-snug">
-                        {FULL_PACKAGE_BONUS_FEATURES.map((bonus) => (
-                          <li key={bonus} className="flex items-start gap-2">
-                            <Check
-                              className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                                selectedPackageId === 'GOI_TRON_GOI'
-                                  ? 'text-[#C81E1E]'
-                                  : 'text-[#737373]'
-                              }`}
-                            />
-                            <span>{bonus}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
-                  </div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-base sm:text-lg font-bold uppercase tracking-wide text-[#C81E1E] leading-tight">
+                          QUÀ TẶNG
+                        </div>
+                        <div className="mt-0.5 font-mono-tech text-xs font-semibold uppercase tracking-wide text-[#111111]">
+                          KHI CHỌN THANH TOÁN TRỌN GÓI 1 LẦN (1.368.000Đ)
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono-tech text-xs font-semibold whitespace-nowrap shrink-0 mt-0.5 ${
+                          selectedPackageId === 'GOI_TRON_GOI'
+                            ? 'text-[#C81E1E]'
+                            : 'text-[#737373] group-hover:text-[#111111]'
+                        }`}
+                      >
+                        {selectedPackageId === 'GOI_TRON_GOI' ? '✓ Đang nhận' : 'Chọn gói này →'}
+                      </span>
+                    </div>
+
+                    <ul className="mt-3.5 space-y-2.5 type-body text-[#111111]">
+                      {FULL_PACKAGE_BONUS_FEATURES.map((bonus) => (
+                        <li key={bonus} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 text-[#C81E1E] shrink-0 mt-1" />
+                          <span>{bonus}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </button>
                 </div>
 
                 {/* Compact Risk Reversal Guarantee Box */}
@@ -692,7 +691,7 @@ export function LandingPage() {
                 {/* Step 1: Compact 2-Column Payment Mode Selector */}
                 <div>
                   <div className="type-kicker text-[#737373] mb-2.5">
-                    BƯỚC 1 · CHỌN HÌNH THỨC THANH TOÁN
+                    CHỌN HÌNH THỨC THANH TOÁN
                   </div>
                   <div
                     role="radiogroup"
@@ -752,8 +751,9 @@ export function LandingPage() {
                             </div>
                           </div>
 
-                          <div className="mt-1.5 text-xs text-[#737373] leading-snug">
-                            {pkg.subtitle}
+                          <div className="mt-1.5 text-[11px] sm:text-xs tracking-[-0.01em] sm:tracking-normal text-[#737373] leading-snug">
+                            <span className="block">{pkg.subtitleLines[0]}</span>
+                            <span className="block">{pkg.subtitleLines[1]}</span>
                           </div>
                         </button>
                       );
@@ -849,9 +849,6 @@ export function LandingPage() {
                       }}
                       className="w-full bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[1.5px] focus:border-[#111111] focus:bg-white px-3.5 py-2.5 text-base text-[#111111] outline-none transition-colors"
                     />
-                    <p className="mt-1 text-xs text-[#737373]">
-                      Hệ thống tự động gửi liên kết phòng thu âm &amp; tải file về email này ngay sau khi thanh toán.
-                    </p>
                     {errors.email && (
                       <p className="mt-1 text-xs font-medium text-[#C81E1E]" role="alert">
                         {errors.email}
@@ -955,8 +952,13 @@ export function LandingPage() {
                       </span>
                       <ArrowRight className="w-4 h-4 shrink-0" />
                     </button>
-                    <p className="mt-2.5 text-center text-xs text-[#737373]">
-                      Hoàn tiền 100% trong 24h nếu 3 mẫu duyệt chưa hài lòng.
+                    <p className="mt-2.5 text-center leading-snug">
+                      <span className="block text-sm font-bold text-[#111111]">
+                        Cam kết hoàn tiền 100%
+                      </span>
+                      <span className="block text-xs text-[#737373] mt-0.5">
+                        trong 24h nếu 3 mẫu duyệt chưa hài lòng.
+                      </span>
                     </p>
                   </div>
                 </form>
