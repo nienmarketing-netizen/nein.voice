@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,11 @@ import { BRAND_NAME, SUPPORT_EMAIL, SUPPORT_ZALO_URL } from '../config';
 import { ProtectedScriptViewer } from '../components/ProtectedScriptViewer';
 import { VoiceUploader } from '../components/VoiceUploader';
 import { verifyUploadToken, VerifyTokenResponse } from '../utils/api';
+import {
+  PREVIEW_STUDIO_ORDER,
+  PREVIEW_STUDIO_TOKEN,
+  shouldUseUnlockedStudioPreview,
+} from '../utils/previewHost';
 import { trackEvent } from '../utils/tracking';
 
 const SELF_RECORD_RULES = [
@@ -45,15 +50,29 @@ const SELF_RECORD_RULES = [
   },
 ];
 
-export function UploadPage() {
+interface UploadPageProps {
+  previewUnlocked?: boolean;
+}
+
+export function UploadPage({ previewUnlocked = false }: UploadPageProps) {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
+
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+  const isPreviewUnlocked = shouldUseUnlockedStudioPreview(
+    hostname,
+    location.search,
+    previewUnlocked
+  );
 
   const orderParam = (searchParams.get('order') || '').trim().toUpperCase();
   const tokenParam = (searchParams.get('token') || '').trim();
 
-  const [loading, setLoading] = useState(true);
-  const [authData, setAuthData] = useState<VerifyTokenResponse | null>(null);
+  const [loading, setLoading] = useState(!isPreviewUnlocked);
+  const [authData, setAuthData] = useState<VerifyTokenResponse | null>(
+    isPreviewUnlocked ? { ok: true, valid: true, order: PREVIEW_STUDIO_ORDER } : null
+  );
   const [guideTab, setGuideTab] = useState<'SELF_RECORD' | 'EXISTING_MEDIA'>('SELF_RECORD');
   const [guideOpen, setGuideOpen] = useState(true);
   const [copiedDeviceLink, setCopiedDeviceLink] = useState(false);
@@ -94,6 +113,12 @@ export function UploadPage() {
   }, [orderParam]);
 
   useEffect(() => {
+    if (isPreviewUnlocked) {
+      setAuthData({ ok: true, valid: true, order: PREVIEW_STUDIO_ORDER });
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
     const verify = async () => {
       setLoading(true);
@@ -124,7 +149,7 @@ export function UploadPage() {
     return () => {
       cancelled = true;
     };
-  }, [orderParam, tokenParam]);
+  }, [isPreviewUnlocked, orderParam, tokenParam]);
 
   const showProtectionNotice = useCallback(() => {
     setProtectionToast(true);
@@ -193,7 +218,7 @@ export function UploadPage() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#E5E5E5]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
           <Link
-            to="/"
+            to={isPreviewUnlocked ? '/?view=landing' : '/'}
             className="font-display-editorial text-2xl sm:text-3xl text-[#111111] whitespace-nowrap shrink-0"
           >
             {BRAND_NAME}
@@ -537,7 +562,7 @@ export function UploadPage() {
             {/* BLOCK 3: Multi-File Voice / Video Uploader */}
             <VoiceUploader
               orderCode={authData.order.orderCode}
-              token={tokenParam}
+              token={isPreviewUnlocked ? PREVIEW_STUDIO_TOKEN : tokenParam}
               customerName={authData.order.fullName}
               previouslyUploadedFiles={uploadedFiles}
               onUploadCompleted={(newFiles) => {

@@ -1,10 +1,18 @@
 import { DEMO_MODE, PackageId, PACKAGES } from '../config';
 import {
+  isCurrentHostAiStudioPreview,
+  PREVIEW_STUDIO_TOKEN,
+} from './previewHost';
+import {
   AttributionParams,
   generateOrderCode,
   maskPhoneNumber,
   normalizeVietnamesePhone,
 } from './voiceLabLogic';
+
+function isPreviewStudioSession(token: string): boolean {
+  return isCurrentHostAiStudioPreview() && token === PREVIEW_STUDIO_TOKEN;
+}
 
 export type OrderStatus = 'PENDING' | 'PAID' | 'UPLOADED';
 
@@ -414,7 +422,7 @@ export async function initDriveUpload(params: {
   mimeType: string;
   fileSize: number;
 }): Promise<InitDriveUploadResponse> {
-  if (DEMO_MODE) {
+  if (DEMO_MODE || isPreviewStudioSession(params.token)) {
     return {
       ok: true,
       uploadUrl: `demo://drive-upload/${encodeURIComponent(params.fileName)}`,
@@ -511,7 +519,7 @@ export async function uploadFileBase64Fallback(params: {
   const base64Data = await fileToBase64(params.file);
   params.onProgress(55);
 
-  if (DEMO_MODE) {
+  if (DEMO_MODE || isPreviewStudioSession(params.token)) {
     await new Promise((r) => setTimeout(r, 200));
     params.onProgress(100);
     return { ok: true };
@@ -535,7 +543,7 @@ export async function uploadFileBase64Fallback(params: {
 export async function completeUpload(
   req: CompleteUploadRequest
 ): Promise<{ ok: boolean; error?: string }> {
-  if (DEMO_MODE) {
+  if (DEMO_MODE || isPreviewStudioSession(req.token)) {
     await new Promise((r) => setTimeout(r, 250));
     const store = readDemoStore();
     const record = store[req.orderCode];
