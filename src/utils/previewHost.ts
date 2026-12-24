@@ -42,12 +42,21 @@ export function isCurrentHostAiStudioPreview(): boolean {
   return isAiStudioPreviewHostname(window.location.hostname || '');
 }
 
-export function shouldRenderLandingAtRoot(hostname: string, search: string): boolean {
+export type RootPreviewMode = 'landing' | 'upload' | 'seo';
+
+export function resolveRootPreviewMode(hostname: string, search: string): RootPreviewMode {
   if (!isAiStudioPreviewHostname(hostname)) {
-    return true;
+    return 'landing';
   }
   const params = new URLSearchParams(search || '');
-  return params.get('view') === 'landing';
+  const view = (params.get('view') || '').trim().toLowerCase();
+  if (view === 'landing') return 'landing';
+  if (view === 'upload') return 'upload';
+  return 'seo';
+}
+
+export function shouldRenderLandingAtRoot(hostname: string, search: string): boolean {
+  return resolveRootPreviewMode(hostname, search) === 'landing';
 }
 
 export function shouldUseUnlockedStudioPreview(

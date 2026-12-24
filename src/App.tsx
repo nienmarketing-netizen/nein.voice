@@ -1,15 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
+import { SocialMetaPreviewPage } from './pages/SocialMetaPreviewPage';
 import { UploadPage } from './pages/UploadPage';
-import { shouldRenderLandingAtRoot } from './utils/previewHost';
+import { resolveRootPreviewMode } from './utils/previewHost';
 
 function RootEntry() {
   const location = useLocation();
   const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
-  if (shouldRenderLandingAtRoot(hostname, location.search)) {
+  const mode = resolveRootPreviewMode(hostname, location.search);
+  if (mode === 'landing') {
     return <LandingPage />;
   }
-  return <UploadPage previewUnlocked />;
+  if (mode === 'upload') {
+    return <UploadPage previewUnlocked />;
+  }
+  return <SocialMetaPreviewPage />;
 }
 
 export default function App() {
