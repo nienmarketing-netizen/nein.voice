@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import authGoogleHandler, {
   STUDIO_COOKIE_NAME,
+  signStudioSessionToken,
   verifyStudioSessionToken,
 } from '../auth-google.js';
 import { ApiResponse } from './serverUtils.js';
@@ -289,5 +290,211 @@ test('/api/auth-google rejects wrong audience and expired tokens with 401', asyn
   } finally {
     globalThis.fetch = originalFetch;
     delete process.env.GOOGLE_CLIENT_ID;
+  }
+});
+
+test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, revocation clear, GAS failure/timeout fallback, and admin fast-path', async () => {
+  const originalFetch = globalThis.fetch;
+  process.env.STUDIO_SESSION_SECRET = 'super-secret-studio-signing-key-2026';
+  process.env.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/test/exec';
+  process.env.APPS_SCRIPT_SHARED_SECRET = 'shared-secret';
+  process.env.STUDIO_GET_LOOKUP_TIMEOUT_MS = '80';
+
+  let gasFetchMode: 'fresh' | 'revoked' | 'ok_false' | 'network_error' | 'timeout' = 'fresh';
+  let gasCallCount = 0;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (!url.includes('script.google.com')) {
+      throw new Error(`Unexpected fetch: ${url}`);
+    }
+    gasCallCount += 1;
+
+    if (gasFetchMode === 'network_error') {
+      throw new Error('ECONNRESET');
+    }
+
+    if (gasFetchMode === 'timeout') {
+      return await new Promise<Response>((_, reject) => {
+        const signal = init?.signal;
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            reject(new Error('Aborted'));
+          });
+        }
+      });
+    }
+
+    if (gasFetchMode === 'ok_false') {
+      return new Response(JSON.stringify({ ok: false, error: 'GAS busy' }), { status: 200 });
+    }
+
+    if (gasFetchMode === 'revoked') {
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          found: true,
+          valid: false,
+          reason: 'unpaid',
+          order: { orderCode: 'VC901234', status: 'PENDING' },
+        }),
+        { status: 200 }
+      );
+    }
+
+    // fresh
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        found: true,
+        valid: true,
+        reason: 'ok',
+        order: {
+          orderCode: 'VC901234',
+          clientId: 'vc901234_refreshed_client',
+          fullName: 'Nguyễn Minh Anh Mới',
+          email: 'khach@example.com',
+          packageName: 'Thanh toán trọn gói 1 lần',
+          amount: 1368000,
+          status: 'DELIVERED',
+          usedMinutes: 42.5,
+        },
+      }),
+      { status: 200 }
+    );
+  }) as typeof fetch;
+
+  try {
+    const staleCustomerToken = signStudioSessionToken({
+      email: 'khach@example.com',
+      fullName: 'Nguyễn Minh Anh',
+      avatarUrl: 'https://lh3.googleusercontent.com/a/user-avatar',
+      orderCode: 'VC901234',
+      clientId: 'vc901234_old',
+      packageName: 'Đặt cọc duyệt mẫu',
+      packageTier: 'CO_BAN',
+      status: 'TRAINING',
+      usedMinutes: 10,
+      isAdmin: false,
+      exp: Date.now() + 60_000,
+    });
+    const customerCookie = `${STUDIO_COOKIE_NAME}=${encodeURIComponent(staleCustomerToken)}`;
+
+    // Branch 1: Fresh data sync + rotate Set-Cookie
+    gasFetchMode = 'fresh';
+    const freshRes = createMockRes();
+    await authGoogleHandler(
+      { method: 'GET', headers: { cookie: customerCookie } },
+      freshRes.res
+    );
+    assert.equal(freshRes.getStatus(), 200);
+    assert.equal(freshRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(freshRes.getBody().ok, true);
+    assert.equal(freshRes.getBody().authenticated, true);
+    assert.equal(freshRes.getBody().staleFallback, undefined);
+
+    const freshSession = freshRes.getBody().session as Record<string, unknown>;
+    assert.equal(freshSession.usedMinutes, 42.5);
+    assert.equal(freshSession.status, 'DELIVERED');
+    assert.equal(freshSession.packageTier, 'TRON_GOI');
+    assert.equal(freshSession.clientId, 'vc901234_refreshed_client');
+    assert.equal(freshSession.fullName, 'Nguyễn Minh Anh Mới');
+
+    const rotatedCookie = String(freshRes.getHeaders()['set-cookie'] || '');
+    assert.ok(rotatedCookie.includes(`${STUDIO_COOKIE_NAME}=`));
+    assert.ok(rotatedCookie.includes('Max-Age=1209600'));
+    assert.notEqual(freshSession.signedToken, staleCustomerToken);
+    const verifiedRotated = verifyStudioSessionToken(String(freshSession.signedToken));
+    assert.ok(verifiedRotated);
+    assert.equal(verifiedRotated.usedMinutes, 42.5);
+    assert.equal(verifiedRotated.status, 'DELIVERED');
+
+    // Branch 2: Order no longer valid -> clear cookie + authenticated: false
+    gasFetchMode = 'revoked';
+    const revokedRes = createMockRes();
+    await authGoogleHandler(
+      { method: 'GET', headers: { cookie: customerCookie } },
+      revokedRes.res
+    );
+    assert.equal(revokedRes.getStatus(), 200);
+    assert.equal(revokedRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(revokedRes.getBody().ok, true);
+    assert.equal(revokedRes.getBody().authenticated, false);
+    assert.ok(String(revokedRes.getHeaders()['set-cookie'] || '').includes('Max-Age=0'));
+
+    // Branch 3a: Apps Script returns ok: false -> safe fallback to cookie with staleFallback: true
+    gasFetchMode = 'ok_false';
+    const okFalseRes = createMockRes();
+    await authGoogleHandler(
+      { method: 'GET', headers: { cookie: customerCookie } },
+      okFalseRes.res
+    );
+    assert.equal(okFalseRes.getStatus(), 200);
+    assert.equal(okFalseRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(okFalseRes.getBody().authenticated, true);
+    assert.equal(okFalseRes.getBody().staleFallback, true);
+    assert.equal((okFalseRes.getBody().session as Record<string, unknown>).usedMinutes, 10);
+    assert.equal(okFalseRes.getHeaders()['set-cookie'], undefined);
+
+    // Branch 3b: Network error -> safe fallback to cookie with staleFallback: true
+    gasFetchMode = 'network_error';
+    const netErrRes = createMockRes();
+    await authGoogleHandler(
+      { method: 'GET', headers: { cookie: customerCookie } },
+      netErrRes.res
+    );
+    assert.equal(netErrRes.getStatus(), 200);
+    assert.equal(netErrRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(netErrRes.getBody().authenticated, true);
+    assert.equal(netErrRes.getBody().staleFallback, true);
+    assert.equal((netErrRes.getBody().session as Record<string, unknown>).status, 'TRAINING');
+
+    // Branch 3c: Timeout -> safe fallback to cookie with staleFallback: true
+    gasFetchMode = 'timeout';
+    const timeoutRes = createMockRes();
+    await authGoogleHandler(
+      { method: 'GET', headers: { cookie: customerCookie } },
+      timeoutRes.res
+    );
+    assert.equal(timeoutRes.getStatus(), 200);
+    assert.equal(timeoutRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(timeoutRes.getBody().authenticated, true);
+    assert.equal(timeoutRes.getBody().staleFallback, true);
+
+    // Branch 4: Admin fast-path -> skips Apps Script completely
+    const callsBeforeAdmin = gasCallCount;
+    const adminToken = signStudioSessionToken({
+      email: 'nien.marketing@gmail.com',
+      fullName: 'Trần Tất Niên',
+      avatarUrl: 'https://lh3.googleusercontent.com/a/admin-avatar',
+      orderCode: 'ADMIN',
+      clientId: 'admin_studio',
+      packageName: 'Quản trị viên · Trọn gói',
+      packageTier: 'TRON_GOI',
+      status: 'DELIVERED',
+      usedMinutes: 0,
+      isAdmin: true,
+      exp: Date.now() + 60_000,
+    });
+    const adminRes = createMockRes();
+    await authGoogleHandler(
+      {
+        method: 'GET',
+        headers: { cookie: `${STUDIO_COOKIE_NAME}=${encodeURIComponent(adminToken)}` },
+      },
+      adminRes.res
+    );
+    assert.equal(adminRes.getStatus(), 200);
+    assert.equal(adminRes.getHeaders()['cache-control'], 'no-store, private');
+    assert.equal(adminRes.getBody().authenticated, true);
+    assert.equal(adminRes.getBody().staleFallback, undefined);
+    assert.equal((adminRes.getBody().session as Record<string, unknown>).isAdmin, true);
+    assert.equal(gasCallCount, callsBeforeAdmin, 'Admin fast-path must not call Apps Script');
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.STUDIO_SESSION_SECRET;
+    delete process.env.APPS_SCRIPT_URL;
+    delete process.env.APPS_SCRIPT_SHARED_SECRET;
+    delete process.env.STUDIO_GET_LOOKUP_TIMEOUT_MS;
   }
 });

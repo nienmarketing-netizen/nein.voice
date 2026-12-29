@@ -219,6 +219,7 @@ export function StudioLoginGate({
 
   // Initialize and render official Google Sign-In button when visible
   useEffect(() => {
+    if (verifying) return;
     if (!googleClientId || !gsiReady || unauthorized || syncPending) return;
     const container = googleBtnRef.current;
     const gsi = window.google?.accounts?.id;
@@ -245,7 +246,7 @@ export function StudioLoginGate({
       width: targetWidth,
       locale: 'vi',
     });
-  }, [googleClientId, gsiReady, unauthorized, syncPending, handleGoogleCredential]);
+  }, [googleClientId, gsiReady, verifying, unauthorized, syncPending, handleGoogleCredential]);
 
   const handleSwitchGoogleAccount = () => {
     try {

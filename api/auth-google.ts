@@ -10,6 +10,7 @@ import {
 
 export const STUDIO_COOKIE_NAME = 'nein_studio_session';
 export const STUDIO_SESSION_TTL_SECONDS = 14 * 24 * 60 * 60; // 14 days
+export const STUDIO_GET_LOOKUP_TIMEOUT_MS = 4500;
 
 const ALLOWED_ORDER_STATUSES = new Set(['PAID', 'UPLOADED', 'TRAINING', 'DELIVERED']);
 
@@ -221,11 +222,21 @@ interface GasLookupOrder {
   usedMinutes?: number;
 }
 
+function getLookupTimeoutMs(): number {
+  const envRaw = Number(process.env.STUDIO_GET_LOOKUP_TIMEOUT_MS || '');
+  if (Number.isFinite(envRaw) && envRaw >= 50 && envRaw <= 15000) {
+    return envRaw;
+  }
+  return STUDIO_GET_LOOKUP_TIMEOUT_MS;
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const method = String(req.method || '').toUpperCase();
 
-  // 1. GET /api/auth-google — restore session from HttpOnly cookie
+  // 1. GET /api/auth-google — restore & refresh session from HttpOnly cookie
   if (method === 'GET') {
+    res.setHeader?.('Cache-Control', 'no-store, private');
+
     const cookieHeader = getHeader(req, 'cookie');
     const cookieToken = extractCookieValue(cookieHeader, STUDIO_COOKIE_NAME);
     if (!cookieToken) {
@@ -240,10 +251,100 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
 
+    // Admin fast-path: return directly from signed cookie
+    if (payload.isAdmin) {
+      res.status(200).json({
+        ok: true,
+        authenticated: true,
+        session: toClientSession(payload, cookieToken),
+      });
+      return;
+    }
+
+    // Non-admin: refresh latest usedMinutes, status, and packageTier from Apps Script (with 4.5s timeout)
+    let gasRes: Record<string, unknown>;
+    try {
+      gasRes = await callAppsScriptGet(
+        {
+          action: 'lookup_by_email',
+          email: payload.email,
+        },
+        { timeoutMs: getLookupTimeoutMs() }
+      );
+    } catch {
+      res.status(200).json({
+        ok: true,
+        authenticated: true,
+        staleFallback: true,
+        session: toClientSession(payload, cookieToken),
+      });
+      return;
+    }
+
+    if (gasRes.ok !== true) {
+      res.status(200).json({
+        ok: true,
+        authenticated: true,
+        staleFallback: true,
+        session: toClientSession(payload, cookieToken),
+      });
+      return;
+    }
+
+    const found = gasRes.found === true;
+    const gasValid = gasRes.valid !== false;
+    const gasReason = String(gasRes.reason || '').trim().toLowerCase();
+    const rawOrder =
+      gasRes.order && typeof gasRes.order === 'object'
+        ? (gasRes.order as GasLookupOrder)
+        : null;
+
+    const orderStatus = String(rawOrder?.status || '').trim().toUpperCase();
+    const isAuthorizedOrder =
+      found &&
+      Boolean(rawOrder) &&
+      gasValid &&
+      gasReason !== 'unpaid' &&
+      ALLOWED_ORDER_STATUSES.has(orderStatus);
+
+    if (!isAuthorizedOrder || !rawOrder) {
+      res.setHeader?.('Set-Cookie', buildClearSessionCookie());
+      res.status(200).json({ ok: true, authenticated: false });
+      return;
+    }
+
+    const orderCode =
+      String(rawOrder.orderCode || '').trim().toUpperCase() || payload.orderCode || 'STUDIO';
+    const clientId = String(rawOrder.clientId ?? payload.clientId ?? '').trim();
+    const packageName =
+      String(rawOrder.packageName || '').trim() || payload.packageName || 'Đặt cọc duyệt mẫu';
+    const amount =
+      typeof rawOrder.amount === 'number' ? rawOrder.amount : Number(rawOrder.amount || 0);
+    const usedMinutes =
+      typeof rawOrder.usedMinutes === 'number' && Number.isFinite(rawOrder.usedMinutes)
+        ? Math.max(0, rawOrder.usedMinutes)
+        : Math.max(0, Number(rawOrder.usedMinutes || 0) || 0);
+
+    const refreshedPayload: StudioSessionPayload = {
+      email: payload.email,
+      fullName: String(rawOrder.fullName || '').trim() || payload.fullName,
+      avatarUrl: payload.avatarUrl,
+      orderCode,
+      clientId,
+      packageName,
+      packageTier: inferTier(packageName, amount),
+      status: orderStatus as AuthStudioStatus,
+      usedMinutes,
+      isAdmin: false,
+      exp: Date.now() + STUDIO_SESSION_TTL_SECONDS * 1000,
+    };
+
+    const refreshedToken = signStudioSessionToken(refreshedPayload);
+    res.setHeader?.('Set-Cookie', buildSessionCookie(refreshedToken));
     res.status(200).json({
       ok: true,
       authenticated: true,
-      session: toClientSession(payload, cookieToken),
+      session: toClientSession(refreshedPayload, refreshedToken),
     });
     return;
   }

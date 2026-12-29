@@ -82,24 +82,14 @@ export function ExportDock({
           )}
         </div>
 
-        {/* Right: Hairline .SRT + Red Split Button "Xuất Audio" (defaults to Bundle) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            disabled={!canExport}
-            onClick={onExportSrt}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 border border-[#E5E5E5] hover:border-[#111111] bg-white disabled:opacity-45 disabled:hover:border-[#E5E5E5] disabled:cursor-not-allowed text-[#111111] text-xs font-medium px-3.5 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span>Tải phụ đề .SRT</span>
-          </button>
-
-          <div ref={menuContainerRef} className="relative flex-1 sm:flex-initial flex">
+        {/* Right: Single Primary Red Split Button for 1-Click .ZIP Bundle + Format Menu */}
+        <div className="flex items-center justify-end shrink-0">
+          <div ref={menuContainerRef} className="relative w-full sm:w-auto flex">
             <button
               type="button"
               disabled={!canExport}
               onClick={onExportBundle}
-              title="Tải ngay trọn bộ .WAV + .MP3 + .SRT"
+              title="Tải ngay 1 file .ZIP gồm .WAV 48kHz + .MP3 192kbps + .SRT chuẩn CapCut"
               className="flex-1 inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] disabled:bg-[#E5E5E5] disabled:text-[#737373] disabled:cursor-not-allowed text-white text-xs font-semibold px-4 py-2 rounded-l-md transition-colors cursor-pointer whitespace-nowrap"
             >
               {isExporting ? (
@@ -107,7 +97,8 @@ export function ExportDock({
               ) : (
                 <Download className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span>Xuất Audio</span>
+              <span className="hidden sm:inline">Tải trọn bộ (.WAV · .MP3 · .SRT)</span>
+              <span className="sm:hidden">Tải trọn bộ</span>
             </button>
 
             <button
@@ -116,7 +107,7 @@ export function ExportDock({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              aria-label="Chọn định dạng xuất Audio"
+              aria-label="Chọn định dạng tải xuống"
               className="inline-flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] disabled:bg-[#E5E5E5] disabled:text-[#737373] disabled:cursor-not-allowed text-white border-l border-white/25 px-2.5 py-2 rounded-r-md transition-colors cursor-pointer shrink-0"
             >
               <ChevronUp
@@ -129,8 +120,8 @@ export function ExportDock({
             {menuOpen && canExport && (
               <div
                 role="menu"
-                aria-label="Tùy chọn định dạng xuất"
-                className="absolute right-0 bottom-full mb-2 w-60 bg-white border border-[#E5E5E5] rounded-md py-1.5 z-50"
+                aria-label="Tùy chọn định dạng tải xuống"
+                className="absolute right-0 bottom-full mb-2 w-72 bg-white border border-[#E5E5E5] rounded-md py-1.5 z-50"
               >
                 <button
                   type="button"
@@ -143,8 +134,8 @@ export function ExportDock({
                 >
                   <PackageCheck className="w-4 h-4 text-[#C81E1E] shrink-0" />
                   <div>
-                    <div className="font-semibold">Trọn bộ (.WAV + .MP3 + .SRT)</div>
-                    <div className="text-[11px] text-[#737373]">Mặc định · Đủ bộ cho CapCut</div>
+                    <div className="font-semibold">Tải trọn bộ (.ZIP gồm .WAV + .MP3 + .SRT)</div>
+                    <div className="text-[11px] text-[#737373]">1 chạm · Kéo thẳng vào CapCut</div>
                   </div>
                 </button>
 
@@ -161,8 +152,8 @@ export function ExportDock({
                 >
                   <FileAudio className="w-4 h-4 text-[#737373] shrink-0" />
                   <div>
-                    <div className="font-medium">Tải riêng .WAV</div>
-                    <div className="text-[11px] text-[#737373]">48kHz PCM chuẩn phòng thu</div>
+                    <div className="font-medium">Tải riêng .WAV (48kHz)</div>
+                    <div className="text-[11px] text-[#737373]">PCM 16-bit chuẩn phòng thu</div>
                   </div>
                 </button>
 
@@ -177,10 +168,24 @@ export function ExportDock({
                 >
                   <Download className="w-4 h-4 text-[#737373] shrink-0" />
                   <div>
-                    <div className="font-medium">Tải riêng .MP3</div>
-                    <div className="text-[11px] text-[#737373]">
-                      {isSimulatedMode ? 'Bản mẫu MVP chờ GPU Modal' : 'Nhẹ, gửi nhanh qua Zalo'}
-                    </div>
+                    <div className="font-medium">Tải riêng .MP3 (192kbps)</div>
+                    <div className="text-[11px] text-[#737373]">Nhẹ, gửi nhanh qua Zalo &amp; CapCut</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onExportSrt();
+                  }}
+                  className="w-full px-3.5 py-2 text-left text-xs text-[#111111] hover:bg-[#F5F5F5] flex items-center gap-2.5 cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 text-[#737373] shrink-0" />
+                  <div>
+                    <div className="font-medium">Tải riêng phụ đề .SRT</div>
+                    <div className="text-[11px] text-[#737373]">UTF-8 BOM khớp từng câu dựng</div>
                   </div>
                 </button>
               </div>

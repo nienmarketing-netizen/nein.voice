@@ -27,8 +27,11 @@ import {
   PREVIEW_STUDIO_TOKEN,
 } from '../utils/previewHost';
 import {
+  createUncompressedZipBlob,
+  encodePcm16MonoMp3,
+  encodePcm16MonoWav,
   isStudioApiConnected,
-  mergeSentenceWavsToBlob,
+  mergeSentenceAudioToPcm16,
   synthesizeSentence,
   triggerBlobDownload,
 } from './studioEngine';
@@ -685,8 +688,9 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
       const blobs = readySentences
         .map((item) => item.audioBlob)
         .filter((blob): blob is Blob => Boolean(blob));
-      const merged = await mergeSentenceWavsToBlob(blobs, pauseMs);
-      triggerBlobDownload(merged, `${buildFilePrefix()}_48khz.wav`);
+      const { sampleRate, samples } = await mergeSentenceAudioToPcm16(blobs, pauseMs);
+      const wavBlob = encodePcm16MonoWav(samples, sampleRate);
+      triggerBlobDownload(wavBlob, `${buildFilePrefix()}_48khz.wav`);
       showToast(
         apiConnected
           ? 'Đã tải file .WAV 48kHz chuẩn phòng thu.'
@@ -706,19 +710,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
       const blobs = readySentences
         .map((item) => item.audioBlob)
         .filter((blob): blob is Blob => Boolean(blob));
-      const merged = await mergeSentenceWavsToBlob(blobs, pauseMs);
-      const mp3CompatibleBlob = new Blob([await merged.arrayBuffer()], {
-        type: apiConnected ? 'audio/mpeg' : 'audio/wav',
-      });
-      triggerBlobDownload(
-        mp3CompatibleBlob,
-        `${buildFilePrefix()}${apiConnected ? '' : '_mvp_preview'}.mp3`
-      );
-      showToast(
-        apiConnected
-          ? 'Đã tải file .MP3 thành công.'
-          : 'Đã tải file âm thanh mẫu .MP3 (chế độ mô phỏng MVP chờ GPU Modal).'
-      );
+      const { sampleRate, samples } = await mergeSentenceAudioToPcm16(blobs, pauseMs);
+      const mp3Blob = await encodePcm16MonoMp3(samples, sampleRate, 192);
+      triggerBlobDownload(mp3Blob, `${buildFilePrefix()}_192kbps.mp3`);
+      showToast('Đã tải file .MP3 (192kbps) thành công.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Lỗi khi xuất file .MP3.');
     } finally {
@@ -746,35 +741,32 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
       const blobs = readySentences
         .map((item) => item.audioBlob)
         .filter((blob): blob is Blob => Boolean(blob));
-      const mergedWav = await mergeSentenceWavsToBlob(blobs, pauseMs);
       const prefix = buildFilePrefix();
 
-      triggerBlobDownload(mergedWav, `${prefix}_48khz.wav`);
-
-      const mp3Buffer = await mergedWav.arrayBuffer();
-      window.setTimeout(() => {
-        const mp3Blob = new Blob([mp3Buffer], {
-          type: apiConnected ? 'audio/mpeg' : 'audio/wav',
-        });
-        triggerBlobDownload(mp3Blob, `${prefix}${apiConnected ? '' : '_mvp_preview'}.mp3`);
-      }, 220);
+      // Merge PCM16 once and reuse for both .WAV and .MP3
+      const { sampleRate, samples } = await mergeSentenceAudioToPcm16(blobs, pauseMs);
+      const wavBlob = encodePcm16MonoWav(samples, sampleRate);
+      const mp3Blob = await encodePcm16MonoMp3(samples, sampleRate, 192);
 
       const srtContent = buildSrtContent(
         readySentences.map((item) => ({ text: item.text, durationSec: item.durationSec })),
         pauseMs
       );
-      window.setTimeout(() => {
-        const srtBlob = new Blob([`\uFEFF${srtContent}`], {
-          type: 'text/plain;charset=utf-8',
-        });
-        triggerBlobDownload(srtBlob, `${prefix}_capcut.srt`);
-      }, 440);
+      const srtBytes = new TextEncoder().encode(`\uFEFF${srtContent}`);
 
-      showToast(
-        apiConnected
-          ? 'Đã xuất trọn bộ .WAV + .MP3 + .SRT chuẩn CapCut.'
-          : 'Đã xuất trọn bộ .WAV + .MP3 (mẫu MVP) + .SRT chuẩn CapCut.'
-      );
+      const [wavBuffer, mp3Buffer] = await Promise.all([
+        wavBlob.arrayBuffer(),
+        mp3Blob.arrayBuffer(),
+      ]);
+
+      const zipBlob = createUncompressedZipBlob([
+        { name: `${prefix}_48khz.wav`, data: new Uint8Array(wavBuffer) },
+        { name: `${prefix}_192kbps.mp3`, data: new Uint8Array(mp3Buffer) },
+        { name: `${prefix}_capcut.srt`, data: srtBytes },
+      ]);
+
+      triggerBlobDownload(zipBlob, `${prefix}_capcut_bundle.zip`);
+      showToast('Đã tải trọn bộ .ZIP gồm .WAV + .MP3 + .SRT chuẩn CapCut.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Lỗi khi xuất trọn bộ file.');
     } finally {

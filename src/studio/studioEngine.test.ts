@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createUncompressedZipBlob,
+  encodePcm16MonoMp3,
+  encodePcm16MonoWav,
+  mergeSentenceAudioToPcm16,
+} from './studioEngine';
+
+function createSineWavePcm16(durationSec: number, sampleRate = 48_000, freqHz = 220): Int16Array {
+  const length = Math.round(durationSec * sampleRate);
+  const samples = new Int16Array(length);
+  for (let i = 0; i < length; i++) {
+    samples[i] = Math.round(Math.sin((2 * Math.PI * freqHz * i) / sampleRate) * 0.3 * 32767);
+  }
+  return samples;
+}
+
+function findBytes(haystack: Uint8Array, needle: Uint8Array): number {
+  outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
+test('encodePcm16MonoMp3 produces real MPEG MP3 bytes (valid frame sync, non-empty, not RIFF)', async () => {
+  const pcm = createSineWavePcm16(0.5, 48_000, 220);
+  const mp3Blob = await encodePcm16MonoMp3(pcm, 48_000, 192);
+
+  assert.equal(mp3Blob.type, 'audio/mpeg');
+  const bytes = new Uint8Array(await mp3Blob.arrayBuffer());
+  assert.ok(bytes.length > 1000, `Expected non-trivial MP3 size, got ${bytes.length} bytes`);
+
+  // Must NEVER be a renamed RIFF/WAVE file
+  const headerAscii = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+  assert.notEqual(headerAscii, 'RIFF');
+
+  // Verify valid MPEG audio frame sync (11-bit sync word: 0xFF followed by top 3 bits 111)
+  let hasValidFrameSync = false;
+  for (let i = 0; i < bytes.length - 1; i++) {
+    if (bytes[i] === 0xff && (bytes[i + 1] & 0xe0) === 0xe0) {
+      hasValidFrameSync = true;
+      break;
+    }
+  }
+  assert.equal(hasValidFrameSync, true, 'Expected at least one valid MPEG frame sync header');
+});
+
+test('mergeSentenceAudioToPcm16 and createUncompressedZipBlob package WAV + MP3 + SRT in valid PKZIP archive', async () => {
+  const seg1 = createSineWavePcm16(0.2, 48_000, 200);
+  const seg2 = createSineWavePcm16(0.25, 48_000, 260);
+  const wav1 = encodePcm16MonoWav(seg1, 48_000);
+  const wav2 = encodePcm16MonoWav(seg2, 48_000);
+
+  const pauseMs = 400;
+  const merged = await mergeSentenceAudioToPcm16([wav1, wav2], pauseMs);
+  assert.equal(merged.sampleRate, 48_000);
+  const expectedPauseSamples = Math.round((pauseMs / 1000) * 48_000);
+  assert.equal(merged.samples.length, seg1.length + expectedPauseSamples + seg2.length);
+
+  const fullWavBlob = encodePcm16MonoWav(merged.samples, merged.sampleRate);
+  const fullMp3Blob = await encodePcm16MonoMp3(merged.samples, merged.sampleRate, 192);
+  const srtBytes = new TextEncoder().encode(
+    '\uFEFF1\n00:00:00,000 --> 00:00:00,200\nXin chào nein. Voice.\n'
+  );
+
+  const wavName = 'nein_voice_vc849201_48khz.wav';
+  const mp3Name = 'nein_voice_vc849201_192kbps.mp3';
+  const srtName = 'nein_voice_vc849201_capcut.srt';
+
+  const zipBlob = createUncompressedZipBlob([
+    { name: wavName, data: new Uint8Array(await fullWavBlob.arrayBuffer()) },
+    { name: mp3Name, data: new Uint8Array(await fullMp3Blob.arrayBuffer()) },
+    { name: srtName, data: srtBytes },
+  ]);
+
+  assert.equal(zipBlob.type, 'application/zip');
+  const zipBytes = new Uint8Array(await zipBlob.arrayBuffer());
+  const view = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+
+  // Starts with Local File Header signature PK\x03\x04
+  assert.equal(zipBytes[0], 0x50); // P
+  assert.equal(zipBytes[1], 0x4b); // K
+  assert.equal(zipBytes[2], 0x03);
+  assert.equal(zipBytes[3], 0x04);
+
+  // Contains all 3 entry filenames
+  const encoder = new TextEncoder();
+  assert.ok(findBytes(zipBytes, encoder.encode(wavName)) >= 0, 'ZIP should contain .wav entry');
+  assert.ok(findBytes(zipBytes, encoder.encode(mp3Name)) >= 0, 'ZIP should contain .mp3 entry');
+  assert.ok(findBytes(zipBytes, encoder.encode(srtName)) >= 0, 'ZIP should contain .srt entry');
+
+  // Ends with End of Central Directory (EOCD) signature PK\x05\x06 and 3 entries
+  const eocdOffset = zipBytes.length - 22;
+  assert.ok(eocdOffset > 0);
+  assert.equal(zipBytes[eocdOffset], 0x50); // P
+  assert.equal(zipBytes[eocdOffset + 1], 0x4b); // K
+  assert.equal(zipBytes[eocdOffset + 2], 0x05);
+  assert.equal(zipBytes[eocdOffset + 3], 0x06);
+  assert.equal(view.getUint16(eocdOffset + 8, true), 3);
+  assert.equal(view.getUint16(eocdOffset + 10, true), 3);
+});

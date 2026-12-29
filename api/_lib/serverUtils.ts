@@ -376,7 +376,8 @@ async function parseSafeJson(response: Response): Promise<Record<string, unknown
 }
 
 export async function callAppsScriptGet(
-  params: Record<string, string>
+  params: Record<string, string>,
+  options?: { timeoutMs?: number }
 ): Promise<Record<string, unknown>> {
   const { url, secret } = getAppsScriptConfig();
   const target = new URL(url);
@@ -389,12 +390,42 @@ export async function callAppsScriptGet(
     target.searchParams.set('secret', secret);
   }
 
-  const response = await fetch(target.toString(), {
-    method: 'GET',
-    redirect: 'follow',
-  });
+  const timeoutMs =
+    typeof options?.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : 0;
 
-  return parseSafeJson(response);
+  if (!timeoutMs) {
+    const response = await fetch(target.toString(), {
+      method: 'GET',
+      redirect: 'follow',
+    });
+    return parseSafeJson(response);
+  }
+
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    const fetchPromise = fetch(target.toString(), {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+    }).then((response) => parseSafeJson(response));
+    // Suppress late AbortError rejection if timeoutPromise settles first
+    fetchPromise.catch(() => undefined);
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error(`Apps Script request timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+    });
+
+    return await Promise.race([fetchPromise, timeoutPromise]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 export async function callAppsScriptPost(

@@ -313,9 +313,13 @@ function resampleLinear(samples: Int16Array, fromRate: number, toRate: number): 
 }
 
 /**
- * Ghép tất cả các câu .WAV đã tạo thành 1 file .WAV 48kHz hoàn chỉnh kèm khoảng nghỉ pauseMs.
+ * Ghép tất cả các câu âm thanh đã tạo thành 1 mảng PCM 16-bit mono 48kHz duy nhất
+ * kèm khoảng nghỉ pauseMs (dùng chung cho cả .WAV và .MP3).
  */
-export async function mergeSentenceWavsToBlob(blobs: Blob[], pauseMs: number): Promise<Blob> {
+export async function mergeSentenceAudioToPcm16(
+  blobs: Blob[],
+  pauseMs: number
+): Promise<{ sampleRate: number; samples: Int16Array }> {
   if (!blobs.length) {
     throw new Error('Chưa có câu âm thanh nào để ghép file.');
   }
@@ -344,7 +348,181 @@ export async function mergeSentenceWavsToBlob(blobs: Blob[], pauseMs: number): P
     }
   }
 
-  return encodePcm16MonoWav(merged, targetRate);
+  return { sampleRate: targetRate, samples: merged };
+}
+
+/**
+ * Ghép tất cả các câu .WAV đã tạo thành 1 file .WAV 48kHz hoàn chỉnh kèm khoảng nghỉ pauseMs.
+ */
+export async function mergeSentenceWavsToBlob(blobs: Blob[], pauseMs: number): Promise<Blob> {
+  const { sampleRate, samples } = await mergeSentenceAudioToPcm16(blobs, pauseMs);
+  return encodePcm16MonoWav(samples, sampleRate);
+}
+
+/**
+ * Nén mảng mẫu PCM 16-bit mono thành file .MP3 thật chuẩn audio/mpeg (192kbps mặc định)
+ * thông qua dynamic import `@breezystack/lamejs` để tách thành chunk riêng.
+ */
+export async function encodePcm16MonoMp3(
+  samples: Int16Array,
+  sampleRate = SAMPLE_RATE,
+  kbps = 192
+): Promise<Blob> {
+  const lameModule = await import('@breezystack/lamejs');
+  const Mp3EncoderCtor =
+    lameModule.Mp3Encoder ||
+    (lameModule as unknown as { default?: { Mp3Encoder?: typeof lameModule.Mp3Encoder } }).default
+      ?.Mp3Encoder;
+
+  if (!Mp3EncoderCtor) {
+    throw new Error('Không thể khởi tạo bộ nén MP3.');
+  }
+
+  const encoder = new Mp3EncoderCtor(1, sampleRate, kbps);
+  const blockSize = 1152;
+  const mp3Chunks: Uint8Array<ArrayBuffer>[] = [];
+
+  for (let i = 0; i < samples.length; i += blockSize) {
+    const chunk = samples.subarray(i, Math.min(i + blockSize, samples.length));
+    const encoded = encoder.encodeBuffer(chunk);
+    if (encoded.length > 0) {
+      mp3Chunks.push(new Uint8Array(encoded));
+    }
+  }
+
+  const tail = encoder.flush();
+  if (tail.length > 0) {
+    mp3Chunks.push(new Uint8Array(tail));
+  }
+
+  return new Blob(mp3Chunks, { type: 'audio/mpeg' });
+}
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function computeCrc32(data: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (let i = 0; i < data.length; i++) {
+    crc = CRC32_TABLE[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function getDosDateTime(date: Date): { dosTime: number; dosDate: number } {
+  const year = Math.max(1980, Math.min(2107, date.getFullYear()));
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = Math.floor(date.getSeconds() / 2);
+
+  const dosTime = (hours << 11) | (minutes << 5) | seconds;
+  const dosDate = ((year - 1980) << 9) | (month << 5) | day;
+  return { dosTime, dosDate };
+}
+
+/**
+ * Đóng gói nhiều tệp thành 1 file .ZIP chuẩn PKZIP (STORE method=0 kèm CRC32 & UTF-8 flag),
+ * tương thích 100% macOS Finder, Windows Explorer và ứng dụng Tệp trên iOS.
+ */
+export function createUncompressedZipBlob(
+  entries: Array<{ name: string; data: Uint8Array }>
+): Blob {
+  const textEncoder = new TextEncoder();
+  const { dosTime, dosDate } = getDosDateTime(new Date());
+
+  const prepared = entries.map((entry) => {
+    const cleanName = entry.name.replace(/^\/+/, '');
+    const nameBytes = textEncoder.encode(cleanName);
+    const data = entry.data;
+    const crc32 = computeCrc32(data);
+    return {
+      nameBytes,
+      data,
+      crc32,
+      localHeaderOffset: 0,
+    };
+  });
+
+  let localSectionSize = 0;
+  let centralDirectorySize = 0;
+  for (const item of prepared) {
+    item.localHeaderOffset = localSectionSize;
+    localSectionSize += 30 + item.nameBytes.length + item.data.length;
+    centralDirectorySize += 46 + item.nameBytes.length;
+  }
+
+  const eocdSize = 22;
+  const totalSize = localSectionSize + centralDirectorySize + eocdSize;
+  const outBuffer = new ArrayBuffer(totalSize);
+  const outBytes = new Uint8Array(outBuffer);
+  const view = new DataView(outBuffer);
+
+  // 1. Local file headers + raw file payloads (STORE method = 0)
+  let offset = 0;
+  for (const item of prepared) {
+    view.setUint32(offset, 0x04034b50, true); // PK\x03\x04
+    view.setUint16(offset + 4, 20, true); // Version needed to extract (2.0)
+    view.setUint16(offset + 6, 0x0800, true); // General purpose bit flag: UTF-8 filename
+    view.setUint16(offset + 8, 0, true); // Compression method: 0 (STORE)
+    view.setUint16(offset + 10, dosTime, true);
+    view.setUint16(offset + 12, dosDate, true);
+    view.setUint32(offset + 14, item.crc32, true);
+    view.setUint32(offset + 18, item.data.length, true); // Compressed size
+    view.setUint32(offset + 22, item.data.length, true); // Uncompressed size
+    view.setUint16(offset + 26, item.nameBytes.length, true);
+    view.setUint16(offset + 28, 0, true); // Extra field length
+    outBytes.set(item.nameBytes, offset + 30);
+    offset += 30 + item.nameBytes.length;
+    outBytes.set(item.data, offset);
+    offset += item.data.length;
+  }
+
+  // 2. Central directory headers
+  const centralDirOffset = offset;
+  for (const item of prepared) {
+    view.setUint32(offset, 0x02014b50, true); // PK\x01\x02
+    view.setUint16(offset + 4, 20, true); // Version made by
+    view.setUint16(offset + 6, 20, true); // Version needed to extract
+    view.setUint16(offset + 8, 0x0800, true); // General purpose bit flag: UTF-8
+    view.setUint16(offset + 10, 0, true); // Compression method: 0 (STORE)
+    view.setUint16(offset + 12, dosTime, true);
+    view.setUint16(offset + 14, dosDate, true);
+    view.setUint32(offset + 16, item.crc32, true);
+    view.setUint32(offset + 20, item.data.length, true); // Compressed size
+    view.setUint32(offset + 24, item.data.length, true); // Uncompressed size
+    view.setUint16(offset + 28, item.nameBytes.length, true);
+    view.setUint16(offset + 30, 0, true); // Extra field length
+    view.setUint16(offset + 32, 0, true); // File comment length
+    view.setUint16(offset + 34, 0, true); // Disk number start
+    view.setUint16(offset + 36, 0, true); // Internal file attributes
+    view.setUint32(offset + 38, 0, true); // External file attributes
+    view.setUint32(offset + 42, item.localHeaderOffset, true);
+    outBytes.set(item.nameBytes, offset + 46);
+    offset += 46 + item.nameBytes.length;
+  }
+
+  // 3. End of central directory record (EOCD)
+  view.setUint32(offset, 0x06054b50, true); // PK\x05\x06
+  view.setUint16(offset + 4, 0, true); // Disk number
+  view.setUint16(offset + 6, 0, true); // Disk where central directory starts
+  view.setUint16(offset + 8, prepared.length, true); // Entries on this disk
+  view.setUint16(offset + 10, prepared.length, true); // Total entries
+  view.setUint32(offset + 12, centralDirectorySize, true);
+  view.setUint32(offset + 16, centralDirOffset, true);
+  view.setUint16(offset + 20, 0, true); // Comment length
+
+  return new Blob([outBytes], { type: 'application/zip' });
 }
 
 export function triggerBlobDownload(blob: Blob, filename: string): void {
