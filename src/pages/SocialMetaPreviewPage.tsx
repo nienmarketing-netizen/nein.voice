@@ -11,6 +11,7 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
+import { BrandWordmark } from '../components/BrandWordmark';
 import {
   evaluateSeoChecklist,
   extractDomainDisplay,
@@ -90,7 +91,7 @@ export function SocialMetaPreviewPage() {
   const ogTitle =
     snapshot?.ogTitle ||
     snapshot?.title ||
-    'NEIN // VOICE — Nhân Bản Giọng Nói AI Chính Chủ Chuẩn Phòng Thu';
+    'nein. Voice — Nhân Bản Giọng Nói AI Chính Chủ Chuẩn Phòng Thu';
   const ogDescription =
     snapshot?.ogDescription ||
     snapshot?.description ||
@@ -104,14 +105,12 @@ export function SocialMetaPreviewPage() {
           <div className="flex items-center gap-3">
             <img
               src="/favicon.svg"
-              alt="NEIN // VOICE favicon"
+              alt="nein. Voice favicon"
               referrerPolicy="no-referrer"
               className="w-8 h-8 shrink-0"
             />
             <div className="flex flex-col">
-              <span className="font-display-editorial text-xl leading-none tracking-wide text-[#111111]">
-                NEIN // VOICE
-              </span>
+              <BrandWordmark className="text-[19px] text-[#111111]" />
               <span className="font-mono-tech text-[11px] uppercase tracking-widest text-[#737373] mt-0.5">
                 SEO · Social Share · Favicon Preview
               </span>
@@ -215,7 +214,7 @@ export function SocialMetaPreviewPage() {
             <div className="relative w-full aspect-[1200/630] rounded-[6px] overflow-hidden border border-[#E5E5E5] bg-[#0D0D0D]">
               <img
                 src="/og-cover.png"
-                alt={snapshot?.ogImageAlt || 'NEIN // VOICE Social Cover 1200x630'}
+                alt={snapshot?.ogImageAlt || 'nein. Voice Social Cover 1200x630'}
                 referrerPolicy="no-referrer"
                 onLoad={(e) => {
                   const img = e.currentTarget;
@@ -404,7 +403,7 @@ export function SocialMetaPreviewPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-[13px] font-medium text-[#202124] leading-tight truncate">
-                      {snapshot?.ogSiteName || 'NEIN // VOICE'}
+                      {snapshot?.ogSiteName || 'nein. Voice'}
                     </div>
                     <div className="text-[12px] text-[#4D5156] leading-tight truncate">
                       https://{domain}
@@ -525,7 +524,7 @@ export function SocialMetaPreviewPage() {
                     />
                   </div>
                   <span className="text-[12px] font-medium text-white tracking-tight">
-                    NEIN VOICE
+                    nein. Voice
                   </span>
                 </div>
               </div>

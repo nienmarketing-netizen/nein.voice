@@ -177,7 +177,7 @@ function SlideVisualVoiceData() {
       barClass: 'bg-white/55',
     },
     {
-      label: 'NEIN // VOICE',
+      label: 'nein. Voice',
       value: '12–15 phút',
       pct: 100,
       highlight: true,
@@ -605,10 +605,10 @@ function SlideVisualAnnualCost() {
         </p>
       </div>
 
-      {/* NEIN // VOICE */}
+      {/* nein. Voice */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-          <span className="text-white font-semibold">NEIN // VOICE (Trả 1 lần trọn đời)</span>
+          <span className="text-white font-semibold">nein. Voice (Trả 1 lần trọn đời)</span>
           <span className="font-mono-tech text-base font-bold text-white">
             {cost.neinVoicePriceLabel}
           </span>
@@ -805,8 +805,8 @@ export function ComparisonCarousel({ onScrollToPricing }: ComparisonCarouselProp
           {/* Right 7 Cols: Prominent Dark Spotlight Card with 4px #C81E1E Left Border */}
           <div className="lg:col-span-7 bg-[#111111] text-white border border-[#111111] border-l-4 border-l-[#C81E1E] p-5 sm:p-7 flex flex-col justify-between">
             <div>
-              <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold uppercase tracking-wider px-2.5 py-1">
-                NEIN//VOICE · HUẤN LUYỆN GIỌNG RIÊNG
+              <div className="inline-block bg-[#C81E1E] text-white font-mono-tech text-xs font-semibold tracking-wider px-2.5 py-1">
+                nein. Voice · HUẤN LUYỆN GIỌNG RIÊNG
               </div>
               <h3 className="type-subdisplay text-white mt-3.5 whitespace-pre-line">
                 {activeSlide.spotlightTitle}

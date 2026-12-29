@@ -173,7 +173,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
             currency: 'VND',
             value: transferAmount,
             order_id: orderCode,
-            content_name: packageName || 'NEIN // VOICE — Thanh toán đợt 2',
+            content_name: packageName || 'nein. Voice — Thanh toán đợt 2',
           },
         }),
       ]);
@@ -229,7 +229,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
             currency: 'VND',
             value: transferAmount,
             order_id: orderCode,
-            content_name: packageName || 'NEIN // VOICE',
+            content_name: packageName || 'nein. Voice',
           },
         }),
       ]);

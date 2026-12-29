@@ -14,7 +14,7 @@ export interface ServicePackage {
   features: string[];
 }
 
-export const BRAND_NAME = 'NEIN // VOICE';
+export const BRAND_NAME = 'nein. Voice';
 
 export const DEMO_MODE =
   (import.meta.env?.VITE_DEMO_MODE || '').trim().toLowerCase() === 'true';
@@ -154,13 +154,13 @@ export const SECTION_01_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   },
   {
     id: 'male_nein',
-    label: 'Nam NEIN//VOICE',
+    label: 'Nam nein. Voice',
     variant: 'black',
     audioUrl: '',
   },
   {
     id: 'female_nein',
-    label: 'Nữ NEIN//VOICE',
+    label: 'Nữ nein. Voice',
     variant: 'red',
     audioUrl: '',
   },
@@ -175,13 +175,13 @@ export const SECTION_02_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   },
   {
     id: 'male_nein',
-    label: 'Nam NEIN//VOICE',
+    label: 'Nam nein. Voice',
     variant: 'black',
     audioUrl: '',
   },
   {
     id: 'female_nein',
-    label: 'Nữ NEIN//VOICE',
+    label: 'Nữ nein. Voice',
     variant: 'red',
     audioUrl: '',
   },
@@ -203,13 +203,13 @@ export const SECTION_03_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   },
   {
     id: 'male_nein',
-    label: 'Nam NEIN//VOICE',
+    label: 'Nam nein. Voice',
     variant: 'black',
     audioUrl: '',
   },
   {
     id: 'female_nein',
-    label: 'Nữ NEIN//VOICE',
+    label: 'Nữ nein. Voice',
     variant: 'red',
     audioUrl: '',
   },
@@ -224,13 +224,13 @@ export const SECTION_LEGAL_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
   },
   {
     id: 'male_nein',
-    label: 'Nam NEIN//VOICE',
+    label: 'Nam nein. Voice',
     variant: 'black',
     audioUrl: '',
   },
   {
     id: 'female_nein',
-    label: 'Nữ NEIN//VOICE',
+    label: 'Nữ nein. Voice',
     variant: 'red',
     audioUrl: '',
   },
@@ -238,7 +238,7 @@ export const SECTION_LEGAL_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
 
 // TODO BEFORE GO-LIVE: Bổ sung mã số thuế & địa chỉ đơn vị vận hành trước khi bật Meta Ads & Google Ads
 export const LEGAL_ENTITY = {
-  operatorName: 'Hệ sinh thái NEIN // VOICE (nein.vn)',
+  operatorName: 'Hệ sinh thái nein. Voice (nein.vn)',
   taxId: '',
   address: '',
 };

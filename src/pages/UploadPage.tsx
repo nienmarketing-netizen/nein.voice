@@ -11,7 +11,8 @@ import {
   Smartphone,
   Video,
 } from 'lucide-react';
-import { BRAND_NAME, SUPPORT_EMAIL, SUPPORT_ZALO_URL } from '../config';
+import { SUPPORT_EMAIL, SUPPORT_ZALO_URL } from '../config';
+import { BrandWordmark } from '../components/BrandWordmark';
 import { ProtectedScriptViewer } from '../components/ProtectedScriptViewer';
 import { VoiceUploader } from '../components/VoiceUploader';
 import { verifyUploadToken, VerifyTokenResponse } from '../utils/api';
@@ -219,9 +220,9 @@ export function UploadPage({ previewUnlocked = false }: UploadPageProps) {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
           <Link
             to={isPreviewUnlocked ? '/?view=landing' : '/'}
-            className="font-display-editorial text-2xl sm:text-3xl text-[#111111] whitespace-nowrap shrink-0"
+            className="inline-flex items-center shrink-0"
           >
-            {BRAND_NAME}
+            <BrandWordmark className="text-[22px] sm:text-[26px] text-[#111111]" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#737373]">

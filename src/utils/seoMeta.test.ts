@@ -24,7 +24,7 @@ test('parseJsonLdSummary extracts @graph types and Offer price', () => {
   const raw = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', name: 'NEIN // VOICE' },
+      { '@type': 'Organization', name: 'nein. Voice' },
       {
         '@type': 'Service',
         offers: { '@type': 'Offer', price: '1368000', priceCurrency: 'VND' },

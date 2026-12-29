@@ -167,7 +167,7 @@ export function SepayQrModal({
     if (isDownloadingQr) return;
     setIsDownloadingQr(true);
     setQrSaveNotice(null);
-    const filename = `NEIN-VOICE-QR-${orderCode}.png`;
+    const filename = `nein-Voice-QR-${orderCode}.png`;
 
     try {
       const response = await fetch(qrUrl, { mode: 'cors' });

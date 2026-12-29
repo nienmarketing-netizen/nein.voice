@@ -12,6 +12,7 @@ import {
 // Poster JPG đã được tối ưu nén nhẹ cho 4G; có thể thay thủ công sang bản .webp tại cùng thư mục nếu cần giảm thêm dung lượng.
 import posterImage from '../assets/images/hero_voice_demo_poster_1797952199727.jpg';
 import { HERO_DEMO_VIDEO, SUPPORT_ZALO_URL } from '../config';
+import { BrandWordmark } from './BrandWordmark';
 import {
   clampVideoTime,
   computeVideoProgressPct,
@@ -249,15 +250,19 @@ export function HeroDemoVideo({ className = '' }: { className?: string }) {
                 {!posterFailed ? (
                   <img
                     src={posterImage}
-                    alt="Khung hình video demo sản xuất hoàn toàn bằng giọng nói AI đã huấn luyện tại NEIN // VOICE"
+                    alt="Khung hình video demo sản xuất hoàn toàn bằng giọng nói AI đã huấn luyện tại nein. Voice"
                     referrerPolicy="no-referrer"
                     onError={() => setPosterFailed(true)}
                     className="w-full h-full object-cover object-center"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#1C1C1C] via-[#111111] to-[#261414] flex items-center justify-center">
-                    <span className="font-display-editorial text-3xl text-white/30 tracking-wider">
-                      NEIN // VOICE DEMO
+                  <div className="w-full h-full bg-gradient-to-br from-[#1C1C1C] via-[#111111] to-[#261414] flex items-center justify-center gap-3">
+                    <BrandWordmark
+                      className="text-2xl sm:text-3xl text-white/35"
+                      dotClassName="text-[#C81E1E]/60"
+                    />
+                    <span className="font-mono-tech text-sm uppercase tracking-widest text-white/25">
+                      DEMO
                     </span>
                   </div>
                 )}

@@ -115,7 +115,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       .join(' / ');
 
     const telegramLines = [
-      '🆕 <b>ĐƠN MỚI CHỜ QUÉT QR — NEIN // VOICE</b>',
+      '🆕 <b>ĐƠN MỚI CHỜ QUÉT QR — nein. Voice</b>',
       `• Mã đơn: <code>${escapeHtml(officialOrderCode)}</code>`,
       ...(clientId ? [`• Client ID: <code>${escapeHtml(clientId)}</code>`] : []),
       `• Khách hàng: ${escapeHtml(fullName)}`,

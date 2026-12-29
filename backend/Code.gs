@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * NEIN // VOICE — GOOGLE APPS SCRIPT BACKEND (Code.gs)
+ * nein. Voice — GOOGLE APPS SCRIPT BACKEND (Code.gs)
  * Tài khoản triển khai: nien.marketing@gmail.com
  * ============================================================================
  *
@@ -37,7 +37,7 @@ const CONFIG = {
   SUPPORT_EMAIL: 'hi@nein.vn',
   META_PIXEL_ID: '',                                       // Tùy chọn: Meta Pixel ID để bắn CAPI Server-side
   META_CAPI_TOKEN: '',                                     // Tùy chọn: Meta Conversions API Access Token
-  BRAND_NAME: 'NEIN // VOICE',
+  BRAND_NAME: 'nein. Voice',
   SUPPORT_ZALO_URL: 'https://zalo.me/84909662723',
 };
 
@@ -723,7 +723,7 @@ function sendMetaCapiPurchase_(info) {
             currency: 'VND',
             value: Number(info.amount || 0),
             order_id: info.orderCode,
-            content_name: info.packageName || 'NEIN VOICE Custom Voice',
+            content_name: info.packageName || 'nein. Voice Custom Voice',
           },
         },
       ],

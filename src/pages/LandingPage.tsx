@@ -1,7 +1,6 @@
 import { FocusEvent as ReactFocusEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
-  BRAND_NAME,
   CORE_VOICE_FEATURES,
   FULL_PACKAGE_BONUS_FEATURES,
   LEGAL_ENTITY,
@@ -15,6 +14,7 @@ import {
   SUPPORT_EMAIL,
   SUPPORT_ZALO_URL,
 } from '../config';
+import { BrandWordmark } from '../components/BrandWordmark';
 import { HeroDemoVideo } from '../components/HeroDemoVideo';
 import { ComparisonCarousel } from '../components/ComparisonCarousel';
 import { ProcessStepsCarousel } from '../components/ProcessStepsCarousel';
@@ -77,7 +77,7 @@ const PROCESS_STEPS = [
   {
     step: '02',
     title: 'Làm sạch & Huấn luyện mô hình giọng riêng',
-    body: 'Đội ngũ kỹ thuật và hệ thống xử lý âm thanh của NEIN // VOICE lọc nhiễu tạp âm, tách biên chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt cho chất giọng của bạn và kiểm định độ tương đồng.',
+    body: 'Đội ngũ kỹ thuật và hệ thống xử lý âm thanh của nein. Voice lọc nhiễu tạp âm, tách biên chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt cho chất giọng của bạn và kiểm định độ tương đồng.',
   },
   {
     step: '03',
@@ -184,7 +184,7 @@ export function LandingPage() {
         if (!entry?.isIntersecting || pricingViewedRef.current) return;
         pricingViewedRef.current = true;
         trackEvent('ViewContent', {
-          content_name: 'NEIN // VOICE Pricing',
+          content_name: 'nein. Voice Pricing',
           value: PACKAGES.GOI_CO_BAN.price,
           currency: 'VND',
         });
@@ -409,9 +409,9 @@ export function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="type-subdisplay text-[#111111] whitespace-nowrap shrink-0"
+            className="inline-flex items-center shrink-0"
           >
-            {BRAND_NAME}
+            <BrandWordmark className="text-[22px] sm:text-[26px] text-[#111111]" />
           </a>
 
           <button
@@ -470,7 +470,7 @@ export function LandingPage() {
               <p className="mt-2 sm:mt-3.5 type-body text-[#737373] max-w-2xl">
                 Huấn luyện bản sao giọng nói từ chính giọng thật của bạn với công nghệ xử lý thanh
                 điệu Tiếng Việt chuyên sâu của{' '}
-                <strong className="text-[#111111] font-semibold">NEIN // VOICE</strong>. Đọc có
+                <strong className="text-[#111111] font-semibold">nein. Voice</strong>. Đọc có
                 nhịp thở, nhấn nhá cảm xúc tự nhiên, xuất kèm phụ đề{' '}
                 <span className="font-mono-tech text-xs sm:text-sm text-[#111111] bg-[#F5F5F5] px-1.5 py-0.5 border border-[#E5E5E5]">
                   .SRT
@@ -1101,8 +1101,8 @@ export function LandingPage() {
       <footer className="border-t border-[#111111] bg-[#F5F5F5] pt-10 pb-24 md:py-10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <div className="type-subdisplay text-[#111111]">
-              {BRAND_NAME}
+            <div>
+              <BrandWordmark className="text-[22px] sm:text-[26px] text-[#111111]" />
             </div>
             <p className="text-xs text-[#737373] mt-1">
               <span className="block sm:inline">

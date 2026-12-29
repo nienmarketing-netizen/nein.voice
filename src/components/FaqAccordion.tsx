@@ -21,12 +21,12 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Thời gian hoàn thiện và bàn giao mất bao lâu?',
     answer:
-      'Trong vòng 24 giờ kể từ lúc bạn tải đủ file giọng nói lên hệ thống. Chúng tôi xử lý lọc nhiễu chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt trên hệ thống của NEIN // VOICE và gửi 3 mẫu giọng đọc theo đúng kịch bản của bạn để kiểm duyệt trước khi bàn giao.',
+      'Trong vòng 24 giờ kể từ lúc bạn tải đủ file giọng nói lên hệ thống. Chúng tôi xử lý lọc nhiễu chuẩn phòng thu, huấn luyện mô hình giọng riêng biệt trên hệ thống của nein. Voice và gửi 3 mẫu giọng đọc theo đúng kịch bản của bạn để kiểm duyệt trước khi bàn giao.',
   },
   {
     question: 'Sau khi mua có phát sinh phí thuê bao hàng tháng theo đô-la không?',
     answer:
-      'Hoàn toàn không có phí thuê bao hàng tháng. Trong khi gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng và ngưng đóng tiền là mất quyền dùng), với NEIN // VOICE bạn chỉ thanh toán 1 lần duy nhất 1.368.000đ (chưa tới 3 tháng phí ElevenLabs, hoặc đặt cọc 368.000đ duyệt mẫu trước) để sở hữu mô hình giọng chính chủ trọn đời. Bạn được dùng Web Studio trực tiếp trên trình duyệt theo Chính sách Sử dụng Hợp lý (Fair Use ~200–300 phút/tháng cho sản xuất video/podcast cá nhân); nếu cần sản xuất công nghiệp tần suất rất lớn (sách nói nhiều giờ mỗi ngày hoặc nhiều kênh), Studio bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) để xuất không giới hạn 0đ trọn đời mà không ảnh hưởng tốc độ máy chủ chung.',
+      'Hoàn toàn không có phí thuê bao hàng tháng. Trong khi gói có nhân bản giọng chuyên nghiệp của ElevenLabs (Creator) tốn 22$/tháng (~561.000đ/tháng, ~6,7 triệu/năm — chỉ gồm ~121 phút/tháng và ngưng đóng tiền là mất quyền dùng), với nein. Voice bạn chỉ thanh toán 1 lần duy nhất 1.368.000đ (chưa tới 3 tháng phí ElevenLabs, hoặc đặt cọc 368.000đ duyệt mẫu trước) để sở hữu mô hình giọng chính chủ trọn đời. Bạn được dùng Web Studio trực tiếp trên trình duyệt theo Chính sách Sử dụng Hợp lý (Fair Use ~200–300 phút/tháng cho sản xuất video/podcast cá nhân); nếu cần sản xuất công nghiệp tần suất rất lớn (sách nói nhiều giờ mỗi ngày hoặc nhiều kênh), Studio bàn giao miễn phí Phòng Thu Đám Mây Độc Lập (tách riêng hoàn toàn khỏi máy chủ chung) để xuất không giới hạn 0đ trọn đời mà không ảnh hưởng tốc độ máy chủ chung.',
   },
   {
     question: 'Dữ liệu giọng nói của tôi có được bảo mật tuyệt đối không?',
