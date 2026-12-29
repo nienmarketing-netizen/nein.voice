@@ -217,7 +217,7 @@ export function formatVnd(amount: number): string {
 }
 
 export function sanitizeEventSourceUrl(rawUrl?: string): string {
-  const fallback = 'https://voice.nein.vn/';
+  const fallback = 'https://voice.nein.vn/ldp';
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return fallback;
   try {

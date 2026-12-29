@@ -160,7 +160,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         sendMetaCapiEvent({
           eventName: 'Purchase',
           eventId: `${orderCode}_final`,
-          eventSourceUrl: 'https://voice.nein.vn/',
+          eventSourceUrl: 'https://voice.nein.vn/ldp',
           email,
           phone,
           fullName,
@@ -216,7 +216,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         sendMetaCapiEvent({
           eventName: 'Purchase',
           eventId: orderCode,
-          eventSourceUrl: 'https://voice.nein.vn/',
+          eventSourceUrl: 'https://voice.nein.vn/ldp',
           email,
           phone,
           fullName,

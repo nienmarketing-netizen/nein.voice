@@ -27,22 +27,29 @@ test('isAiStudioPreviewHostname only allows localhost and AI Studio run.app prev
   assert.equal(isAiStudioPreviewHostname(''), false);
 });
 
-test('production hosts always render landing at root and never unlock preview studio', () => {
-  assert.equal(resolveRootPreviewMode('voice.nein.vn', ''), 'landing');
-  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=seo'), 'landing');
-  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=upload'), 'landing');
-  assert.equal(shouldRenderLandingAtRoot('voice.nein.vn', ''), true);
-  assert.equal(shouldRenderLandingAtRoot('voice.nein.vn', '?preview=1'), true);
+test('production hosts always render studio at root and never unlock preview studio', () => {
+  assert.equal(resolveRootPreviewMode('voice.nein.vn', ''), 'studio');
+  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=seo'), 'studio');
+  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=ldp'), 'studio');
+  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=landing'), 'studio');
+  assert.equal(resolveRootPreviewMode('voice.nein.vn', '?view=upload'), 'studio');
+  assert.equal(resolveRootPreviewMode('voice-nein.vercel.app', '?view=ldp'), 'studio');
+  assert.equal(shouldRenderLandingAtRoot('voice.nein.vn', ''), false);
+  assert.equal(shouldRenderLandingAtRoot('voice.nein.vn', '?view=ldp'), false);
   assert.equal(shouldUseUnlockedStudioPreview('voice.nein.vn', '?preview=1', true), false);
   assert.equal(shouldUseUnlockedStudioPreview('voice-nein.vercel.app', '?preview=1', true), false);
 });
 
-test('preview hosts default to seo preview and support ?view=landing and ?view=upload', () => {
-  assert.equal(resolveRootPreviewMode('localhost', ''), 'seo');
-  assert.equal(resolveRootPreviewMode('localhost', '?view=seo'), 'seo');
+test('preview hosts default to studio preview and support ?view=ldp, ?view=landing, ?view=upload, and ?view=seo', () => {
+  assert.equal(resolveRootPreviewMode('localhost', ''), 'studio');
+  assert.equal(resolveRootPreviewMode('127.0.0.1', ''), 'studio');
+  assert.equal(resolveRootPreviewMode('localhost', '?view=studio'), 'studio');
+  assert.equal(resolveRootPreviewMode('localhost', '?view=ldp'), 'landing');
   assert.equal(resolveRootPreviewMode('localhost', '?view=landing'), 'landing');
   assert.equal(resolveRootPreviewMode('localhost', '?view=upload'), 'upload');
+  assert.equal(resolveRootPreviewMode('localhost', '?view=seo'), 'seo');
   assert.equal(shouldRenderLandingAtRoot('localhost', ''), false);
+  assert.equal(shouldRenderLandingAtRoot('localhost', '?view=ldp'), true);
   assert.equal(shouldRenderLandingAtRoot('localhost', '?view=landing'), true);
   assert.equal(shouldUseUnlockedStudioPreview('localhost', '', true), true);
   assert.equal(shouldUseUnlockedStudioPreview('localhost', '?preview=1', false), true);

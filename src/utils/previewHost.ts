@@ -42,17 +42,18 @@ export function isCurrentHostAiStudioPreview(): boolean {
   return isAiStudioPreviewHostname(window.location.hostname || '');
 }
 
-export type RootPreviewMode = 'landing' | 'upload' | 'seo';
+export type RootPreviewMode = 'studio' | 'landing' | 'upload' | 'seo';
 
 export function resolveRootPreviewMode(hostname: string, search: string): RootPreviewMode {
   if (!isAiStudioPreviewHostname(hostname)) {
-    return 'landing';
+    return 'studio';
   }
   const params = new URLSearchParams(search || '');
   const view = (params.get('view') || '').trim().toLowerCase();
-  if (view === 'landing') return 'landing';
+  if (view === 'ldp' || view === 'landing') return 'landing';
   if (view === 'upload') return 'upload';
-  return 'seo';
+  if (view === 'seo') return 'seo';
+  return 'studio';
 }
 
 export function shouldRenderLandingAtRoot(hostname: string, search: string): boolean {

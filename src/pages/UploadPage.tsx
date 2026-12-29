@@ -249,7 +249,7 @@ export function UploadPage({ previewUnlocked = false }: UploadPageProps) {
               </>
             ) : (
               <Link
-                to="/"
+                to="/ldp"
                 className="inline-flex items-center gap-1.5 hover:text-[#111111] transition-colors whitespace-nowrap"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -356,7 +356,7 @@ export function UploadPage({ previewUnlocked = false }: UploadPageProps) {
 
             <div className="mt-6 pt-5 border-t border-[#E5E5E5]">
               <Link
-                to="/"
+                to="/ldp"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C81E1E] hover:underline"
               >
                 <ArrowLeft className="w-4 h-4" />

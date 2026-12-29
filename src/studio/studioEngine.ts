@@ -1,0 +1,359 @@
+import { estimateDurationSeconds } from './studioLogic';
+import { StudioRenderResult, VoiceStyleId } from './types';
+
+const SAMPLE_RATE = 48_000;
+
+export function getStudioApiUrl(): string {
+  const raw = import.meta.env?.VITE_STUDIO_API_URL;
+  return typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
+}
+
+export function isStudioApiConnected(): boolean {
+  return getStudioApiUrl().length > 0;
+}
+
+export interface SynthesizeSentenceParams {
+  orderCode: string;
+  clientId?: string;
+  token: string;
+  text: string;
+  voiceStyleId: VoiceStyleId;
+  speed: number;
+}
+
+function writeAsciiString(view: DataView, offset: number, str: string): void {
+  for (let i = 0; i < str.length; i++) {
+    view.setUint8(offset + i, str.charCodeAt(i));
+  }
+}
+
+/**
+ * Đóng gói mảng mẫu PCM 16-bit mono thành file .WAV 48kHz chuẩn RIFF/WAVE.
+ */
+export function encodePcm16MonoWav(samples: Int16Array, sampleRate = SAMPLE_RATE): Blob {
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+  const blockAlign = (numChannels * bitsPerSample) / 8;
+  const dataSize = samples.length * 2;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  writeAsciiString(view, 0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeAsciiString(view, 8, 'WAVE');
+
+  writeAsciiString(view, 12, 'fmt ');
+  view.setUint32(16, 16, true); // PCM chunk size
+  view.setUint16(20, 1, true); // AudioFormat = 1 (PCM)
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+
+  writeAsciiString(view, 36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++) {
+    view.setInt16(offset, samples[i], true);
+    offset += 2;
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+/**
+ * Sinh tệp .WAV mô phỏng 48kHz mono có nhịp âm mềm tượng trưng theo độ dài câu & sắc thái giọng
+ * giúp trình duyệt phát nghe và tải xuống thật ở chế độ MVP Frontend (khi chưa nối GPU Modal).
+ */
+function generateSimulatedVoiceWav(
+  text: string,
+  durationSec: number,
+  voiceStyleId: VoiceStyleId
+): Blob {
+  const safeDuration = Math.max(0.6, Math.min(45, durationSec));
+  const totalSamples = Math.round(safeDuration * SAMPLE_RATE);
+  const samples = new Int16Array(totalSamples);
+
+  const baseFreq =
+    voiceStyleId === 'storytelling' ? 148 : voiceStyleId === 'sales_energetic' ? 210 : 176;
+
+  // Deterministic syllable rhythm derived from character count and punctuation
+  const words = text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const wordCount = Math.max(1, words.length);
+  const samplesPerWord = totalSamples / wordCount;
+  const fadeSamples = Math.min(Math.round(SAMPLE_RATE * 0.025), Math.floor(totalSamples / 4));
+
+  for (let i = 0; i < totalSamples; i++) {
+    const t = i / SAMPLE_RATE;
+    const wordIdx = Math.min(wordCount - 1, Math.floor(i / samplesPerWord));
+    const localPos = (i - wordIdx * samplesPerWord) / samplesPerWord;
+
+    // Gentle syllable envelope: warm vowel core + tiny breath gap between words
+    const syllableGate =
+      localPos > 0.84 ? 0.08 : Math.sin(Math.min(1, localPos / 0.84) * Math.PI);
+
+    // Subtle intonation contour per word based on Vietnamese text hash
+    const wordStr = words[wordIdx] || '';
+    const charSeed = wordStr.charCodeAt(0) || 65;
+    const pitchFactor = 0.92 + ((charSeed % 11) / 10) * 0.18;
+    const f0 = baseFreq * pitchFactor;
+
+    // Soft warm harmonic blend (fundamental + subtle 2nd & 3rd harmonics, low amplitude ~ -16 LUFS feel)
+    const wave =
+      Math.sin(2 * Math.PI * f0 * t) * 0.65 +
+      Math.sin(2 * Math.PI * f0 * 2 * t) * 0.24 +
+      Math.sin(2 * Math.PI * f0 * 3 * t) * 0.11;
+
+    // Smooth global fade-in / fade-out to avoid click artifacts
+    let edgeGain = 1;
+    if (i < fadeSamples) {
+      edgeGain = i / fadeSamples;
+    } else if (i > totalSamples - fadeSamples) {
+      edgeGain = (totalSamples - i) / fadeSamples;
+    }
+
+    const amplitude = 0.17 * syllableGate * edgeGain;
+    samples[i] = Math.max(-32767, Math.min(32767, Math.round(wave * amplitude * 32767)));
+  }
+
+  return encodePcm16MonoWav(samples, SAMPLE_RATE);
+}
+
+function base64ToBlob(base64: string, mimeType: string): Blob {
+  const binaryString = atob(base64);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
+/**
+ * Lớp adapter thống nhất:
+ * - Có VITE_STUDIO_API_URL: gọi POST ${apiUrl}/synthesize
+ * - Chưa có VITE_STUDIO_API_URL: chạy mô phỏng PCM .WAV 48kHz nhẹ (~600ms)
+ */
+export async function synthesizeSentence(
+  params: SynthesizeSentenceParams
+): Promise<StudioRenderResult> {
+  const apiUrl = getStudioApiUrl();
+  const estimatedSec = estimateDurationSeconds(params.text, params.speed);
+
+  if (apiUrl) {
+    const response = await fetch(`${apiUrl}/synthesize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        orderCode: params.orderCode,
+        clientId: params.clientId,
+        token: params.token,
+        text: params.text,
+        voiceStyleId: params.voiceStyleId,
+        speed: params.speed,
+      }),
+    });
+
+    if (!response.ok) {
+      let errMessage = `Máy chủ tạo giọng phản hồi lỗi (${response.status}).`;
+      try {
+        const errJson = (await response.json()) as { error?: string };
+        if (errJson?.error) errMessage = errJson.error;
+      } catch {
+        // Keep status message
+      }
+      throw new Error(errMessage);
+    }
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+      const data = (await response.json()) as {
+        audioBase64?: string;
+        mimeType?: string;
+        durationSec?: number;
+        error?: string;
+      };
+      if (!data.audioBase64) {
+        throw new Error(data.error || 'Phản hồi API không chứa dữ liệu âm thanh.');
+      }
+      const audioBlob = base64ToBlob(data.audioBase64, data.mimeType || 'audio/wav');
+      const durationSec =
+        typeof data.durationSec === 'number' && data.durationSec > 0
+          ? Math.round(data.durationSec * 100) / 100
+          : estimatedSec;
+      return {
+        audioBlob,
+        durationSec,
+        simulated: false,
+      };
+    }
+
+    const audioBlob = await response.blob();
+    const durationHeader = Number(response.headers.get('x-audio-duration') || '');
+    const durationSec =
+      Number.isFinite(durationHeader) && durationHeader > 0
+        ? Math.round(durationHeader * 100) / 100
+        : estimatedSec;
+
+    return {
+      audioBlob,
+      durationSec,
+      simulated: false,
+    };
+  }
+
+  // MVP Frontend Simulation Mode (~600ms gentle latency)
+  await new Promise((resolve) => window.setTimeout(resolve, 600));
+  const durationSec = Math.max(0.8, estimatedSec);
+  const audioBlob = generateSimulatedVoiceWav(params.text, durationSec, params.voiceStyleId);
+
+  return {
+    audioBlob,
+    durationSec,
+    simulated: true,
+  };
+}
+
+interface ParsedWav {
+  sampleRate: number;
+  samples: Int16Array;
+}
+
+async function decodeBlobToPcm16Mono(blob: Blob): Promise<ParsedWav> {
+  const buffer = await blob.arrayBuffer();
+  const view = new DataView(buffer);
+
+  // Fast path: standard RIFF/WAVE PCM16 parser
+  if (
+    buffer.byteLength >= 44 &&
+    view.getUint32(0, false) === 0x52494646 && // "RIFF"
+    view.getUint32(8, false) === 0x57415645 // "WAVE"
+  ) {
+    let offset = 12;
+    let sampleRate = SAMPLE_RATE;
+    let numChannels = 1;
+    let bitsPerSample = 16;
+    let dataOffset = -1;
+    let dataSize = 0;
+
+    while (offset + 8 <= buffer.byteLength) {
+      const chunkId = view.getUint32(offset, false);
+      const chunkSize = view.getUint32(offset + 4, true);
+      if (chunkId === 0x666d7420) {
+        // "fmt "
+        numChannels = view.getUint16(offset + 10, true);
+        sampleRate = view.getUint32(offset + 12, true);
+        bitsPerSample = view.getUint16(offset + 22, true);
+      } else if (chunkId === 0x64617461) {
+        // "data"
+        dataOffset = offset + 8;
+        dataSize = Math.min(chunkSize, buffer.byteLength - dataOffset);
+        break;
+      }
+      offset += 8 + chunkSize + (chunkSize % 2);
+    }
+
+    if (dataOffset > 0 && bitsPerSample === 16 && numChannels >= 1) {
+      const frameCount = Math.floor(dataSize / (2 * numChannels));
+      const mono = new Int16Array(frameCount);
+      for (let i = 0; i < frameCount; i++) {
+        let sum = 0;
+        for (let ch = 0; ch < numChannels; ch++) {
+          sum += view.getInt16(dataOffset + (i * numChannels + ch) * 2, true);
+        }
+        mono[i] = Math.round(sum / numChannels);
+      }
+      return { sampleRate, samples: mono };
+    }
+  }
+
+  // Fallback: browser Web Audio API decoding for non-PCM or compressed audio blobs
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) {
+    throw new Error('Trình duyệt không hỗ trợ ghép định dạng âm thanh này.');
+  }
+
+  const ctx = new AudioCtx();
+  try {
+    const decoded = await ctx.decodeAudioData(buffer.slice(0));
+    const channelData = decoded.getChannelData(0);
+    const mono = new Int16Array(channelData.length);
+    for (let i = 0; i < channelData.length; i++) {
+      const s = Math.max(-1, Math.min(1, channelData[i]));
+      mono[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+    }
+    return { sampleRate: decoded.sampleRate, samples: mono };
+  } finally {
+    await ctx.close().catch(() => undefined);
+  }
+}
+
+function resampleLinear(samples: Int16Array, fromRate: number, toRate: number): Int16Array {
+  if (fromRate === toRate || samples.length === 0) return samples;
+  const ratio = fromRate / toRate;
+  const outLength = Math.max(1, Math.round(samples.length / ratio));
+  const out = new Int16Array(outLength);
+  for (let i = 0; i < outLength; i++) {
+    const srcIdx = i * ratio;
+    const left = Math.floor(srcIdx);
+    const right = Math.min(samples.length - 1, left + 1);
+    const frac = srcIdx - left;
+    out[i] = Math.round(samples[left] * (1 - frac) + samples[right] * frac);
+  }
+  return out;
+}
+
+/**
+ * Ghép tất cả các câu .WAV đã tạo thành 1 file .WAV 48kHz hoàn chỉnh kèm khoảng nghỉ pauseMs.
+ */
+export async function mergeSentenceWavsToBlob(blobs: Blob[], pauseMs: number): Promise<Blob> {
+  if (!blobs.length) {
+    throw new Error('Chưa có câu âm thanh nào để ghép file.');
+  }
+
+  const decodedList = await Promise.all(blobs.map((blob) => decodeBlobToPcm16Mono(blob)));
+  const targetRate = SAMPLE_RATE;
+  const pauseSamples = Math.max(0, Math.round((Math.max(0, pauseMs) / 1000) * targetRate));
+
+  const normalizedSegments = decodedList.map((seg) =>
+    resampleLinear(seg.samples, seg.sampleRate, targetRate)
+  );
+
+  const totalLength = normalizedSegments.reduce(
+    (sum, seg, idx) => sum + seg.length + (idx < normalizedSegments.length - 1 ? pauseSamples : 0),
+    0
+  );
+
+  const merged = new Int16Array(totalLength);
+  let writeOffset = 0;
+  for (let i = 0; i < normalizedSegments.length; i++) {
+    const segment = normalizedSegments[i];
+    merged.set(segment, writeOffset);
+    writeOffset += segment.length;
+    if (i < normalizedSegments.length - 1) {
+      writeOffset += pauseSamples; // Already zero-filled silence
+    }
+  }
+
+  return encodePcm16MonoWav(merged, targetRate);
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}

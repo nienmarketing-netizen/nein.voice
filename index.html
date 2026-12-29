@@ -16,7 +16,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:site_name" content="nein. Voice" />
-    <meta property="og:url" content="https://voice.nein.vn/" />
+    <meta property="og:url" content="https://voice.nein.vn/ldp" />
     <meta
       property="og:title"
       content="nein. Voice — Nhân Bản Giọng Nói AI Chính Chủ Chuẩn Phòng Thu"
@@ -57,7 +57,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="canonical" href="https://voice.nein.vn/" />
+    <link rel="canonical" href="https://voice.nein.vn/ldp" />
 
     <!-- Schema.org Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -90,7 +90,7 @@
             "serviceType": "Huấn luyện mô hình giọng nói AI chính chủ Tiếng Việt",
             "description": "Sở hữu bản sao giọng nói AI chính chủ huấn luyện riêng từ giọng thật của bạn. Thanh toán 1 lần, 0đ phí thuê bao hàng tháng, bàn giao trong 24 giờ.",
             "image": "https://voice.nein.vn/og-cover.png",
-            "url": "https://voice.nein.vn/",
+            "url": "https://voice.nein.vn/ldp",
             "areaServed": "VN",
             "provider": {
               "@id": "https://voice.nein.vn/#organization"
@@ -100,7 +100,7 @@
               "price": "1368000",
               "priceCurrency": "VND",
               "availability": "https://schema.org/InStock",
-              "url": "https://voice.nein.vn/#bang-gia"
+              "url": "https://voice.nein.vn/ldp#bang-gia"
             }
           }
         ]
@@ -146,10 +146,32 @@
         );
 
         var enabled = isProdHost && isTopFrame && !isBot && !isInternal;
-        window.__NEIN_TRACKING_ENABLED__ = enabled;
+        var pathname = (window.location.pathname || '/').toLowerCase();
+        var isFunnelRoute =
+          pathname === '/ldp' ||
+          pathname.indexOf('/ldp/') === 0 ||
+          pathname === '/upload' ||
+          pathname.indexOf('/upload/') === 0;
+
+        window.__NEIN_TRACKING_ENABLED__ = enabled && isFunnelRoute;
         if (!enabled) return;
 
-        // 1. Meta Pixel (1152957610863596) — PageView is fired by src/utils/tracking.ts to avoid duplicates
+        // 1. Google Analytics 4 (G-XQCGWN03TN) — send_page_view: false so clean traffic tracking works when needed
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-XQCGWN03TN', { send_page_view: false });
+        var gaScript = document.createElement('script');
+        gaScript.async = true;
+        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-XQCGWN03TN';
+        document.head.appendChild(gaScript);
+
+        // Only load Meta Pixel & Microsoft Clarity on funnel routes (/ldp and /upload)
+        if (!isFunnelRoute) return;
+
+        // 2. Meta Pixel (1152957610863596) — PageView is fired by src/utils/tracking.ts to avoid duplicates
         !(function (f, b, e, v, n, t, s) {
           if (f.fbq) return;
           n = f.fbq = function () {
@@ -167,18 +189,6 @@
           s.parentNode.insertBefore(t, s);
         })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
         window.fbq('init', '1152957610863596');
-
-        // 2. Google Analytics 4 (G-XQCGWN03TN) — send_page_view: false so tracking.ts controls route pageviews
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () {
-          window.dataLayer.push(arguments);
-        };
-        window.gtag('js', new Date());
-        window.gtag('config', 'G-XQCGWN03TN', { send_page_view: false });
-        var gaScript = document.createElement('script');
-        gaScript.async = true;
-        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-XQCGWN03TN';
-        document.head.appendChild(gaScript);
 
         // 3. Microsoft Clarity (zxjnlgtn9b)
         (function (c, l, a, r, i, t, y) {
