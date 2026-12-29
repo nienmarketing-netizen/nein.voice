@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import authGoogleHandler, {
   STUDIO_COOKIE_NAME,
   verifyStudioSessionToken,
-} from './auth-google.js';
-import { ApiResponse } from './_lib/serverUtils.js';
+} from '../auth-google.js';
+import { ApiResponse } from './serverUtils.js';
 
 function createMockRes(): {
   res: ApiResponse;
