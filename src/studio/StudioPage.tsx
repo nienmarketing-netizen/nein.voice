@@ -55,7 +55,6 @@ import {
   VoiceStyleId,
 } from './types';
 import { ExportDock } from './components/ExportDock';
-import { FairUseBar } from './components/FairUseBar';
 import { SentenceRow } from './components/SentenceRow';
 import { StudioLoginGate } from './components/StudioLoginGate';
 
@@ -806,36 +805,27 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] flex flex-col">
-      {/* Single-Row Minimalist Header (~56px, zero top MVP banner) */}
-      <header className="sticky top-0 z-40 h-14 bg-white border-b border-[#E5E5E5]">
+      {/* Single-Row Minimalist Header (h-14 sm:h-16 matching /ldp & /upload) */}
+      <header className="sticky top-0 z-40 h-14 sm:h-16 bg-white border-b border-[#E5E5E5]">
         <div className="max-w-[1440px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Left: BrandWordmark + subtle Studio label */}
           <div className="flex items-center gap-2.5 min-w-0">
             <a href="/" className="inline-flex items-center shrink-0">
-              <BrandWordmark className="text-[20px] sm:text-[22px] text-[#111111]" />
+              <BrandWordmark className="text-[22px] sm:text-[26px] text-[#111111]" />
             </a>
             <span className="h-4 w-px bg-[#E5E5E5] shrink-0" aria-hidden="true" />
-            <span className="text-xs font-medium text-[#737373] tracking-wide shrink-0">
-              Studio
-            </span>
+            <span className="type-kicker text-[#737373] shrink-0 whitespace-nowrap">Studio</span>
           </div>
 
-          {/* Right: 1-line Fair Use + Gmail Avatar Dropdown */}
+          {/* Right: Gmail Avatar Dropdown */}
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-            <FairUseBar
-              quota={fairUseQuota}
-              onOpenQuotaModal={() => setQuotaModalOpen(true)}
-            />
-
-            <span className="hidden sm:inline-block h-4 w-px bg-[#E5E5E5]" aria-hidden="true" />
-
             <div ref={accountMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setAccountMenuOpen((prev) => !prev)}
                 aria-expanded={accountMenuOpen}
                 aria-haspopup="menu"
-                className="inline-flex items-center gap-2 py-1 pl-1 pr-2 rounded-md border border-transparent hover:border-[#E5E5E5] hover:bg-[#FAFAFA] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 py-1 pl-1 pr-2 rounded border border-transparent hover:border-[#E5E5E5] hover:bg-[#FAFAFA] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {avatarSrc ? (
                   <img
@@ -849,11 +839,11 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                     {initials}
                   </span>
                 )}
-                <span className="hidden sm:inline text-xs font-medium text-[#111111] max-w-[120px] truncate">
+                <span className="hidden sm:inline text-sm font-medium text-[#111111] max-w-[140px] truncate">
                   {shortName}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#737373] transition-transform duration-150 ${
+                  className={`w-3.5 h-3.5 text-[#737373] shrink-0 transition-transform duration-150 ${
                     accountMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -863,7 +853,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 <div
                   role="menu"
                   aria-label="Menu tài khoản"
-                  className="absolute right-0 mt-2 w-64 bg-white border border-[#E5E5E5] rounded-md py-1.5 z-50"
+                  className="absolute right-0 mt-2 w-64 bg-white border border-[#E5E5E5] rounded py-1.5 z-50"
                 >
                   <div className="px-3.5 py-2.5 border-b border-[#E5E5E5]">
                     <div className="text-sm font-semibold text-[#111111] truncate">
@@ -872,7 +862,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                     {session.email && (
                       <div className="text-xs text-[#737373] truncate mt-0.5">{session.email}</div>
                     )}
-                    <div className="mt-1.5 flex items-center gap-1.5 font-mono-tech text-[11px] text-[#737373]">
+                    <div className="mt-1.5 flex items-center gap-1.5 font-mono-tech text-xs text-[#737373]">
                       <span className="text-[#111111] font-medium">{session.orderCode}</span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -889,10 +879,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                     <a
                       href="/ldp"
                       role="menuitem"
-                      className="w-full px-3.5 py-2 text-xs text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors"
+                      className="w-full px-3.5 py-2 text-sm text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors whitespace-nowrap"
                     >
                       <span>Trang giới thiệu</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#737373]" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#737373] shrink-0" />
                     </a>
 
                     <a
@@ -900,10 +890,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       role="menuitem"
-                      className="w-full px-3.5 py-2 text-xs text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors"
+                      className="w-full px-3.5 py-2 text-sm text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors whitespace-nowrap"
                     >
                       <span>Zalo hỗ trợ</span>
-                      <MessageCircle className="w-3.5 h-3.5 text-[#737373]" />
+                      <MessageCircle className="w-3.5 h-3.5 text-[#737373] shrink-0" />
                     </a>
 
                     {isPreviewHost && (
@@ -913,10 +903,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                         onClick={() => {
                           void handleLogout();
                         }}
-                        className="w-full px-3.5 py-2 text-left text-xs text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                        className="w-full px-3.5 py-2 text-left text-sm text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <span>Xem màn đăng nhập Google</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#737373]" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#737373] shrink-0" />
                       </button>
                     )}
                   </div>
@@ -928,9 +918,9 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                       onClick={() => {
                         void handleLogout();
                       }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-[#C81E1E] hover:bg-[#F5F5F5] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3.5 py-2 text-left text-sm font-medium text-[#C81E1E] hover:bg-[#F5F5F5] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5 shrink-0" />
                       <span>Đăng xuất</span>
                     </button>
                   </div>
@@ -963,7 +953,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
       {/* Fair Use Exceeded Inline Banner */}
       {fairUseQuota.level === 'exceeded' && (
         <div className="border-b border-[#C81E1E] bg-[#C81E1E] text-white">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
             <div className="flex items-center gap-2 font-medium">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
@@ -974,7 +964,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
             <button
               type="button"
               onClick={() => setQuotaModalOpen(true)}
-              className="bg-white text-[#111111] font-semibold px-3 py-1.5 rounded-md text-xs hover:bg-[#F5F5F5] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="bg-white text-[#111111] font-semibold px-3.5 py-1.5 rounded text-sm hover:bg-[#F5F5F5] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Mở Phòng Thu Độc Lập →
             </button>
@@ -990,7 +980,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
             role="tab"
             aria-selected={mobileTab === 'script'}
             onClick={() => setMobileTab('script')}
-            className={`py-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`py-2.5 px-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               mobileTab === 'script'
                 ? 'border-[#C81E1E] text-[#111111] bg-white'
                 : 'border-transparent text-[#737373] bg-[#FAFAFA]'
@@ -1003,7 +993,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
             role="tab"
             aria-selected={mobileTab === 'sentences'}
             onClick={() => setMobileTab('sentences')}
-            className={`py-2.5 px-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+            className={`py-2.5 px-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               mobileTab === 'sentences'
                 ? 'border-[#C81E1E] text-[#111111] bg-white'
                 : 'border-transparent text-[#737373] bg-[#FAFAFA]'
@@ -1033,7 +1023,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 >
                   Kịch bản
                 </label>
-                <span className="font-mono-tech text-xs text-[#737373]">
+                <span className="font-mono-tech text-xs text-[#737373] whitespace-nowrap">
                   {rawScriptMetrics.sentenceCount} câu · ~
                   {formatDurationBadge(rawScriptMetrics.estimatedSec)}
                 </span>
@@ -1045,16 +1035,16 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 value={rawScript}
                 onChange={(e) => setRawScript(e.target.value)}
                 placeholder="Dán kịch bản tiếng Việt vào đây. Hệ thống tự tách câu thông minh, bảo toàn số tiền (1.368.000đ), URL và viết tắt (TP., TS., ThS.)..."
-                className="mt-2.5 w-full min-h-[210px] lg:min-h-[250px] bg-[#FAFAFA] focus:bg-white border border-[#E5E5E5] focus:border-[#111111] rounded-md p-4 text-[15px] text-[#111111] leading-relaxed outline-none resize-y transition-colors"
+                className="mt-2.5 w-full min-h-[210px] lg:min-h-[250px] bg-[#FAFAFA] focus:bg-white border border-[#E5E5E5] focus:border-[#111111] rounded p-4 text-[15px] sm:text-base text-[#111111] leading-relaxed outline-none resize-y transition-colors"
               />
 
               <div className="mt-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={handleSplitScript}
-                  className="inline-flex items-center justify-center gap-1.5 bg-[#111111] hover:bg-[#262626] text-white text-xs font-semibold px-4 py-2.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#111111] hover:bg-[#262626] text-white text-sm font-semibold px-3.5 sm:px-4 py-2 rounded transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Scissors className="w-3.5 h-3.5" />
+                  <Scissors className="w-4 h-4 shrink-0" />
                   <span>Tách câu</span>
                 </button>
 
@@ -1062,18 +1052,18 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                   <button
                     type="button"
                     onClick={handleLoadSampleScript}
-                    className="inline-flex items-center justify-center gap-1.5 border border-[#E5E5E5] hover:border-[#111111] bg-white text-[#111111] text-xs font-medium px-3 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 border border-[#E5E5E5] hover:border-[#111111] bg-white text-[#111111] text-sm font-medium px-3 py-2 rounded transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <FileText className="w-3.5 h-3.5 text-[#737373]" />
+                    <FileText className="w-4 h-4 text-[#737373] shrink-0" />
                     <span>Mẫu</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleClearDraft}
-                    className="inline-flex items-center justify-center gap-1.5 border border-[#E5E5E5] hover:border-[#C81E1E] hover:text-[#C81E1E] bg-white text-[#737373] text-xs font-medium px-3 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 border border-[#E5E5E5] hover:border-[#C81E1E] hover:text-[#C81E1E] bg-white text-[#737373] text-sm font-medium px-3 py-2 rounded transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4 shrink-0" />
                     <span>Xóa</span>
                   </button>
                 </div>
@@ -1083,8 +1073,8 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
             {/* 2. Compact 1-Row Segmented Control for Voice Style */}
             <div className="pt-5 border-t border-[#E5E5E5]">
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-xs font-semibold text-[#111111]">Sắc thái giọng</span>
-                <span className="text-xs text-[#737373]">
+                <span className="text-sm font-semibold text-[#111111]">Sắc thái giọng</span>
+                <span className="text-xs text-[#737373] truncate">
                   {VOICE_STYLE_OPTIONS.find((opt) => opt.id === voiceStyleId)?.label}
                 </span>
               </div>
@@ -1092,7 +1082,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
               <div
                 role="radiogroup"
                 aria-label="Chọn sắc thái giọng"
-                className="grid grid-cols-3 gap-1 p-1 bg-[#F5F5F5] border border-[#E5E5E5] rounded-md"
+                className="grid grid-cols-3 gap-1 p-1 bg-[#F5F5F5] border border-[#E5E5E5] rounded"
               >
                 {VOICE_STYLE_OPTIONS.map((option) => {
                   const locked = option.requiresFullPackage && !canUseSecondaryStyles;
@@ -1109,7 +1099,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                       onClick={() => {
                         if (!locked) setVoiceStyleId(option.id);
                       }}
-                      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-[4px] text-xs transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center justify-center gap-1 px-1.5 sm:px-2.5 py-2 rounded text-sm transition-colors whitespace-nowrap ${
                         locked
                           ? 'text-[#737373]/60 cursor-not-allowed'
                           : active
@@ -1117,7 +1107,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                             : 'text-[#737373] hover:text-[#111111] font-medium cursor-pointer'
                       }`}
                     >
-                      {locked && <Lock className="w-3 h-3 shrink-0" />}
+                      {locked && <Lock className="w-3.5 h-3.5 shrink-0" />}
                       <span>{option.shortLabel}</span>
                     </button>
                   );
@@ -1126,16 +1116,16 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
             </div>
 
             {/* 3. Collapsed-by-Default Advanced Settings Accordion */}
-            <div className="border border-[#E5E5E5] rounded-md bg-white">
+            <div className="border border-[#E5E5E5] rounded bg-white">
               <button
                 type="button"
                 onClick={() => setAdvancedOpen((prev) => !prev)}
                 aria-expanded={advancedOpen}
-                className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#FAFAFA] rounded-md transition-colors cursor-pointer"
+                className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#FAFAFA] rounded transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#737373] shrink-0" />
-                  <span className="text-xs font-semibold text-[#111111] whitespace-nowrap">
+                  <SlidersHorizontal className="w-4 h-4 text-[#737373] shrink-0" />
+                  <span className="text-sm font-semibold text-[#111111] whitespace-nowrap">
                     Cài đặt nâng cao
                   </span>
                   <span className="text-[#E5E5E5]" aria-hidden="true">
@@ -1157,11 +1147,11 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                   {/* Speed & Pause Sliders */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <div className="flex items-center justify-between text-xs">
-                        <label htmlFor="studio-speed" className="font-medium text-[#111111]">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="studio-speed" className="text-sm font-medium text-[#111111]">
                           Tốc độ đọc
                         </label>
-                        <span className="font-mono-tech font-semibold text-[#111111]">
+                        <span className="font-mono-tech text-xs font-semibold text-[#111111]">
                           {speed.toFixed(2)}x
                         </span>
                       </div>
@@ -1175,7 +1165,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                         onChange={(e) => setSpeed(Number(e.target.value))}
                         className="mt-2 w-full accent-[#111111] cursor-pointer"
                       />
-                      <div className="mt-1 flex justify-between font-mono-tech text-[10px] text-[#737373]">
+                      <div className="mt-1 flex justify-between font-mono-tech text-xs text-[#737373]">
                         <span>0.85x</span>
                         <span>1.00x</span>
                         <span>1.25x</span>
@@ -1183,11 +1173,11 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between text-xs">
-                        <label htmlFor="studio-pause" className="font-medium text-[#111111]">
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="studio-pause" className="text-sm font-medium text-[#111111]">
                           Ngắt nghỉ giữa câu
                         </label>
-                        <span className="font-mono-tech font-semibold text-[#111111]">
+                        <span className="font-mono-tech text-xs font-semibold text-[#111111]">
                           {pauseMs}ms
                         </span>
                       </div>
@@ -1201,7 +1191,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                         onChange={(e) => setPauseMs(Number(e.target.value))}
                         className="mt-2 w-full accent-[#111111] cursor-pointer"
                       />
-                      <div className="mt-1 flex justify-between font-mono-tech text-[10px] text-[#737373]">
+                      <div className="mt-1 flex justify-between font-mono-tech text-xs text-[#737373]">
                         <span>250ms</span>
                         <span>400ms</span>
                         <span>800ms</span>
@@ -1211,11 +1201,13 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
 
                   {/* Pronunciation Dictionary */}
                   <div className="pt-4 border-t border-[#E5E5E5] space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#111111]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-[#111111]">
                         Từ điển phát âm ngành ({rules.length})
                       </span>
-                      <span className="text-[#737373]">Từ viết → Cách đọc</span>
+                      <span className="text-xs text-[#737373] whitespace-nowrap">
+                        Từ viết → Cách đọc
+                      </span>
                     </div>
 
                     <form
@@ -1227,26 +1219,26 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                         value={newRuleSource}
                         onChange={(e) => setNewRuleSource(e.target.value)}
                         placeholder="Từ viết (VD: CapCut)"
-                        className="sm:col-span-5 bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#111111] focus:bg-white rounded-md px-3 py-2 text-xs text-[#111111] outline-none"
+                        className="sm:col-span-5 bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#111111] focus:bg-white rounded px-3 py-2 text-sm text-[#111111] outline-none"
                       />
                       <input
                         type="text"
                         value={newRuleSpoken}
                         onChange={(e) => setNewRuleSpoken(e.target.value)}
                         placeholder="Cách đọc (VD: cáp cắt)"
-                        className="sm:col-span-5 bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#111111] focus:bg-white rounded-md px-3 py-2 text-xs text-[#111111] outline-none"
+                        className="sm:col-span-5 bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#111111] focus:bg-white rounded px-3 py-2 text-sm text-[#111111] outline-none"
                       />
                       <button
                         type="submit"
-                        className="sm:col-span-2 inline-flex items-center justify-center gap-1 bg-[#111111] hover:bg-[#262626] text-white text-xs font-medium px-3 py-2 rounded-md cursor-pointer whitespace-nowrap"
+                        className="sm:col-span-2 inline-flex items-center justify-center gap-1 bg-[#111111] hover:bg-[#262626] text-white text-sm font-medium px-3 py-2 rounded cursor-pointer whitespace-nowrap"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3.5 h-3.5 shrink-0" />
                         <span>Thêm</span>
                       </button>
                     </form>
 
                     {rules.length > 0 && (
-                      <div className="border border-[#E5E5E5] rounded-md divide-y divide-[#E5E5E5]">
+                      <div className="border border-[#E5E5E5] rounded divide-y divide-[#E5E5E5]">
                         {rules.map((rule) => (
                           <div
                             key={rule.id}
@@ -1298,7 +1290,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                   fairUseQuota.level === 'exceeded'
                 }
                 onClick={handleSynthesizeAllPending}
-                className="inline-flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] disabled:bg-[#E5E5E5] disabled:text-[#737373] disabled:cursor-not-allowed text-white text-xs font-semibold px-4 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center bg-[#C81E1E] hover:bg-[#A51616] disabled:bg-[#E5E5E5] disabled:text-[#737373] disabled:cursor-not-allowed text-white text-sm font-semibold px-3.5 sm:px-4 py-2 rounded transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>
                   {batchProgress
@@ -1311,7 +1303,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 type="button"
                 disabled={readySentences.length === 0 || Boolean(batchProgress)}
                 onClick={handleTogglePlayAll}
-                className={`inline-flex items-center justify-center gap-1.5 border text-xs font-medium px-3.5 py-2 rounded-md transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1.5 border text-sm font-medium px-3 sm:px-3.5 py-2 rounded transition-colors whitespace-nowrap ${
                   readySentences.length === 0 || Boolean(batchProgress)
                     ? 'border-[#E5E5E5] bg-white text-[#737373]/45 cursor-not-allowed'
                     : isPlayingAll
@@ -1321,12 +1313,12 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
               >
                 {isPlayingAll ? (
                   <>
-                    <Square className="w-3.5 h-3.5 fill-current" />
+                    <Square className="w-3.5 h-3.5 fill-current shrink-0" />
                     <span>Dừng nghe</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current shrink-0" />
                     <span>Nghe toàn bài</span>
                   </>
                 )}
@@ -1341,18 +1333,20 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
           {/* Spacious Sentence Cards */}
           <div className="flex-1 p-5 sm:p-6 space-y-3.5">
             {sentences.length === 0 ? (
-              <div className="border border-[#E5E5E5] rounded-md bg-white p-10 text-center">
-                <p className="text-sm font-semibold text-[#111111]">Chưa có câu nào trong hàng đợi</p>
-                <p className="mt-1.5 text-sm text-[#737373] max-w-md mx-auto leading-relaxed">
+              <div className="border border-[#E5E5E5] rounded bg-white p-10 text-center">
+                <p className="text-base font-semibold text-[#111111]">
+                  Chưa có câu nào trong hàng đợi
+                </p>
+                <p className="mt-1.5 type-body text-[#737373] max-w-md mx-auto">
                   Dán kịch bản ở cột bên trái và bấm <strong>Tách câu</strong> để quản lý, sửa chữ
                   tại chỗ và dựng giọng từng câu.
                 </p>
                 <button
                   type="button"
                   onClick={handleLoadSampleScript}
-                  className="mt-5 inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-semibold px-4 py-2.5 rounded-md transition-colors cursor-pointer"
+                  className="mt-5 inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-sm font-semibold px-4 py-2.5 rounded transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <FileText className="w-4 h-4" />
+                  <FileText className="w-4 h-4 shrink-0" />
                   <span>Nạp kịch bản mẫu</span>
                 </button>
               </div>
@@ -1406,11 +1400,9 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
           aria-labelledby="fair-use-modal-title"
           className="fixed inset-0 z-50 bg-[#111111]/55 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white border border-[#E5E5E5] rounded-md p-6 sm:p-7">
+          <div className="w-full max-w-md bg-white border border-[#E5E5E5] rounded p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
-              <div className="font-mono-tech text-xs font-semibold text-[#C81E1E]">
-                Đạt hạn mức 300 phút / tháng
-              </div>
+              <div className="type-kicker text-[#C81E1E]">Đạt hạn mức 300 phút / tháng</div>
               <button
                 type="button"
                 onClick={() => setQuotaModalOpen(false)}
@@ -1421,14 +1413,11 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
               </button>
             </div>
 
-            <h2
-              id="fair-use-modal-title"
-              className="mt-2 text-xl font-bold text-[#111111] leading-snug"
-            >
+            <h2 id="fair-use-modal-title" className="mt-2.5 type-subdisplay text-[#111111]">
               Chuyển sang Phòng Thu Đám Mây Độc Lập miễn phí
             </h2>
 
-            <p className="mt-2.5 text-sm text-[#737373] leading-relaxed">
+            <p className="mt-2.5 type-body text-[#737373]">
               Web Studio dùng chung áp dụng Fair Use 300 phút/tháng để giữ tốc độ ổn định. Với nhu
               cầu sản xuất sách nói hoặc đa kênh lớn, bạn được kích hoạt miễn phí{' '}
               <strong className="text-[#111111]">Phòng Thu Đám Mây Độc Lập</strong> chạy bằng mô
@@ -1440,15 +1429,15 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 href={SUPPORT_ZALO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white text-xs font-semibold px-4 py-2.5 rounded-md transition-colors whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#A51616] text-white text-sm font-semibold px-4 py-2.5 rounded transition-colors whitespace-nowrap"
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>Nhắn Zalo kích hoạt ngay</span>
               </a>
               <button
                 type="button"
                 onClick={() => setQuotaModalOpen(false)}
-                className="border border-[#E5E5E5] hover:border-[#111111] bg-white text-[#111111] text-xs font-medium px-4 py-2.5 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                className="border border-[#E5E5E5] hover:border-[#111111] bg-white text-[#111111] text-sm font-medium px-4 py-2.5 rounded transition-colors cursor-pointer whitespace-nowrap"
               >
                 Đóng
               </button>
@@ -1462,7 +1451,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-18 right-4 sm:right-6 z-50 bg-[#111111] text-white rounded-md px-4 py-2.5 text-xs sm:text-sm font-medium max-w-sm"
+          className="fixed bottom-18 right-4 sm:right-6 z-50 bg-[#111111] text-white rounded px-4 py-2.5 text-sm font-medium max-w-sm"
         >
           {toastMessage}
         </div>

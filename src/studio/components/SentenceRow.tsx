@@ -53,7 +53,7 @@ export function SentenceRow({
 
   return (
     <article
-      className={`group rounded-md border transition-colors duration-150 ${
+      className={`group rounded border transition-colors duration-150 ${
         isPlaying
           ? 'border-[#111111] bg-[#FAFAFA]'
           : sentence.status === 'stale' || sentence.status === 'error'
@@ -81,7 +81,7 @@ export function SentenceRow({
             onChange={(e) => onChangeText(sentence.id, e.target.value)}
             aria-label={`Nội dung câu ${indexLabel}`}
             placeholder="Nhập nội dung câu cần đọc..."
-            className="w-full resize-y bg-transparent text-[15px] text-[#111111] leading-relaxed outline-none placeholder:text-[#737373] rounded-sm border border-transparent focus:border-[#E5E5E5] focus:bg-[#FAFAFA] px-2 py-1 -mx-2 -my-1 transition-colors"
+            className="w-full resize-y bg-transparent text-[15px] sm:text-base text-[#111111] leading-relaxed outline-none placeholder:text-[#737373] rounded border border-transparent focus:border-[#E5E5E5] focus:bg-[#FAFAFA] px-2 py-1 -mx-2 -my-1 transition-colors"
           />
 
           {sentence.error && (
@@ -117,7 +117,7 @@ export function SentenceRow({
                 disabled={!canPlay}
                 onClick={() => onTogglePlay(sentence.id)}
                 title={isPlaying ? 'Dừng phát' : 'Phát câu này'}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs sm:text-[13px] font-medium border transition-colors whitespace-nowrap ${
                   !canPlay
                     ? 'border-[#E5E5E5] text-[#737373]/45 cursor-not-allowed'
                     : isPlaying
@@ -127,12 +127,12 @@ export function SentenceRow({
               >
                 {isPlaying ? (
                   <>
-                    <Square className="w-3 h-3 fill-current" />
+                    <Square className="w-3 h-3 fill-current shrink-0" />
                     <span>Dừng</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-3 h-3 fill-current" />
+                    <Play className="w-3 h-3 fill-current shrink-0" />
                     <span>Phát</span>
                   </>
                 )}
@@ -143,7 +143,7 @@ export function SentenceRow({
                 disabled={!canSynthesize}
                 onClick={() => onSynthesizeOne(sentence.id)}
                 title="Tạo lại riêng câu này"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs sm:text-[13px] font-medium border transition-colors whitespace-nowrap ${
                   !canSynthesize
                     ? 'border-[#E5E5E5] text-[#737373]/45 cursor-not-allowed'
                     : sentence.status === 'stale' || sentence.status === 'error'
@@ -152,9 +152,9 @@ export function SentenceRow({
                 }`}
               >
                 {sentence.status === 'generating' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                 )}
                 <span>{sentence.status === 'ready' ? 'Tạo lại' : 'Tạo'}</span>
               </button>
@@ -165,7 +165,7 @@ export function SentenceRow({
                   onClick={() => onInsertBelow(sentence.id)}
                   aria-label={`Thêm câu dưới câu ${indexLabel}`}
                   title="Thêm câu bên dưới"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-md text-[#737373] hover:text-[#111111] hover:bg-[#F5F5F5] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-7 h-7 rounded text-[#737373] hover:text-[#111111] hover:bg-[#F5F5F5] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -176,7 +176,7 @@ export function SentenceRow({
                   onClick={() => onDelete(sentence.id)}
                   aria-label={`Xóa câu ${indexLabel}`}
                   title="Xóa câu này"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-md text-[#737373] hover:text-[#C81E1E] hover:bg-[#F5F5F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-7 h-7 rounded text-[#737373] hover:text-[#C81E1E] hover:bg-[#F5F5F5] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

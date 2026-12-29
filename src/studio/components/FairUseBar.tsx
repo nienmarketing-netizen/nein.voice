@@ -44,7 +44,7 @@ export function FairUseBar({ quota, onOpenQuotaModal }: FairUseBarProps) {
         type="button"
         onClick={onOpenQuotaModal}
         title="Đã đạt hạn mức 300 phút/tháng — bấm để mở Phòng Thu Đám Mây Độc Lập"
-        className="inline-flex items-center px-2 py-1 rounded-md hover:bg-[#F5F5F5] transition-colors cursor-pointer"
+        className="inline-flex items-center px-2 py-1 rounded hover:bg-[#F5F5F5] transition-colors cursor-pointer whitespace-nowrap"
       >
         {content}
       </button>
