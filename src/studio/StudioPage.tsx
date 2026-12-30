@@ -145,10 +145,8 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
   const [voiceStyleId, setVoiceStyleId] = useState<VoiceStyleId>('default');
   const [speed, setSpeed] = useState<number>(1.0);
   const [pauseMs, setPauseMs] = useState<number>(400);
-  const [rawScript, setRawScript] = useState<string>(SAMPLE_STUDIO_SCRIPT);
-  const [sentences, setSentences] = useState<ScriptSentence[]>(() =>
-    splitVietnameseScript(SAMPLE_STUDIO_SCRIPT).map((line) => createSentenceItem(line, 1.0))
-  );
+  const [rawScript, setRawScript] = useState<string>('');
+  const [sentences, setSentences] = useState<ScriptSentence[]>([]);
 
   // Collapsed-by-default Advanced Settings accordion (speed, pause, pronunciation dictionary)
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -1034,7 +1032,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 rows={9}
                 value={rawScript}
                 onChange={(e) => setRawScript(e.target.value)}
-                placeholder="Dán kịch bản tiếng Việt vào đây. Hệ thống tự tách câu thông minh, bảo toàn số tiền (1.368.000đ), URL và viết tắt (TP., TS., ThS.)..."
+                placeholder="Dán kịch bản của bạn vào đây... (hoặc bấm nút Mẫu bên dưới để thử nhanh)"
                 className="mt-2.5 w-full min-h-[210px] lg:min-h-[250px] bg-[#FAFAFA] focus:bg-white border border-[#E5E5E5] focus:border-[#111111] rounded p-4 text-[15px] sm:text-base text-[#111111] leading-relaxed outline-none resize-y transition-colors"
               />
 
@@ -1286,6 +1284,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                 type="button"
                 disabled={
                   Boolean(batchProgress) ||
+                  sentences.length === 0 ||
                   pendingSentences.length === 0 ||
                   fairUseQuota.level === 'exceeded'
                 }
@@ -1301,10 +1300,12 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
 
               <button
                 type="button"
-                disabled={readySentences.length === 0 || Boolean(batchProgress)}
+                disabled={
+                  sentences.length === 0 || readySentences.length === 0 || Boolean(batchProgress)
+                }
                 onClick={handleTogglePlayAll}
                 className={`inline-flex items-center justify-center gap-1.5 border text-sm font-medium px-3 sm:px-3.5 py-2 rounded transition-colors whitespace-nowrap ${
-                  readySentences.length === 0 || Boolean(batchProgress)
+                  sentences.length === 0 || readySentences.length === 0 || Boolean(batchProgress)
                     ? 'border-[#E5E5E5] bg-white text-[#737373]/45 cursor-not-allowed'
                     : isPlayingAll
                       ? 'border-[#111111] bg-[#111111] text-white cursor-pointer'
@@ -1334,21 +1335,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
           <div className="flex-1 p-5 sm:p-6 space-y-3.5">
             {sentences.length === 0 ? (
               <div className="border border-[#E5E5E5] rounded bg-white p-10 text-center">
-                <p className="text-base font-semibold text-[#111111]">
-                  Chưa có câu nào trong hàng đợi
+                <p className="type-body text-[#737373] max-w-md mx-auto">
+                  Nhập hoặc dán kịch bản vào ô bên trái, sau đó bấm{' '}
+                  <strong className="font-semibold text-[#111111]">Tách câu</strong> để bắt đầu.
                 </p>
-                <p className="mt-1.5 type-body text-[#737373] max-w-md mx-auto">
-                  Dán kịch bản ở cột bên trái và bấm <strong>Tách câu</strong> để quản lý, sửa chữ
-                  tại chỗ và dựng giọng từng câu.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleLoadSampleScript}
-                  className="mt-5 inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-sm font-semibold px-4 py-2.5 rounded transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <FileText className="w-4 h-4 shrink-0" />
-                  <span>Nạp kịch bản mẫu</span>
-                </button>
               </div>
             ) : (
               sentences.map((sentence, idx) => (

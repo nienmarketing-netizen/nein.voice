@@ -7,25 +7,28 @@ import {
   evaluateFairUseStatus,
   inferPackageTier,
   isStudioStatusAllowed,
+  SAMPLE_STUDIO_SCRIPT,
   splitVietnameseScript,
 } from './studioLogic';
 
-test('splitVietnameseScript splits sentences by punctuation and newlines while protecting decimals, URLs, and abbreviations', () => {
+test('splitVietnameseScript splits sentences by punctuation and newlines while protecting decimals, URLs, brand names, and abbreviations', () => {
   const script = [
     'Giá trọn gói chỉ 1.368.000đ và chuẩn âm lượng -16.5 LUFS! Bạn xem thêm tại https://voice.nein.vn/ldp nhé.',
-    'Tại TP. HCM, TS. Nguyễn và ThS. Minh đều sử dụng phòng thu này... Quá tiện lợi?',
-    'Dòng riêng không có dấu chấm cuối',
+    'Tại TP. HCM, TS. Nguyễn và ThS. Minh đều sử dụng phòng thu nein. Voice... Quá tiện lợi?',
+    'Phòng thu nein. Voice giúp bạn dựng giọng nhanh. Dòng riêng không có dấu chấm cuối',
   ].join('\n');
 
   const sentences = splitVietnameseScript(script);
   assert.deepEqual(sentences, [
     'Giá trọn gói chỉ 1.368.000đ và chuẩn âm lượng -16.5 LUFS!',
     'Bạn xem thêm tại https://voice.nein.vn/ldp nhé.',
-    'Tại TP. HCM, TS. Nguyễn và ThS. Minh đều sử dụng phòng thu này…',
+    'Tại TP. HCM, TS. Nguyễn và ThS. Minh đều sử dụng phòng thu nein. Voice…',
     'Quá tiện lợi?',
+    'Phòng thu nein. Voice giúp bạn dựng giọng nhanh.',
     'Dòng riêng không có dấu chấm cuối',
   ]);
 
+  assert.equal(splitVietnameseScript(SAMPLE_STUDIO_SCRIPT).length, 4);
   assert.deepEqual(splitVietnameseScript('   \n\n  '), []);
 });
 

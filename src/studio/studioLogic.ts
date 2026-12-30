@@ -54,6 +54,10 @@ export const SAMPLE_STUDIO_SCRIPT = [
   'Bạn có muốn thử sửa trực tiếp một câu bất kỳ và bấm tạo lại ngay bây giờ không?',
 ].join('\n');
 
+const PROTECTED_BRAND_PHRASES: RegExp[] = [
+  /(?<![\p{L}\p{N}_])nein\.\s+voice(?![\p{L}\p{N}_])/giu,
+];
+
 const PROTECTED_ABBREVIATIONS = [
   'TP.',
   'PGS.',
@@ -147,15 +151,20 @@ export function splitVietnameseScript(rawText: string): string[] {
       }
     );
 
-    // 2. Protect decimal and thousand-separated numbers (e.g. 1.368.000, 16.5, 3.14)
+    // 2. Protect brand phrases containing internal periods (e.g. "nein. Voice")
+    for (const phrasePattern of PROTECTED_BRAND_PHRASES) {
+      masked = masked.replace(phrasePattern, (match) => protect(match));
+    }
+
+    // 3. Protect decimal and thousand-separated numbers (e.g. 1.368.000, 16.5, 3.14)
     masked = masked.replace(/\d+(?:\.\d+)+/g, (match) => protect(match));
 
-    // 3. Protect known abbreviations (TP., TS., ThS., PGS., ...)
+    // 4. Protect known abbreviations (TP., TS., ThS., PGS., ...)
     const abbrPattern = PROTECTED_ABBREVIATIONS.map((abbr) => escapeRegExp(abbr)).join('|');
     const abbrRegex = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${abbrPattern})`, 'giu');
     masked = masked.replace(abbrRegex, (match) => protect(match));
 
-    // 4. Protect multi-dot ellipsis so it acts as a single terminator rather than multiple dots
+    // 5. Protect multi-dot ellipsis so it acts as a single terminator rather than multiple dots
     masked = masked.replace(/\.{3,}/g, '…');
 
     // 5. Split after sentence-ending punctuation + optional closing quotes/brackets + whitespace
