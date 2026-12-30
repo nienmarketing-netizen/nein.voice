@@ -14,6 +14,7 @@ const SocialMetaPreviewPage = lazy(() =>
     default: module.SocialMetaPreviewPage,
   }))
 );
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 function RouteLoadingFallback() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/" element={<RootEntry />} />
           <Route path="/ldp" element={<LandingPage />} />
           <Route path="/upload" element={<UploadPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

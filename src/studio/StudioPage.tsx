@@ -874,6 +874,19 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
                   </div>
 
                   <div className="py-1">
+                    {(session.isAdmin === true ||
+                      session.email.trim().toLowerCase() === 'nien.marketing@gmail.com') && (
+                      <Link
+                        to="/admin"
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="w-full px-3.5 py-2 text-sm font-medium text-[#111111] hover:bg-[#F5F5F5] flex items-center justify-between gap-2 transition-colors whitespace-nowrap"
+                      >
+                        <span>Quản trị (/admin)</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#C81E1E] shrink-0" />
+                      </Link>
+                    )}
+
                     <a
                       href="/ldp"
                       role="menuitem"
