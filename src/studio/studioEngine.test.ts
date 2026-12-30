@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PREVIEW_STUDIO_TOKEN } from '../utils/previewHost';
 import {
   createUncompressedZipBlob,
   encodePcm16MonoMp3,
   encodePcm16MonoWav,
+  fireStudioGpuPrewarm,
+  GPU_PREWARM_COOLDOWN_MS,
   mergeSentenceAudioToPcm16,
+  resolveStudioWarmUrl,
+  shouldTriggerGpuPrewarm,
 } from './studioEngine';
 
 function createSineWavePcm16(durationSec: number, sampleRate = 48_000, freqHz = 220): Int16Array {
@@ -102,4 +107,154 @@ test('mergeSentenceAudioToPcm16 and createUncompressedZipBlob package WAV + MP3 
   assert.equal(zipBytes[eocdOffset + 3], 0x06);
   assert.equal(view.getUint16(eocdOffset + 8, true), 3);
   assert.equal(view.getUint16(eocdOffset + 10, true), 3);
+});
+
+test('resolveStudioWarmUrl derives /warm from Modal base URL or /synthesize URL', () => {
+  assert.equal(resolveStudioWarmUrl(''), '');
+  assert.equal(resolveStudioWarmUrl('   '), '');
+  assert.equal(
+    resolveStudioWarmUrl('https://nein-voice--worker.modal.run'),
+    'https://nein-voice--worker.modal.run/warm'
+  );
+  assert.equal(
+    resolveStudioWarmUrl('https://nein-voice--worker.modal.run///'),
+    'https://nein-voice--worker.modal.run/warm'
+  );
+  assert.equal(
+    resolveStudioWarmUrl('https://nein-voice--worker.modal.run/synthesize'),
+    'https://nein-voice--worker.modal.run/warm'
+  );
+  assert.equal(
+    resolveStudioWarmUrl('https://nein-voice--worker.modal.run/synthesize/'),
+    'https://nein-voice--worker.modal.run/warm'
+  );
+});
+
+test('shouldTriggerGpuPrewarm enforces strict Sync Guard, voiceReady, preview mock, and 100s cooldown rules', () => {
+  const baseSession = {
+    signedToken: 'eyJhbGciOiJIUzI1NiJ9.payload.sig',
+    clientId: 'vc849201_nguyen_minh_anh',
+    orderCode: 'VC849201',
+    isPreview: false,
+    isAdmin: false,
+    voiceReady: true,
+  };
+  const baseInput = {
+    rawScript: 'Xin chào các bạn hôm nay.',
+    session: baseSession,
+    apiUrl: 'https://nein-voice--worker.modal.run',
+    isPreviewHost: false,
+    lastGpuActivityAt: 0,
+    now: 200_000,
+  };
+
+  assert.equal(GPU_PREWARM_COOLDOWN_MS, 100_000);
+  assert.equal(shouldTriggerGpuPrewarm(baseInput), true);
+
+  // Undefined voiceReady (legacy session payload) remains allowed
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, voiceReady: undefined },
+    }),
+    true
+  );
+
+  // voiceReady === false blocks non-admin customers, allows admins
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, voiceReady: false, isAdmin: false },
+    }),
+    false
+  );
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, voiceReady: false, isAdmin: true },
+    }),
+    true
+  );
+
+  // Empty or whitespace-only script is blocked
+  assert.equal(shouldTriggerGpuPrewarm({ ...baseInput, rawScript: '' }), false);
+  assert.equal(shouldTriggerGpuPrewarm({ ...baseInput, rawScript: '   \n\t  ' }), false);
+
+  // Missing session or signedToken is blocked
+  assert.equal(shouldTriggerGpuPrewarm({ ...baseInput, session: null }), false);
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, signedToken: '' },
+    }),
+    false
+  );
+
+  // Preview mock environments / preview tokens are strictly blocked
+  assert.equal(shouldTriggerGpuPrewarm({ ...baseInput, isPreviewHost: true }), false);
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, isPreview: true },
+    }),
+    false
+  );
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      session: { ...baseSession, signedToken: PREVIEW_STUDIO_TOKEN },
+    }),
+    false
+  );
+
+  // Empty API URL is blocked
+  assert.equal(shouldTriggerGpuPrewarm({ ...baseInput, apiUrl: '' }), false);
+
+  // 100-second cooldown blocks repeats within < 100_000 ms and allows at >= 100_000 ms
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      lastGpuActivityAt: 100_001,
+      now: 200_000,
+    }),
+    false
+  );
+  assert.equal(
+    shouldTriggerGpuPrewarm({
+      ...baseInput,
+      lastGpuActivityAt: 100_000,
+      now: 200_000,
+    }),
+    true
+  );
+});
+
+test('fireStudioGpuPrewarm sends POST /warm with exact JSON payload and swallows errors silently', async () => {
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+  const mockFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), init });
+    throw new Error('Simulated network timeout');
+  }) as unknown as typeof fetch;
+
+  const fired = fireStudioGpuPrewarm({
+    apiUrl: 'https://nein-voice--worker.modal.run/synthesize',
+    token: 'signed.jwt.token',
+    clientId: 'vc901234_khach',
+    orderCode: 'VC901234',
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(fired, true);
+  // Let microtask queue settle and ensure no unhandled rejection occurs
+  await new Promise((resolve) => setTimeout(resolve, 10));
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://nein-voice--worker.modal.run/warm');
+  assert.equal(calls[0].init?.method, 'POST');
+  assert.deepEqual(calls[0].init?.headers, { 'Content-Type': 'application/json' });
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), {
+    token: 'signed.jwt.token',
+    clientId: 'vc901234_khach',
+    orderCode: 'VC901234',
+  });
 });

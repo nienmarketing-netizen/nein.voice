@@ -30,8 +30,11 @@ import {
   createUncompressedZipBlob,
   encodePcm16MonoMp3,
   encodePcm16MonoWav,
+  fireStudioGpuPrewarm,
+  getStudioApiUrl,
   isStudioApiConnected,
   mergeSentenceAudioToPcm16,
+  shouldTriggerGpuPrewarm,
   synthesizeSentence,
   triggerBlobDownload,
 } from './studioEngine';
@@ -173,6 +176,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
   const playAllCancelledRef = useRef(false);
   const pauseTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const lastGpuWarmAtRef = useRef<number>(0);
   const sentencesRef = useRef<ScriptSentence[]>(sentences);
   sentencesRef.current = sentences;
 
@@ -349,6 +353,7 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
         // Proceed with client logout even if offline
       }
     }
+    lastGpuWarmAtRef.current = 0;
     setSession(null);
   };
 
@@ -362,6 +367,28 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
     if (parts.length === 0) {
       showToast('Kịch bản đang trống — hãy dán nội dung hoặc bấm "Mẫu".');
       return;
+    }
+
+    const now = Date.now();
+    const apiUrl = getStudioApiUrl();
+    if (
+      session &&
+      shouldTriggerGpuPrewarm({
+        rawScript,
+        session,
+        apiUrl,
+        isPreviewHost,
+        lastGpuActivityAt: lastGpuWarmAtRef.current,
+        now,
+      })
+    ) {
+      lastGpuWarmAtRef.current = now;
+      fireStudioGpuPrewarm({
+        apiUrl,
+        token: session.signedToken,
+        clientId: session.clientId,
+        orderCode: session.orderCode,
+      });
     }
 
     for (const old of sentences) {
@@ -497,6 +524,10 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
           voiceStyleId,
           speed,
         });
+
+        if (!result.simulated) {
+          lastGpuWarmAtRef.current = Date.now();
+        }
 
         const nextUrl = URL.createObjectURL(result.audioBlob);
 

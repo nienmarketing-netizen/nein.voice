@@ -1,7 +1,10 @@
+import { PREVIEW_STUDIO_TOKEN } from '../utils/previewHost';
 import { estimateDurationSeconds } from './studioLogic';
-import { StudioRenderResult, VoiceStyleId } from './types';
+import { StudioRenderResult, StudioSession, VoiceStyleId } from './types';
 
 const SAMPLE_RATE = 48_000;
+
+export const GPU_PREWARM_COOLDOWN_MS = 100_000;
 
 export function getStudioApiUrl(): string {
   const raw = import.meta.env?.VITE_STUDIO_API_URL;
@@ -10,6 +13,86 @@ export function getStudioApiUrl(): string {
 
 export function isStudioApiConnected(): boolean {
   return getStudioApiUrl().length > 0;
+}
+
+export function resolveStudioWarmUrl(apiUrl: string): string {
+  const cleaned = String(apiUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '';
+  const base = cleaned.replace(/\/synthesize$/i, '').replace(/\/+$/, '');
+  return base ? `${base}/warm` : '';
+}
+
+export interface GpuPrewarmGuardInput {
+  rawScript: string;
+  session: Pick<StudioSession, 'signedToken' | 'clientId' | 'orderCode' | 'isPreview' | 'isAdmin' | 'voiceReady'> | null;
+  apiUrl: string;
+  isPreviewHost: boolean;
+  lastGpuActivityAt: number;
+  now: number;
+  cooldownMs?: number;
+}
+
+export function shouldTriggerGpuPrewarm(input: GpuPrewarmGuardInput): boolean {
+  const {
+    rawScript,
+    session,
+    apiUrl,
+    isPreviewHost,
+    lastGpuActivityAt,
+    now,
+    cooldownMs = GPU_PREWARM_COOLDOWN_MS,
+  } = input;
+
+  if (!rawScript || rawScript.trim().length === 0) return false;
+  if (isPreviewHost) return false;
+  if (!session || session.isPreview) return false;
+
+  const signedToken = typeof session.signedToken === 'string' ? session.signedToken.trim() : '';
+  if (!signedToken || signedToken === PREVIEW_STUDIO_TOKEN) return false;
+
+  if (session.voiceReady === false && !session.isAdmin) return false;
+
+  if (!resolveStudioWarmUrl(apiUrl)) return false;
+
+  if (lastGpuActivityAt > 0 && now - lastGpuActivityAt < cooldownMs) {
+    return false;
+  }
+
+  return true;
+}
+
+export interface PrewarmStudioGpuParams {
+  apiUrl: string;
+  token: string;
+  clientId?: string;
+  orderCode: string;
+  fetchImpl?: typeof fetch;
+}
+
+export function fireStudioGpuPrewarm(params: PrewarmStudioGpuParams): boolean {
+  const warmUrl = resolveStudioWarmUrl(params.apiUrl);
+  if (!warmUrl) return false;
+
+  const fetcher = params.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
+  if (!fetcher) return false;
+
+  void Promise.resolve()
+    .then(() =>
+      fetcher(warmUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: params.token,
+          clientId: params.clientId,
+          orderCode: params.orderCode,
+        }),
+      })
+    )
+    .catch(() => {});
+
+  return true;
 }
 
 export interface SynthesizeSentenceParams {

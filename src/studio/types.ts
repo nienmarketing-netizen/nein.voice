@@ -15,6 +15,7 @@ export interface StudioSession {
   usedMinutes: number;
   isAdmin?: boolean;
   isPreview?: boolean;
+  voiceReady?: boolean;
   authenticatedAt?: string;
 }
 
