@@ -156,7 +156,7 @@ export const SECTION_01_VOICE_TRACKS: SectionVoiceTrackConfig[] = [
     id: 'male_nein',
     label: 'Nam nein. Voice',
     variant: 'black',
-    audioUrl: '',
+    audioUrl: '/audio/section01-nam-nein.mp3',
   },
   {
     id: 'female_nein',
