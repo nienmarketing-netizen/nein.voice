@@ -129,7 +129,7 @@ export function buildPreviewAdminOverview(
       usageSummary: {
         requests: isNov ? 412 : 684,
         chars: isNov ? 198_420 : 342_910,
-        audioMinutes: isNov ? 221.4 : 394.6,
+        audioMinutes: isNov ? 221.4 : 421.1,
         fairUseWarningsCount: isNov ? 0 : 1,
       },
       gpuSummary: {
@@ -276,8 +276,8 @@ export function buildPreviewAdminOverview(
               fullName: 'Lê Hoàng Nam',
               requests: 392,
               chars: 196_480,
-              audioMinutes: 228.5,
-              fairUsePct: 76.2,
+              audioMinutes: 255.0,
+              fairUsePct: 85.0,
               fairUseWarning: true,
             },
             {

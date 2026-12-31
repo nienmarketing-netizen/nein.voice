@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  FAIR_USE_WARNING_MINUTES_THRESHOLD,
   filterAndSortClients,
   filterAndSortGpuSessions,
   isAdminSession,
@@ -23,7 +24,7 @@ test('mergeClientsWithR2AndSheet performs case-insensitive Outer Join and enrich
       monthlyRevenueVnd: 1_368_000,
       actionQueueCount: 0,
     },
-    usageSummary: { requests: 120, chars: 50_000, audioMinutes: 215, fairUseWarningsCount: 1 },
+    usageSummary: { requests: 120, chars: 50_000, audioMinutes: 255, fairUseWarningsCount: 1 },
     gpuSummary: {
       sessions: 5,
       uptimeSec: 1200,
@@ -62,9 +63,31 @@ test('mergeClientsWithR2AndSheet performs case-insensitive Outer Join and enrich
         fullName: 'Lê Hoàng Nam',
         requests: 120,
         chars: 50_000,
+        audioMinutes: 255,
+        fairUsePct: 85.0,
+        fairUseWarning: true,
+      },
+      {
+        clientId: 'vc100003_legacy_215_user',
+        orderCode: 'VC100003',
+        email: 'legacy215@example.com',
+        fullName: 'Nguyễn Minh Quân',
+        requests: 95,
+        chars: 40_000,
         audioMinutes: 215,
         fairUsePct: 71.7,
-        fairUseWarning: true,
+        fairUseWarning: true, // Legacy 200p flag from GAS must not override >= 240p threshold
+      },
+      {
+        clientId: 'vc100004_exact_240_user',
+        orderCode: 'VC100004',
+        email: 'exact240@example.com',
+        fullName: 'Phạm Gia Bảo',
+        requests: 110,
+        chars: 46_000,
+        audioMinutes: 240,
+        fairUsePct: 80.0,
+        fairUseWarning: false, // Even if sheet sent false, >= 240p must trigger warning
       },
     ],
     recentGpuSessions: [],
@@ -110,8 +133,9 @@ test('mergeClientsWithR2AndSheet performs case-insensitive Outer Join and enrich
     },
   };
 
+  assert.equal(FAIR_USE_WARNING_MINUTES_THRESHOLD, 240);
   const merged = mergeClientsWithR2AndSheet(sheet, r2);
-  assert.equal(merged.length, 2);
+  assert.equal(merged.length, 4);
 
   const idleClient = merged.find((c) => c.key === 'vc100001_idle_user');
   assert.ok(idleClient);
@@ -122,6 +146,7 @@ test('mergeClientsWithR2AndSheet performs case-insensitive Outer Join and enrich
   assert.equal(idleClient.r2Status, 'ready');
   assert.equal(idleClient.requests, 0);
   assert.equal(idleClient.audioMinutes, 0);
+  assert.equal(idleClient.fairUseWarning, false);
 
   const heavyClient = merged.find((c) => c.key === 'vc100002_heavy_user');
   assert.ok(heavyClient);
@@ -129,14 +154,23 @@ test('mergeClientsWithR2AndSheet performs case-insensitive Outer Join and enrich
   assert.equal(heavyClient.fairUseWarning, true);
   assert.equal(heavyClient.sizeMB, 80.2);
 
+  const legacy215Client = merged.find((c) => c.key === 'vc100003_legacy_215_user');
+  assert.ok(legacy215Client);
+  assert.equal(legacy215Client.fairUseWarning, false);
+
+  const exact240Client = merged.find((c) => c.key === 'vc100004_exact_240_user');
+  assert.ok(exact240Client);
+  assert.equal(exact240Client.fairUseWarning, true);
+
   const onlyWarn = filterAndSortClients(merged, {
     query: '',
     filter: 'fair_use_warning',
     sortField: 'audioMinutes',
     sortDirection: 'desc',
   });
-  assert.equal(onlyWarn.length, 1);
+  assert.equal(onlyWarn.length, 2);
   assert.equal(onlyWarn[0].key, 'vc100002_heavy_user');
+  assert.equal(onlyWarn[1].key, 'vc100004_exact_240_user');
 
   const searchIdle = filterAndSortClients(merged, {
     query: 'khanh linh',

@@ -32,6 +32,7 @@ export interface StudioSessionPayload {
 }
 
 export interface StudioAuthSessionResponse extends Omit<StudioSessionPayload, 'exp'> {
+  voiceReady: boolean;
   signedToken: string;
 }
 
@@ -196,6 +197,7 @@ function toClientSession(
   const { exp: _exp, ...rest } = payload;
   return {
     ...rest,
+    voiceReady: payload.isAdmin === true || payload.status === 'DELIVERED',
     signedToken,
   };
 }

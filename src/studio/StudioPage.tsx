@@ -65,6 +65,9 @@ interface StudioPageProps {
   previewUnlocked?: boolean;
 }
 
+const VOICE_NOT_READY_MESSAGE =
+  'Bộ giọng của bạn đang được xử lý và chưa bàn giao lên phòng thu. Vui lòng chờ thông báo hoặc nhắn Zalo hỗ trợ.';
+
 const PREVIEW_SESSION: StudioSession = {
   orderCode: PREVIEW_STUDIO_ORDER.orderCode,
   clientId: 'vc849201_nguyen_minh_anh',
@@ -78,6 +81,7 @@ const PREVIEW_SESSION: StudioSession = {
   usedMinutes: 18.5,
   isAdmin: false,
   isPreview: true,
+  voiceReady: true,
   authenticatedAt: new Date().toISOString(),
 };
 
@@ -498,6 +502,11 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
     async (sentenceId: string): Promise<boolean> => {
       if (!session) return false;
 
+      if (session.voiceReady === false && !session.isAdmin && !session.isPreview) {
+        showToast(VOICE_NOT_READY_MESSAGE);
+        return false;
+      }
+
       const currentQuota = evaluateFairUseStatus(session.usedMinutes, FAIR_USE_LIMIT_MINUTES);
       if (currentQuota.level === 'exceeded') {
         setQuotaModalOpen(true);
@@ -564,11 +573,15 @@ export function StudioPage({ previewUnlocked = false }: StudioPageProps) {
         return false;
       }
     },
-    [addUsedSecondsToQuota, rules, session, speed, voiceStyleId]
+    [addUsedSecondsToQuota, rules, session, showToast, speed, voiceStyleId]
   );
 
   const handleSynthesizeAllPending = async () => {
     if (!session) return;
+    if (session.voiceReady === false && !session.isAdmin && !session.isPreview) {
+      showToast(VOICE_NOT_READY_MESSAGE);
+      return;
+    }
     if (fairUseQuota.level === 'exceeded') {
       setQuotaModalOpen(true);
       return;

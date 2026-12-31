@@ -14,7 +14,7 @@ import {
 } from './types';
 
 export const PRIMARY_ADMIN_EMAIL = 'nien.marketing@gmail.com';
-export const FAIR_USE_WARNING_MINUTES_THRESHOLD = 200;
+export const FAIR_USE_WARNING_MINUTES_THRESHOLD = 240;
 export const DEFAULT_FAIR_USE_LIMIT_MINUTES = 300;
 
 export function isAdminSession(session: Pick<StudioSession, 'isAdmin' | 'email'> | null): boolean {
@@ -136,8 +136,11 @@ export function mergeClientsWithR2AndSheet(
           ? Math.round((audioMinutes / fairUseLimit) * 1000) / 10
           : 0;
 
-    const fairUseWarning =
-      Boolean(usageItem?.fairUseWarning) || audioMinutes > FAIR_USE_WARNING_MINUTES_THRESHOLD;
+    const fairUseWarningThreshold = Math.min(
+      FAIR_USE_WARNING_MINUTES_THRESHOLD,
+      Math.round(fairUseLimit * 0.8)
+    );
+    const fairUseWarning = audioMinutes >= fairUseWarningThreshold;
 
     let r2Status: MergedClientR2Status = 'unknown';
     if (hasR2Source) {

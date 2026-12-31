@@ -532,7 +532,7 @@ export function AdminPage() {
     r2?.storage?.usedPctOfFreeTier ?? (r2FreeTierGb > 0 ? (r2UsedGb / r2FreeTierGb) * 100 : 0)
   );
 
-  const fairUseWarningsCount = sheet?.usageSummary?.fairUseWarningsCount ?? 0;
+  const fairUseWarningsCount = clientCounts.fairUseWarn;
   const isInitialLoading = loadingOverview && !overview;
 
   return (
@@ -954,7 +954,7 @@ export function AdminPage() {
                         <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E]">
                           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                           <span>
-                            {fairUseWarningsCount} khách hàng cảnh báo Fair Use (&gt;200 phút)
+                            {fairUseWarningsCount} khách hàng cảnh báo Fair Use (&gt;240 phút)
                           </span>
                         </div>
                       ) : (
@@ -1204,7 +1204,7 @@ export function AdminPage() {
                             </span>
                             {row.fairUseWarning && (
                               <span className="text-[11px] font-sans font-semibold text-[#C81E1E]">
-                                Vượt 200p
+                                Vượt 240p
                               </span>
                             )}
                           </div>

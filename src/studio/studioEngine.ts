@@ -22,6 +22,62 @@ export function resolveStudioWarmUrl(apiUrl: string): string {
   return base ? `${base}/warm` : '';
 }
 
+export function resolveStudioSynthesizeUrl(apiUrl: string): string {
+  const cleaned = String(apiUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '';
+  const base = cleaned.replace(/\/synthesize$/i, '').replace(/\/+$/, '');
+  return base ? `${base}/synthesize` : '';
+}
+
+export function parseSynthesizeDurationHeader(headers: Pick<Headers, 'get'>): number | null {
+  const candidates = [headers.get('X-Duration-Seconds'), headers.get('x-audio-duration')];
+  for (const raw of candidates) {
+    if (raw === null || raw === undefined) continue;
+    const trimmed = String(raw).trim();
+    if (!trimmed) continue;
+    const parsed = Number(trimmed);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.round(parsed * 100) / 100;
+    }
+  }
+  return null;
+}
+
+export function extractSynthesizeErrorMessage(payload: unknown, status: number): string {
+  const fallback = `Máy chủ tạo giọng phản hồi lỗi (${status}).`;
+  if (!payload || typeof payload !== 'object') {
+    return fallback;
+  }
+
+  const record = payload as { detail?: unknown; error?: unknown };
+
+  if (typeof record.detail === 'string' && record.detail.trim().length > 0) {
+    return record.detail.trim();
+  }
+
+  if (Array.isArray(record.detail)) {
+    const messages = record.detail
+      .map((item) => {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object' && 'msg' in item) {
+          const msg = (item as { msg?: unknown }).msg;
+          return typeof msg === 'string' ? msg.trim() : '';
+        }
+        return '';
+      })
+      .filter(Boolean);
+    if (messages.length > 0) {
+      return messages.join('; ');
+    }
+  }
+
+  if (typeof record.error === 'string' && record.error.trim().length > 0) {
+    return record.error.trim();
+  }
+
+  return fallback;
+}
+
 export interface GpuPrewarmGuardInput {
   rawScript: string;
   session: Pick<StudioSession, 'signedToken' | 'clientId' | 'orderCode' | 'isPreview' | 'isAdmin' | 'voiceReady'> | null;
@@ -219,17 +275,18 @@ function base64ToBlob(base64: string, mimeType: string): Blob {
 
 /**
  * Lớp adapter thống nhất:
- * - Có VITE_STUDIO_API_URL: gọi POST ${apiUrl}/synthesize
+ * - Có VITE_STUDIO_API_URL: gọi POST ${resolveStudioSynthesizeUrl(apiUrl)}
  * - Chưa có VITE_STUDIO_API_URL: chạy mô phỏng PCM .WAV 48kHz nhẹ (~600ms)
  */
 export async function synthesizeSentence(
   params: SynthesizeSentenceParams
 ): Promise<StudioRenderResult> {
   const apiUrl = getStudioApiUrl();
+  const synthesizeUrl = resolveStudioSynthesizeUrl(apiUrl);
   const estimatedSec = estimateDurationSeconds(params.text, params.speed);
 
-  if (apiUrl) {
-    const response = await fetch(`${apiUrl}/synthesize`, {
+  if (synthesizeUrl) {
+    const response = await fetch(synthesizeUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -245,14 +302,13 @@ export async function synthesizeSentence(
     });
 
     if (!response.ok) {
-      let errMessage = `Máy chủ tạo giọng phản hồi lỗi (${response.status}).`;
+      let errPayload: unknown = null;
       try {
-        const errJson = (await response.json()) as { error?: string };
-        if (errJson?.error) errMessage = errJson.error;
+        errPayload = await response.json();
       } catch {
-        // Keep status message
+        // Keep null payload to fall back to HTTP status message
       }
-      throw new Error(errMessage);
+      throw new Error(extractSynthesizeErrorMessage(errPayload, response.status));
     }
 
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
@@ -267,10 +323,13 @@ export async function synthesizeSentence(
         throw new Error(data.error || 'Phản hồi API không chứa dữ liệu âm thanh.');
       }
       const audioBlob = base64ToBlob(data.audioBase64, data.mimeType || 'audio/wav');
+      const headerDuration = parseSynthesizeDurationHeader(response.headers);
       const durationSec =
         typeof data.durationSec === 'number' && data.durationSec > 0
           ? Math.round(data.durationSec * 100) / 100
-          : estimatedSec;
+          : headerDuration !== null
+            ? headerDuration
+            : estimatedSec;
       return {
         audioBlob,
         durationSec,
@@ -279,11 +338,8 @@ export async function synthesizeSentence(
     }
 
     const audioBlob = await response.blob();
-    const durationHeader = Number(response.headers.get('x-audio-duration') || '');
-    const durationSec =
-      Number.isFinite(durationHeader) && durationHeader > 0
-        ? Math.round(durationHeader * 100) / 100
-        : estimatedSec;
+    const headerDuration = parseSynthesizeDurationHeader(response.headers);
+    const durationSec = headerDuration !== null ? headerDuration : estimatedSec;
 
     return {
       audioBlob,

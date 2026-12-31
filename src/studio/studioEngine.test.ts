@@ -5,9 +5,12 @@ import {
   createUncompressedZipBlob,
   encodePcm16MonoMp3,
   encodePcm16MonoWav,
+  extractSynthesizeErrorMessage,
   fireStudioGpuPrewarm,
   GPU_PREWARM_COOLDOWN_MS,
   mergeSentenceAudioToPcm16,
+  parseSynthesizeDurationHeader,
+  resolveStudioSynthesizeUrl,
   resolveStudioWarmUrl,
   shouldTriggerGpuPrewarm,
 } from './studioEngine';
@@ -257,4 +260,105 @@ test('fireStudioGpuPrewarm sends POST /warm with exact JSON payload and swallows
     clientId: 'vc901234_khach',
     orderCode: 'VC901234',
   });
+});
+
+test('resolveStudioSynthesizeUrl normalizes trailing slashes and avoids duplicating /synthesize', () => {
+  assert.equal(resolveStudioSynthesizeUrl(''), '');
+  assert.equal(resolveStudioSynthesizeUrl('   '), '');
+  assert.equal(resolveStudioSynthesizeUrl('/synthesize'), '');
+  assert.equal(
+    resolveStudioSynthesizeUrl('https://nein-voice--worker.modal.run'),
+    'https://nein-voice--worker.modal.run/synthesize'
+  );
+  assert.equal(
+    resolveStudioSynthesizeUrl('https://nein-voice--worker.modal.run///'),
+    'https://nein-voice--worker.modal.run/synthesize'
+  );
+  assert.equal(
+    resolveStudioSynthesizeUrl('https://nein-voice--worker.modal.run/synthesize'),
+    'https://nein-voice--worker.modal.run/synthesize'
+  );
+  assert.equal(
+    resolveStudioSynthesizeUrl('https://nein-voice--worker.modal.run/SYNTHESIZE/'),
+    'https://nein-voice--worker.modal.run/synthesize'
+  );
+});
+
+test('parseSynthesizeDurationHeader prioritizes X-Duration-Seconds, falls back to x-audio-duration, and rejects invalid values', () => {
+  // Priority: X-Duration-Seconds wins over x-audio-duration
+  const bothHeaders = new Headers({
+    'X-Duration-Seconds': '4.326',
+    'x-audio-duration': '9.99',
+  });
+  assert.equal(parseSynthesizeDurationHeader(bothHeaders), 4.33);
+
+  // Fallback to x-audio-duration when X-Duration-Seconds is missing or invalid
+  const fallbackOnly = new Headers({ 'x-audio-duration': '3.451' });
+  assert.equal(parseSynthesizeDurationHeader(fallbackOnly), 3.45);
+
+  const invalidPrimary = new Headers({
+    'X-Duration-Seconds': 'NaN',
+    'x-audio-duration': '2.5',
+  });
+  assert.equal(parseSynthesizeDurationHeader(invalidPrimary), 2.5);
+
+  const zeroPrimary = new Headers({
+    'X-Duration-Seconds': '0',
+    'x-audio-duration': '1.8',
+  });
+  assert.equal(parseSynthesizeDurationHeader(zeroPrimary), 1.8);
+
+  // Empty, NaN, zero, negative, Infinity -> null
+  assert.equal(parseSynthesizeDurationHeader(new Headers()), null);
+  assert.equal(parseSynthesizeDurationHeader(new Headers({ 'X-Duration-Seconds': '' })), null);
+  assert.equal(parseSynthesizeDurationHeader(new Headers({ 'X-Duration-Seconds': 'abc' })), null);
+  assert.equal(parseSynthesizeDurationHeader(new Headers({ 'X-Duration-Seconds': '-1.5' })), null);
+  assert.equal(parseSynthesizeDurationHeader(new Headers({ 'x-audio-duration': '0' })), null);
+  assert.equal(
+    parseSynthesizeDurationHeader(new Headers({ 'X-Duration-Seconds': 'Infinity' })),
+    null
+  );
+});
+
+test('extractSynthesizeErrorMessage reads FastAPI detail string/array, legacy error, and HTTP fallback', () => {
+  // FastAPI detail string
+  assert.equal(
+    extractSynthesizeErrorMessage({ detail: 'Voice model not found on R2' }, 404),
+    'Voice model not found on R2'
+  );
+
+  // FastAPI validation detail array [{ msg }]
+  assert.equal(
+    extractSynthesizeErrorMessage(
+      {
+        detail: [
+          { loc: ['body', 'text'], msg: 'Field required', type: 'missing' },
+          { loc: ['body', 'speed'], msg: 'Input should be <= 1.25', type: 'less_than_equal' },
+        ],
+      },
+      422
+    ),
+    'Field required; Input should be <= 1.25'
+  );
+
+  // Legacy error field
+  assert.equal(
+    extractSynthesizeErrorMessage({ error: 'Token hết hạn.' }, 401),
+    'Token hết hạn.'
+  );
+
+  // Status fallback for null, empty, or malformed payloads
+  assert.equal(extractSynthesizeErrorMessage(null, 500), 'Máy chủ tạo giọng phản hồi lỗi (500).');
+  assert.equal(
+    extractSynthesizeErrorMessage({ detail: '   ' }, 502),
+    'Máy chủ tạo giọng phản hồi lỗi (502).'
+  );
+  assert.equal(
+    extractSynthesizeErrorMessage({ detail: [] }, 422),
+    'Máy chủ tạo giọng phản hồi lỗi (422).'
+  );
+  assert.equal(
+    extractSynthesizeErrorMessage('unexpected string', 503),
+    'Máy chủ tạo giọng phản hồi lỗi (503).'
+  );
 });

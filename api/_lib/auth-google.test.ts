@@ -83,6 +83,7 @@ test('/api/auth-google verifies Google ID Token, authorizes admin, sets HttpOnly
     assert.equal(session.isAdmin, true);
     assert.equal(session.packageTier, 'TRON_GOI');
     assert.equal(session.status, 'DELIVERED');
+    assert.equal(session.voiceReady, true);
     assert.ok(typeof session.signedToken === 'string' && session.signedToken.includes('.'));
 
     const setCookie = String(postRes.getHeaders()['set-cookie'] || '');
@@ -112,6 +113,7 @@ test('/api/auth-google verifies Google ID Token, authorizes admin, sets HttpOnly
       (getRes.getBody().session as Record<string, unknown>).email,
       'nien.marketing@gmail.com'
     );
+    assert.equal((getRes.getBody().session as Record<string, unknown>).voiceReady, true);
 
     // 3. DELETE clears cookie
     const delRes = createMockRes();
@@ -199,6 +201,7 @@ test('/api/auth-google parses GAS lookup_by_email orders (with clientId), no_ord
     assert.equal(s1.orderCode, 'VC901234');
     assert.equal(s1.clientId, 'vc901234_nguyen_minh_anh');
     assert.equal(s1.status, 'TRAINING');
+    assert.equal(s1.voiceReady, false);
     assert.equal(s1.packageTier, 'TRON_GOI');
     assert.equal(s1.usedMinutes, 12.5);
 
@@ -396,6 +399,7 @@ test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, 
     const freshSession = freshRes.getBody().session as Record<string, unknown>;
     assert.equal(freshSession.usedMinutes, 42.5);
     assert.equal(freshSession.status, 'DELIVERED');
+    assert.equal(freshSession.voiceReady, true);
     assert.equal(freshSession.packageTier, 'TRON_GOI');
     assert.equal(freshSession.clientId, 'vc901234_refreshed_client');
     assert.equal(freshSession.fullName, 'Nguyễn Minh Anh Mới');
@@ -434,6 +438,7 @@ test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, 
     assert.equal(okFalseRes.getBody().authenticated, true);
     assert.equal(okFalseRes.getBody().staleFallback, true);
     assert.equal((okFalseRes.getBody().session as Record<string, unknown>).usedMinutes, 10);
+    assert.equal((okFalseRes.getBody().session as Record<string, unknown>).voiceReady, false);
     assert.equal(okFalseRes.getHeaders()['set-cookie'], undefined);
 
     // Branch 3b: Network error -> safe fallback to cookie with staleFallback: true
@@ -448,6 +453,7 @@ test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, 
     assert.equal(netErrRes.getBody().authenticated, true);
     assert.equal(netErrRes.getBody().staleFallback, true);
     assert.equal((netErrRes.getBody().session as Record<string, unknown>).status, 'TRAINING');
+    assert.equal((netErrRes.getBody().session as Record<string, unknown>).voiceReady, false);
 
     // Branch 3c: Timeout -> safe fallback to cookie with staleFallback: true
     gasFetchMode = 'timeout';
@@ -489,6 +495,7 @@ test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, 
     assert.equal(adminRes.getBody().authenticated, true);
     assert.equal(adminRes.getBody().staleFallback, undefined);
     assert.equal((adminRes.getBody().session as Record<string, unknown>).isAdmin, true);
+    assert.equal((adminRes.getBody().session as Record<string, unknown>).voiceReady, true);
     assert.equal(gasCallCount, callsBeforeAdmin, 'Admin fast-path must not call Apps Script');
   } finally {
     globalThis.fetch = originalFetch;
@@ -496,5 +503,118 @@ test('GET /api/auth-google covers all 4 branches: fresh sync + cookie rotation, 
     delete process.env.APPS_SCRIPT_URL;
     delete process.env.APPS_SCRIPT_SHARED_SECRET;
     delete process.env.STUDIO_GET_LOOKUP_TIMEOUT_MS;
+  }
+});
+
+test('/api/auth-google computes voiceReady=true for DELIVERED/isAdmin and voiceReady=false for PAID/UPLOADED/TRAINING', async () => {
+  const originalFetch = globalThis.fetch;
+  process.env.GOOGLE_CLIENT_ID = 'test-google-client-id.apps.googleusercontent.com';
+  process.env.STUDIO_SESSION_SECRET = 'super-secret-studio-signing-key-2026';
+  process.env.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/test/exec';
+  process.env.APPS_SCRIPT_SHARED_SECRET = 'shared-secret';
+
+  const futureExp = Math.floor(Date.now() / 1000) + 3600;
+  let currentStatus: 'PAID' | 'UPLOADED' | 'TRAINING' | 'DELIVERED' = 'PAID';
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes('oauth2.googleapis.com/tokeninfo')) {
+      return new Response(
+        JSON.stringify({
+          aud: process.env.GOOGLE_CLIENT_ID,
+          email: 'customer@example.com',
+          email_verified: 'true',
+          exp: String(futureExp),
+          iss: 'https://accounts.google.com',
+          name: 'Khách Hàng Thử',
+          picture: 'https://lh3.googleusercontent.com/a/customer',
+        }),
+        { status: 200 }
+      );
+    }
+    if (url.includes('script.google.com')) {
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          found: true,
+          valid: true,
+          reason: 'ok',
+          order: {
+            orderCode: 'VC777777',
+            clientId: 'vc777777_khach',
+            fullName: 'Khách Hàng Thử',
+            email: 'customer@example.com',
+            packageName: 'Thanh toán trọn gói 1 lần',
+            amount: 1368000,
+            status: currentStatus,
+            usedMinutes: 5,
+          },
+        }),
+        { status: 200 }
+      );
+    }
+    throw new Error(`Unexpected fetch: ${url}`);
+  }) as typeof fetch;
+
+  try {
+    const cases: Array<{ status: 'PAID' | 'UPLOADED' | 'TRAINING' | 'DELIVERED'; expected: boolean }> = [
+      { status: 'PAID', expected: false },
+      { status: 'UPLOADED', expected: false },
+      { status: 'TRAINING', expected: false },
+      { status: 'DELIVERED', expected: true },
+    ];
+
+    for (const item of cases) {
+      currentStatus = item.status;
+      const postRes = createMockRes();
+      await authGoogleHandler(
+        {
+          method: 'POST',
+          headers: { 'x-requested-with': 'fetch' },
+          body: { credential: 'valid-google-id-token-payload-1234567890' },
+        },
+        postRes.res
+      );
+      assert.equal(postRes.getStatus(), 200);
+      assert.equal(postRes.getBody().authorized, true);
+      const session = postRes.getBody().session as Record<string, unknown>;
+      assert.equal(session.status, item.status);
+      assert.equal(
+        session.voiceReady,
+        item.expected,
+        `Expected voiceReady=${item.expected} for status ${item.status}`
+      );
+    }
+
+    // Legacy admin cookie (even with non-DELIVERED status) still yields voiceReady: true
+    const adminNonDeliveredToken = signStudioSessionToken({
+      email: 'admin@nein.vn',
+      fullName: 'Admin',
+      avatarUrl: '',
+      orderCode: 'ADMIN',
+      clientId: 'admin_studio',
+      packageName: 'Quản trị viên',
+      packageTier: 'TRON_GOI',
+      status: 'TRAINING',
+      usedMinutes: 0,
+      isAdmin: true,
+      exp: Date.now() + 60_000,
+    });
+    const adminGetRes = createMockRes();
+    await authGoogleHandler(
+      {
+        method: 'GET',
+        headers: { cookie: `${STUDIO_COOKIE_NAME}=${encodeURIComponent(adminNonDeliveredToken)}` },
+      },
+      adminGetRes.res
+    );
+    assert.equal(adminGetRes.getStatus(), 200);
+    assert.equal((adminGetRes.getBody().session as Record<string, unknown>).voiceReady, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.STUDIO_SESSION_SECRET;
+    delete process.env.APPS_SCRIPT_URL;
+    delete process.env.APPS_SCRIPT_SHARED_SECRET;
   }
 });
